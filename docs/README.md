@@ -2,8 +2,10 @@
 
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
 - [scope.md](scope.md)：alpha 范围与验收草案；
+- [install.md](install.md)：M0 dev 安装/卸载与版本守卫；
 - [architecture.md](architecture.md)：PoC 基线的架构与假设；
-- [roadmap.md](roadmap.md)：从 scaffold 到 alpha 的步骤。
+- [roadmap.md](roadmap.md)：从 scaffold 到 alpha 的步骤；
+- [m0-evidence.md](m0-evidence.md)：M0 版本守卫/安装脚本的本机 smoke 记录。
 
 主仓库的研究记录与 PoC 全量证据：
 - <https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12>

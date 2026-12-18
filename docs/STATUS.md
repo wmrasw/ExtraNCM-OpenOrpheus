@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-18
-阶段：**pre-alpha scaffold** — 只有文档、脚手架和从主仓库 PoC 归档复制的 `plugin/` 基线；没有可安装产物，也没有在本仓库重跑过验证。
+阶段：**M0（可安装骨架 / pre-alpha）** — dev 安装脚本 + 版本守卫 + 插件新身份已落地；无 release。
 
 ## 目标环境
 
@@ -19,16 +19,24 @@
 
 证据和数字以主仓库归档为准：<https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12>。
 
+## M0 已完成
+
+- `plugin/metadata.json` 改为独立身份 `com.wmrasw.extrancm-openorpheus`（version 0.0.1）；
+- `scripts/install-dev.mjs` / `uninstall-dev.mjs`：复制/删除插件目录，不改 DB，启用走 Plugin Manager；
+- `plugin/version-guard.mjs`：host 0.22.3 / Electron 45.7.0 / client 3.1.44.205670 精确匹配；不匹配 throw，不注册 bridge；
+- 日志/结果文件改为 `alpha.log`、`alpha-results.json`、`alpha-hijack.json`、`alpha-guard.json`、`alpha-screen.png`；
+- 测试 `test/version-guard.test.mjs`，CI 增加 `npm test`。
+
 ## 现在缺什么
 
-- 没有可安装/可卸载的 alpha 流程（PoC 依赖手动改 Open Orpheus DB）；
-- 没有版本守卫、失败自动停用或一键关闭（冲突按主仓模型只做作者声明提示，不做强制互斥）；
+- 没有一键回退/禁用流程；
 - `plugin/` 还是 PoC 基线：仍含测试钩子，缺 fixture，metadata 已改为 0.0.1；
-- 没有 release、没有支持矩阵、没有 CI 真机验证。
+- 没有 release、没有支持矩阵；CI 只有静态检查/单测，没有真机验证；
+- 尚未在 Plugin Manager UI 中实际点击启用/禁用，禁用后的清理也未走。
 
 ## 下一个 gate
 
-1. 补齐安装/启用/禁用/卸载路径；
-2. 版本守卫按 Open Orpheus + payload 匹配；
-3. （可选）按主仓模型显示 `incompatibleWith` 作者声明提示，不写冲突特判；
-4. 在受支持插件子集上跑通全新安装—使用—卸载。
+1. 清理 `plugin/` 测试钩子，定义真实发布包（含 fixture/插件目录策略）；
+2. 在 Plugin Manager UI 实际点击启用→禁用→卸载，验证清理；
+3. 在受支持插件子集上跑通全新安装—使用—卸载；
+4. （可选）按主仓模型显示 `incompatibleWith` 作者声明提示，不写冲突特判。

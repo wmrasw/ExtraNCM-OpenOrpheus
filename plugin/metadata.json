@@ -1,12 +1,13 @@
 {
-  "id": "com.wmrasw.bnm-compat-poc",
-  "name": "ExtraNCM OpenOrpheus (pre-alpha scaffold)",
+  "id": "com.wmrasw.extrancm-openorpheus",
+  "name": "ExtraNCM OpenOrpheus",
   "version": "0.0.1",
-  "description": "Pre-alpha baseline: BetterNCM v1 compatibility layer for Open Orpheus 0.22.3.",
+  "description": "Open Orpheus compatibility layer for ExtraNCM (alpha scaffold).",
   "author": "wmrasw",
   "license": "Apache-2.0",
   "realms": {
     "main": "main.mjs",
     "preload": "preload.cjs"
-  }
+  },
+  "homepage": "https://github.com/wmrasw/ExtraNCM-OpenOrpheus"
 }

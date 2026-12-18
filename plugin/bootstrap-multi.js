@@ -1,7 +1,7 @@
 (async function () {
   "use strict";
-  var input = __BNM_POC_INPUT__;
-  var out = window.__BNM_POC_RESULTS__ = window.__BNM_POC_RESULTS__ || { steps: [] };
+  var input = __EXTRANCM_OPENORPHEUS_INPUT__;
+  var out = window.__EXTRANCM_OPENORPHEUS_RESULTS__ = window.__EXTRANCM_OPENORPHEUS_RESULTS__ || { steps: [] };
   out.runtimeErrors = out.runtimeErrors || [];
   try { window.addEventListener('error', function (e) { try { out.runtimeErrorDetails = out.runtimeErrorDetails || []; out.runtimeErrorDetails.push({ t: Date.now(), message: String(e.message || '').slice(0, 300), stack: String(e.error && e.error.stack || '').slice(0, 1200), filename: String(e.filename || '').slice(0, 200), lineno: e.lineno || null, colno: e.colno || null }); } catch (_) {} }); } catch (_) {}
   try { window.addEventListener('error', function (e) { try { out.runtimeErrors.push(String(e.message || e.error || e)); } catch (_) {} }); window.addEventListener('unhandledrejection', function (e) { try { out.runtimeErrors.push('unhandledrejection: ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason)); } catch (_) {} }); } catch (_) {}

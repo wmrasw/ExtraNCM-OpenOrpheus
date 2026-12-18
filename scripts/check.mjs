@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const ROOT = process.cwd();
-const DIRS = ['plugin', 'scripts'];
+const DIRS = ['plugin', 'scripts', 'test'];
 const SKIP = new Set(['node_modules', 'build', 'runtime', 'recon', '.git']);
 const files = [];
 function walk(dir) {
@@ -12,7 +12,7 @@ function walk(dir) {
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) walk(p);
-    else if (p.endsWith('.js') || p.endsWith('.mjs')) files.push(p);
+    else if (p.endsWith('.js') || p.endsWith('.mjs') || p.endsWith('.cjs')) files.push(p);
   }
 }
 for (const d of DIRS) {

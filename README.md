@@ -21,18 +21,18 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | pre-alpha scaffold（2026-12-18） |
+| 阶段 | M0 可安装骨架（部分；2026-12-18） |
 | 目标宿主 | Open Orpheus 0.22.3 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
-| 可安装产物 | 无 |
+| 可安装产物 | 无 release；有 dev 安装脚本 `node scripts/install-dev.mjs`（只复制插件，不改 DB） |
 | 支持承诺 | 无；API、文件位置、行为都可能变 |
 
 已从 PoC 验证的能力（不是本仓重新验证）：外部 main-realm 注入与 `betterncm` 基线、ncm 播放/seek、fs/fetch 桥、多插件加载/生命周期、配置宿主、cleanup、依赖排序、8 插件加载；hijack：startup pre-script + webpackJsonp accessor，manifest 版本门/URL 前缀/四种动作/builtin 展开；RNP now-playing + 55 行歌词。详见 [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) 与主仓 [landscape.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/framework/landscape.md) §8。
 
 ## Alpha 首先做什么
 
-- [ ] 独立的安装/打开/清理流程：不再手改 Open Orpheus DB；
-- [ ] 版本守卫：只放行 `Open Orpheus 0.22.3` + 已知 payload；不匹配自动停用并写明原因；
+- [x] 独立的 dev 安装/清理脚本：复制到 Open Orpheus 插件目录，不改 DB；启用仍在 Plugin Manager；见 [docs/install.md](docs/install.md)；
+- [x] 版本守卫：只放行 `Open Orpheus 0.22.3` / Electron `45.7.0` / payload `3.1.44.205670`；不匹配时 `activate()` 抛错，不注入；
 - [ ] 冲突声明（按主仓模型）：只展示插件作者在 manifest 声明的 `incompatibleWith` / 旧 `incompatible` 警告；不阻止安装、不自动禁用，不为 RNP × AppleNowPlaying 这种未声明的实测冲突写核心特判；
 - [ ] 限制支持插件子集，不承诺全量 BetterNCM；
 - [ ] 可回退：异常时一键关闭；至少覆盖卸载与清理；

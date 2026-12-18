@@ -3,10 +3,12 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import { checkEnvironment } from './version-guard.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const LOG_FILE = path.join(HERE, 'poc.log');
-const RESULTS_FILE = path.join(HERE, 'poc-results.json');
+const LOG_FILE = path.join(HERE, 'alpha.log');
+const RESULTS_FILE = path.join(HERE, 'alpha-results.json');
+const GUARD_FILE = path.join(HERE, 'alpha-guard.json');
 let timer = null;
 let injected = false;
 let tickCount = 0;
@@ -29,7 +31,7 @@ function log(...args) {
   try { fs.appendFileSync(LOG_FILE, line + '\n'); } catch {}
 }
 
-function writeHijackState() { if (!hijackState) return; try { fs.writeFileSync(path.join(HERE, 'poc-hijack.json'), JSON.stringify(hijackState, null, 2)); } catch {} }
+function writeHijackState() { if (!hijackState) return; try { fs.writeFileSync(path.join(HERE, 'alpha-hijack.json'), JSON.stringify(hijackState, null, 2)); } catch {} }
 function readHijackConfig() { try { const f = path.join(HERE, 'fixture', 'hijack-test.json'); if (fs.existsSync(f)) hijackConfig = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { log('hijack-test parse error', String(e)); } }
 function hijackSend(wc, method, params, ms) {
   return Promise.race([
@@ -221,13 +223,31 @@ function extractFixture(entries, slug) {
   return root;
 }
 
-function readClientVersion() {
-  try {
-    const v = JSON.parse(fs.readFileSync(path.join(app.getAppPath(), 'versions.json'), 'utf8'));
-    if (v && v.version && v.build) return v.version + '.' + v.build;
-  } catch {}
-  return '3.1.44.205670';
+function parseClientVersionText(text) {
+  const version = /version\s*:\s*["']([^"']+)["']/.exec(text || '');
+  const build = /build\s*:\s*["']([^"']+)["']/.exec(text || '');
+  return version && build ? version[1] + '.' + build[1] : null;
 }
+
+function readClientVersionStrict() {
+  const roots = [];
+  try { roots.push(app.getAppPath()); } catch {}
+  try { roots.push(path.join(process.resourcesPath, 'app.asar')); } catch {}
+  for (const root of roots) {
+    try { const v = JSON.parse(fs.readFileSync(path.join(root, 'versions.json'), 'utf8')); if (v && v.version && v.build) return v.version + '.' + v.build; } catch {}
+    try {
+      const dir = path.join(root, '.vite', 'build');
+      const names = fs.readdirSync(dir).filter((n) => /^versions-.*\.js$/.test(n));
+      for (const name of names) {
+        const parsed = parseClientVersionText(fs.readFileSync(path.join(dir, name), 'utf8'));
+        if (parsed) return parsed;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function readClientVersion() { return readClientVersionStrict() || '3.1.44.205670'; }
 
 function vparse(v) { return String(v || "").replace(/^v/, "").split(/[.\-+]/).map((x) => parseInt(x, 10) || 0); }
 function vcmp(a, b) { const n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
@@ -331,7 +351,7 @@ function readBootstrap() {
     configHostCss: configHostCss,
   };
   log('plugin inputs', { count: sortedPlugins.length, plugins: sortedPlugins.map((p) => ({ slug: p.slug, version: p.version, zip: p.zipName })), scanned: orderInfo.scanned, sorted: orderInfo.sorted, errors: loaded.errors, orderWarnings: orderInfo.warnings });
-  return bootstrap.split('__BNM_POC_INPUT__').join(JSON.stringify(input));
+  return bootstrap.split('__EXTRANCM_OPENORPHEUS_INPUT__').join(JSON.stringify(input));
 }
 
 function bridgePath(value) {
@@ -471,21 +491,27 @@ function tick() {
     try {
       const json = JSON.stringify(results, null, 2);
       fs.writeFileSync(RESULTS_FILE, json, 'utf8');
-      fs.writeFileSync(path.join(HERE, 'poc-results-run' + run + '.json'), json, 'utf8');
-      log('results written', { run, file: 'poc-results-run' + run + '.json' });
+      fs.writeFileSync(path.join(HERE, 'alpha-results-run' + run + '.json'), json, 'utf8');
+      log('results written', { run, file: 'alpha-results-run' + run + '.json' });
     } catch {}
     log('injection resolved', { run, returnedType: typeof returned, sample: typeof returned === 'string' ? returned.slice(0, 1200) : returned });
     if (results && typeof results === 'object') {
       if (Array.isArray(results.pluginResults)) log('multi summary', { pluginCount: results.pluginCount, loadedPlugins: results.loadedPluginsAfter, loadOrder: results.multiLoadOrder, lifecycle: results.lifecycleTest ? Object.keys(results.lifecycleTest) : null, reload: results.lifecycleTest ? results.lifecycleTest.reload : null, postReload: results.lifecycleTest ? results.lifecycleTest.postReload : null, runtimeErrors: results.runtimeErrors, fatal: results.fatal });
       log('summary', { onLoadCalled: results.onLoadCalled, onConfigInvoked: results.onConfigInvoked, ncmCallOk: results.ncmCallOk, callRaw: results.callRaw, call: results.call, configHtml: results.configHtml, sourceError: results.sourceError, fatal: results.fatal });
     }
-    setTimeout(() => { try { Promise.resolve(wc.capturePage()).then((img) => { const png = img.toPNG(); const out = path.join(HERE, 'poc-screen.png'); fs.writeFileSync(out, png); log('screenshot saved', { bytes: png.length, size: img.getSize() }); }).catch((e) => log('screenshot error', String(e && e.stack || e))); } catch (e) { log('screenshot call error', String(e)); } }, 2500);
+    setTimeout(() => { try { Promise.resolve(wc.capturePage()).then((img) => { const png = img.toPNG(); const out = path.join(HERE, 'alpha-screen.png'); fs.writeFileSync(out, png); log('screenshot saved', { bytes: png.length, size: img.getSize() }); }).catch((e) => log('screenshot error', String(e && e.stack || e))); } catch (e) { log('screenshot call error', String(e)); } }, 2500);
   }).catch((e) => { log('injection error', String(e && e.stack || e)); });
 }
 
 export async function activate(runtime) {
+  const guard = checkEnvironment({ hostVersion: app.getVersion(), electronVersion: process.versions.electron, clientVersion: readClientVersionStrict() });
+  try { fs.writeFileSync(GUARD_FILE, JSON.stringify({ checkedAt: new Date().toISOString(), ...guard }, null, 2)); } catch {}
+  log('activate', { pid: process.pid, app: guard.actual.hostVersion, electron: guard.actual.electronVersion, clientVersion: guard.actual.clientVersion, windows: BrowserWindow.getAllWindows().length, guard: guard.ok });
+  if (!guard.ok) {
+    log('activation refused: unsupported environment', { errors: guard.errors });
+    throw new Error('ExtraNCM OpenOrpheus is only validated on Open Orpheus ' + guard.supported.hostVersion + ' / Electron ' + guard.supported.electronVersion + ' / client ' + guard.supported.clientVersion + '. ' + guard.errors.join('; '));
+  }
   registerBridge();
-  log('activate', { pid: process.pid, app: app.getVersion(), electron: process.versions.electron, windows: BrowserWindow.getAllWindows().length });
   readHijackConfig();
   if (hijackConfig && hijackConfig.enabled) { hijackState = { enabled: true, mode: hijackConfig.mode || 'debugger', urlRegex: hijackConfig.urlRegex || null, startedAt: null }; writeHijackState(); }
   tick();

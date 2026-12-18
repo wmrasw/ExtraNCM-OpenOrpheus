@@ -5,7 +5,7 @@
 ## 组件
 
 - `plugin/metadata.json`：Open Orpheus plugin manifest（main/preload realms）；
-- `plugin/main.mjs`：main realm；找主窗口、等页面加载、注入/重新注入 bootstrap、写 `poc-results.json` 与日志；
+- `plugin/main.mjs`：main realm；找主窗口、等页面加载、注入/重新注入 bootstrap、写 `alpha-results.json` 与 `alpha.log`（`alpha-guard.json` 记录版本守卫）；
 - `plugin/preload.cjs`：通过 `runtime.mainWorld.expose` 提供 `__bnmCompatBridge`；
 - `plugin/bootstrap-multi.js`：页面主世界运行时（`betterncm` API、多插件加载/生命周期、配置宿主、cleanup、依赖排序）；
 - `plugin/config-host.css`：页内配置宿主样式；
@@ -23,6 +23,6 @@
 ## 关键假设 / 风险
 
 - webpackJsonp 结构、chunk 哈希、`document.currentScript.src`、页面 store 等内部细节随宿主更新变化；
-- `plugin/` 依赖未提交的 fixture 与 PoC 测试钩子；产品化要先清理、拆出可安装配置；
+- `plugin/` 仍含未清理的 fixture/PoC 测试钩子；M0 已加 version-guard 与 dev 安装脚本；真实发布包仍未定义；
 - 两个 now-playing 替代插件（RNP、AppleNowPlaying）实测有 capture click 冲突；两者 manifest 都未声明对方（RNP 只声明 Apple-Musiclike-lyrics）——按主仓模型不作核心拦截，只在文档记录；
 - 无官方关系。

@@ -24,7 +24,7 @@
 
 - [x] MaterialYou getImageData 封面 CORS 适配（不关 webSecurity）；
 - [x] alpha.2 zip 覆盖安装 → 六插件 loaded 6、sourceErrors/runtimeErrors 为空；
-- [ ] 打 v0.1.0-alpha.2 tag / GitHub pre-release。
+- [x] 打 v0.1.0-alpha.2 tag / GitHub pre-release。
 
 ## Alpha 打包（0.1.0-alpha.1）
 

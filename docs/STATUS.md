@@ -41,6 +41,7 @@
 
 - **MaterialYou 封面 CORS 适配**：把 5 个封面选择器的 `orpheus://cache/?https://…music.126.net/…` 解包为 https 并设 `crossOrigin=anonymous`；初始 await + 动态 src observer/patch + 加载失败回退原 src；不全局关 webSecurity。
 - alpha.2 zip 覆盖安装验证：installed metadata `0.1.0-alpha.2`；六插件 loaded 6、`sourceErrors:[]`、`runtimeErrors:[]`、`coverCors {rewritten:1, loaded:1, errors:[]}`。
+- **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.2（tag `v0.1.0-alpha.2`，zip / sha256 / manifest；本次 zip sha256 `ec01ef695ca1bd86ea4cf986217d411d3af218cea2985ac9809b30f251aa10b0`）；
 - alpha.1 已发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.1
 
 ## Alpha 0.1.0-alpha.1（2026-12-18）

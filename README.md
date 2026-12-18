@@ -33,7 +33,7 @@
 
 - [ ] 独立的安装/打开/清理流程：不再手改 Open Orpheus DB；
 - [ ] 版本守卫：只放行 `Open Orpheus 0.22.3` + 已知 payload；不匹配自动停用并写明原因；
-- [ ] 冲突处理：`RefinedNowPlayingNext` 与 `AppleNowPlaying` 互斥，检测后不要无效启动；
+- [ ] 冲突声明（按主仓模型）：只展示插件作者在 manifest 声明的 `incompatibleWith` / 旧 `incompatible` 警告；不阻止安装、不自动禁用，不为 RNP × AppleNowPlaying 这种未声明的实测冲突写核心特判；
 - [ ] 限制支持插件子集，不承诺全量 BetterNCM；
 - [ ] 可回退：异常时一键关闭；至少覆盖卸载与清理；
 - [ ] 一页 alpha 范围/验收后再谈 release。

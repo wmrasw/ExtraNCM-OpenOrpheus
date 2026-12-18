@@ -24,5 +24,5 @@
 
 - webpackJsonp 结构、chunk 哈希、`document.currentScript.src`、页面 store 等内部细节随宿主更新变化；
 - `plugin/` 依赖未提交的 fixture 与 PoC 测试钩子；产品化要先清理、拆出可安装配置；
-- 两个 now-playing 替代插件（RNP、AppleNowPlaying）存在 capture click 冲突，需要显式互斥策略；
+- 两个 now-playing 替代插件（RNP、AppleNowPlaying）实测有 capture click 冲突；两者 manifest 都未声明对方（RNP 只声明 Apple-Musiclike-lyrics）——按主仓模型不作核心拦截，只在文档记录；
 - 无官方关系。

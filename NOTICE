@@ -1,0 +1,13 @@
+ExtraNCM-OpenOrpheus
+Copyright 2026 wmrasw
+
+This is an independent experiment for the Open Orpheus desktop client.
+It is not affiliated with, endorsed by, or supported by NetEase, Inc.,
+the Open Orpheus project, or the BetterNCM / chromatic authors.
+
+The repository contains no source code from BetterNCM / chromatic.
+Its baseline is the ExtraNCM Open Orpheus PoC archive.
+
+Documentation and documentation images are licensed under CC BY 4.0:
+  https://creativecommons.org/licenses/by/4.0/
+See LICENSE-DOCS. Code remains Apache-2.0.

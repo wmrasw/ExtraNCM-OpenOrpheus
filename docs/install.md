@@ -1,59 +1,74 @@
-# 安装与卸载（M0 dev install）
+# 安装与卸载（0.1.0-alpha.1）
 
-> 当前没有 release / 安装器。下面是最小 dev 安装流程：**只复制插件目录**，不改 Open Orpheus 的 settings 数据库。
-> 启用/停用由 **Manage Open Orpheus → Plugin Manager** 完成（Open Orpheus 自身没有插件 installer）。
+> 当前没有 installer / 自动更新。alpha 通过 `npm run pack:alpha` 生成的 zip 分发；启用/停用仍由 **Manage Open Orpheus → Plugin Manager** 完成。
+> **Open Orpheus 只在启动时扫描插件目录**：安装或覆盖后必须完整退出并重新启动。
 
 ## 要求
 
 - Windows x64，已安装 **Open Orpheus 0.22.3**；
 - 页面 payload 为 **3.1.44.205670**（版本守卫会拒绝其他版本）；
-- Node.js 20+（只用于执行仓库里的安装脚本）；
-- 安装前先关闭 Open Orpheus。
+- zip 安装不需要 Node.js；从源码构建/开发脚本需要 Node.js 20+；
+- 安装/更新前先关闭 Open Orpheus。
 
-## 安装
+## Alpha zip 安装（推荐）
 
-在仓库根目录执行：
+在仓库根目录生成发布包（发布后则直接下载同名 zip）：
 
-```text
-node scripts/install-dev.mjs
+```powershell
+cd C:\Users\su\Documents\NextNCM-OpenOrpheus
+npm run pack:alpha
 ```
 
-脚本会把 `plugin/` 复制到：
+产物在 `dist/`：
 
-```text
-%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorpheus
+- `extrancm-openorheus-0.1.0-alpha.1.zip`
+- `extrancm-openorheus-0.1.0-alpha.1.zip.sha256`
+- `extrancm-openorheus-0.1.0-alpha.1.manifest.json`
+
+可以先校 SHA-256：
+
+```powershell
+Get-FileHash .\dist\extrancm-openorheus-0.1.0-alpha.1.zip -Algorithm SHA256
+Get-Content .\dist\extrancm-openorheus-0.1.0-alpha.1.zip.sha256
 ```
 
-然后用已有的 `--force` 可覆盖旧副本：
+安装步骤（确保 Open Orpheus 已完全退出）：
 
-```text
-node scripts/install-dev.mjs --force
+```powershell
+Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.1.0-alpha.1.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
 ```
 
-接着：
+zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压后为：
 
-1. **完整退出并重新启动** Open Orpheus（插件发现只在启动时运行；只重载页面/只重开窗口不够。刚安装或覆盖 adapter 后，Plugin Manager 必须经一次完整重启才会显示新插件）；
-2. 打开 **Manage Open Orpheus → Plugin Manager**，启用 **ExtraNCM OpenOrpheus**；
-3. 如果启用失败，先看插件管理器显示的错误，以及插件目录下的 `alpha.log` / `alpha-guard.json`。
-4. 首次启用如果少 MaterialYouTheme / BGEnhanced 配置页为空 / playbar 模糊没生效：bridge 等待修复后，剩余是 MaterialYou getImageData sourceError；新版启用时会先 reload 已加载的主页面再注入。仍可用 BNM 浮窗的「重载页面」兜底。
+```text
+%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorheus\
+```
 
-环境覆盖：可用 `OPEN_ORPHEUS_CUSTOM_DATA_DIR` 指向自定义的 Open Orpheus 数据目录（不再使用 `%APPDATA%\open-orpheus`）。
+它和 `install-dev` 的安装路径相同；以前装过 dev 版本时，`-Force` 直接覆盖即可。
+然后：
+
+1. 启动 Open Orpheus → 打开 **Manage Open Orpheus → Plugin Manager**；
+2. 启用 **ExtraNCM OpenOrpheus**，等约 5–10 秒；
+3. 如果启用失败，先看 Plugin Manager 显示的错误，以及插件目录下的 `alpha.log` / `alpha-guard.json`。
+
+启用时如果主页面已经加载过，adapter 会先自动重载主页面，再等 preload 的 `__bnmCompatBridge` 就绪后注入；这是正常的。
+如果仍出现“启用后加载不全”（例如少 MaterialYouTheme），先确认 `alpha.log` 最新一段是否已完成 reload；仍不正常的兜底是 BNM 浮窗的「重载页面」。
 
 ## 用户插件目录
 
-`install-dev` 会创建 **adapter 自己的用户插件目录**（不随 `plugin/` 安装包复制）：
+`install-dev` 和 alpha zip 共用 **adapter 自己的用户插件目录**（不随插件包复制）：
 
 ```text
 %APPDATA%\open-orpheus\extrancm-openorheus\plugins\
 ```
 
-把用户自备的 BetterNCM v1 `.plugin` 文件放在这里；只扫描该层 `*.plugin`，不递归，仓库不打包第三方插件。插件启动时读取该目录，并解包到相邻的 `unpacked/`：
+把用户自备的 BetterNCM v1 `.plugin` 文件放在这里；只扫描该层 `*.plugin`，不递归，仓库不打包第三方插件。启动时读取并解包到相邻目录：
 
 ```text
 %APPDATA%\open-orpheus\extrancm-openorheus\unpacked\
 ```
 
-目录为空或没有合法插件时，插件保持运行但不注入，`alpha.log` 每 10 秒提示一次；之后补上 `.plugin` 会在下一次 tick 加载，无需重启。
+目录为空或没有合法插件时，插件保持运行但不注入，`alpha.log` 每约 10 秒提示一次；之后补上 `.plugin` 会在下一次 tick 加载。
 设置 `OPEN_ORPHEUS_CUSTOM_DATA_DIR` 时，上述目录以该目录为根。
 
 ## 版本守卫
@@ -66,15 +81,16 @@ node scripts/install-dev.mjs --force
 | electronVersion | `45.7.0` |
 | clientVersion | `3.1.44.205670` |
 
-任何一项不匹配（或读不到客户端版本）时，会写 `alpha-guard.json` / `alpha.log` 并 **throw**：plugin manager 显示 activation failure，不会注入 bootstrap，也不会注册 bridge。只有完全匹配才继续。
+任何一项不匹配（或读不到客户端版本）时，会写 `alpha-guard.json` / `alpha.log` 并 **throw**：Plugin Manager 显示 activation failure，不会注入 bootstrap，也不会注册 bridge。只有完全匹配才继续。
+
+## Dev 安装（仓库内迭代）
+
+在仓库根目录执行 `node scripts/install-dev.mjs`（`--force` 覆盖旧副本）。它只是把 `plugin/` 复制到上面的安装目录，不改 Open Orpheus 的 settings 数据库。
+
+接着：**完整退出并重启 Open Orpheus** → Plugin Manager 启用 **ExtraNCM OpenOrpheus**。只重载页面/只重开窗口不够，Plugin Manager 必须经一次完整重启才会显示新插件。
 
 ## 卸载
 
 1. 先在 Plugin Manager 里禁用插件并关闭 Open Orpheus；
-2. 在仓库根目录执行：
-
-```text
-node scripts/uninstall-dev.mjs
-```
-
-脚本只删除 `%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorheus`，**不会改** Open Orpheus 的 settings 数据库。若之前仍在插件管理器里启用，请先在 UI 里禁用。
+2. 执行 `node scripts/uninstall-dev.mjs`（它会删除 `%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorheus`；alpha zip 安装同一路径，因此也适用），或手动删除该目录；
+3. 脚本不改 Open Orpheus settings 数据库；用户插件目录 `...\extrancm-openorheus\plugins` 也会保留。

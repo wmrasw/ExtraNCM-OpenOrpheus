@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-18
-阶段：**M1（受支持子集验收）** — 六插件、RNP now-playing、停用/启用、卸载重启均已实测；无 release。
+阶段：**Alpha 0.1.0-alpha.1** — 六插件、RNP now-playing、停用/启用验收通过；alpha zip 可生成（尚未打 tag）。
 
 ## 目标环境
 
@@ -37,18 +37,25 @@
 - UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。
 - 详见 [m1-evidence.md](m1-evidence.md)。
 
+## Alpha 0.1.0-alpha.1（2026-12-18）
+
+- `package.json` / `plugin/metadata.json` → **0.1.0-alpha.1**；
+- `npm run pack:alpha` → `dist/extrancm-openorheus-0.1.0-alpha.1.zip`（约 4 万字节，11 个文件：运行时 9 + LICENSE/NOTICE），同目录生成 `.sha256` 与 `.manifest.json`；
+- zip 只含运行时与许可，不含 alpha.log / alpha-results / 第三方 .plugin；顶层目录为 `com.wmrasw.extrancm-openorheus/`，与 install-dev 的安装路径一致；
+- 已用 Python zipfile 与 PowerShell Expand-Archive 验证可解压、内容与源一致；
+- 最终启用回归（09:27）：每次停用→启用都出现 `activate: reload loaded main page before injection`，loaded 6，runtimeErrors []，bridge true/syncBridge true。
+
 ## 现在缺什么
 
-- 没有 release 包/安装器，仍是 dev 脚本复制树；
-- 没做独立 OS profile 的完全全新流程（本轮清空 adapter 状态，不是全新账号）；
+- 还没用 alpha zip 完整走一次真实宿主安装（目前只验证了解压/内容；开发路径已实测）；
+- 没做独立 OS profile 的全新流程（本轮清空 adapter 状态，不是全新账号）；
 - 正常托盘/菜单入口没用 cua 验证（测试用临时 Manage 打开钩子）；
 - 六插件只做加载/错误回归与 RNP now-playing，其他配置/功能未逐项重测；
 - 仍有较大的 PoC 诊断 payload；CI 无真机；可选 `incompatibleWith` 提示未做；
-- 启用时 preload bridge 时序修复已实测生效；启用首轮 MaterialYou sourceError 仍会偶发，新增“启用前 reload 已加载页面”待实机重测。
+- 还没有 tag / GitHub pre-release 与最终 release notes 发布。
 
 ## 下一个 gate
 
-1. 定义 alpha 发布包/分发（zip 或目录），在全新环境按文档走一次；
-2. 修剪 `alpha-results` 诊断 payload；
-3. （可选）按主仓模型显示 `incompatibleWith` 提示；
-4. 确认 alpha 范围与验收后发 pre-release。
+1. 用 alpha zip 在干净环境按 install.md 真实安装并验收；
+2. 若通过：打 v0.1.0-alpha.1 tag / GitHub pre-release（附 zip、sha256、release notes）；
+3. 之后：修剪 alpha-results payload、可选原生 configuration 面板、incompatibleWith 提示。

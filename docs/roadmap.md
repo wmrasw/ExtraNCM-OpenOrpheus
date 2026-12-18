@@ -20,6 +20,13 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## Alpha 打包（0.1.0-alpha.1）
+
+- [x] 版本 0.1.0-alpha.1；`scripts/pack.mjs` 生成 dist zip + sha256 + manifest（只含运行时/许可）；
+- [x] 安装文档主推 zip，并保留 dev 安装；
+- [ ] 用 zip 在干净环境走一次真实安装；
+- [ ] 打 v0.1.0-alpha.1 tag / pre-release。
+
 ## 暂不做
 
 wrap-export、完整 v1 API、市场/管理器、跨平台、自动更新。

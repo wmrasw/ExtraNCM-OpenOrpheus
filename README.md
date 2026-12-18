@@ -2,16 +2,16 @@
 
 # ExtraNCM-OpenOrpheus
 
-**Open Orpheus 上的 BetterNCM v1 兼容层 — pre-alpha 实验仓库**
+**Open Orpheus 上的 BetterNCM v1 兼容层 — alpha 0.1.0-alpha.1**
 
-独立实验仓 · 尚无可安装 release · 不进入 ExtraNCM 1.x 主线
+独立实验仓 · alpha zip（0.1.0-alpha.1） · 不进入 ExtraNCM 1.x 主线
 
 [主仓库](https://github.com/wmrasw/ExtraNCM) · [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) · [文档索引](docs/README.md)
 
 </div>
 
 > [!IMPORTANT]
-> 这是主仓库 ExtraNCM 的独立实验仓库，不是网易云音乐官方客户端版 ExtraNCM 的发行物；当前没有可安装 release，也没有兼容性承诺。不要把它当日常使用产品。
+> 这是主仓库 ExtraNCM 的独立实验仓库，不是网易云音乐官方客户端版 ExtraNCM 的发行物；当前 alpha 为实验性打包，没有兼容性承诺；不要把它当日常使用产品。
 
 ## 这是什么
 
@@ -21,24 +21,23 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | M1 受支持子集验收（2026-12-18） |
+| 阶段 | Alpha 0.1.0-alpha.1（2026-12-18） |
 | 目标宿主 | Open Orpheus 0.22.3 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
-| 可安装产物 | 无 release；有 dev 安装脚本 `node scripts/install-dev.mjs`（只复制插件，不改 DB） |
+| 可安装产物 | `dist/extrancm-openorheus-0.1.0-alpha.1.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
 | 支持承诺 | 无；API、文件位置、行为都可能变 |
 
 已从 PoC 验证的能力（不是本仓重新验证）：外部 main-realm 注入与 `betterncm` 基线、ncm 播放/seek、fs/fetch 桥、多插件加载/生命周期、配置宿主、cleanup、依赖排序、8 插件加载；hijack：startup pre-script + webpackJsonp accessor，manifest 版本门/URL 前缀/四种动作/builtin 展开；RNP now-playing + 55 行歌词。详见 [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) 与主仓 [landscape.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/framework/landscape.md) §8。
 
-## Alpha 首先做什么
+## Alpha 状态
 
-- [x] 独立的 dev 安装/清理脚本：复制到 Open Orpheus 插件目录，不改 DB；启用仍在 Plugin Manager；见 [docs/install.md](docs/install.md)；
-- [x] 版本守卫：只放行 `Open Orpheus 0.22.3` / Electron `45.7.0` / payload `3.1.44.205670`；不匹配时 `activate()` 抛错，不注入；
-- [ ] 冲突声明（按主仓模型）：只展示插件作者在 manifest 声明的 `incompatibleWith` / 旧 `incompatible` 警告；不阻止安装、不自动禁用，不为 RNP × AppleNowPlaying 这种未声明的实测冲突写核心特判；
-- [ ] 限制支持插件子集，不承诺全量 BetterNCM；
-- [x] 可回退：Plugin Manager 停用（自动刷新页面撤销注入）→ 卸载 → 重启；
-- [ ] 一页 alpha 范围/验收后再谈 release。
+- [x] dev 安装/清理脚本、用户插件目录、版本守卫；
+- [x] 六插件 loaded 6；RNP now-playing 55 行歌词（1057×654）；
+- [x] 停用干净 reload；启用前 reload + bridge 等待；
+- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.1.0-alpha.1.zip` + `.sha256` + manifest；
+- [ ] 原生配置入口（`configuration` + `plugin-manager` realm）；可选 `incompatibleWith` 提示；
 
-详见 [docs/roadmap.md](docs/roadmap.md)、[docs/scope.md](docs/scope.md)。
+详见 [docs/STATUS.md](docs/STATUS.md)、[docs/roadmap.md](docs/roadmap.md)、[docs/scope.md](docs/scope.md)。
 
 ## 已知边界
 
@@ -46,15 +45,15 @@
 - 没有安装器、manifest 市场、更新机制、dry-run/回滚、完整 v1 hijacks 规则；Open Orpheus 只在启动时扫描插件，装/更新后需完整重启；
 - `wrap-export` 未做；RNP core 规则无匹配；`onProcessLyrics` 未触发；1057px 宽下 RNP 版面裁切；
 - 已知旧错未修：TinyNCM `skin.ls.css` 404、MaterialYou 跨域 `getImageData`；
-- 运行时启用时 preload bridge 可能晚于 main 注入（已加等待 bridge 修复）；启用首轮仍有 MaterialYou getImageData sourceError（手动 reload 可恢复），已加“已加载页面先 reload 再注入”待重测；
+- 启用时先 reload 已加载主页面、再等 preload bridge 就绪后注入；停用时清 listener/timer 并 reload 主页面（已实测）；MaterialYou getImageData 仍可能偶发 runtimeError；
 - 无官方关系：与 NetEase、Open Orpheus、BetterNCM/chromatic 均无隶属或背书。
 
 ## 仓库结构
 
 ```
-plugin/    从主仓库 PoC 归档复制的基线源码（未清理，不是可交付 alpha）
+plugin/    兼容层运行时源码（alpha zip 的唯一内容来源）
 docs/      状态、范围、架构、路线
-scripts/   npm run check / check:links
+scripts/   check / check:links / install-dev / pack:alpha
 .github/   CI
 ```
 

@@ -54,3 +54,9 @@
 - 启用后 run1：`bridgePresent:true`, `syncBridgePresent:true`，BGEnhanced 的 `onLoadError` 消失；但 loaded 5，仍缺 `MaterialYouTheme`（`sourceError: SecurityError ... getImageData`）。用户立即手动 reload 后 run2 loaded 6。
 - 连续几次启用都能复现 loaded 5 → 手动 reload 后 loaded 6；另有 1 次启用直接 loaded 6 但 runtimeErrors 有 1 条同类 SecurityError。说明 bridge 时序修复生效，剩余的是启用后首轮 MaterialYou 的 getImageData 失败。
 - 新一轮修复：`activate()` 若发现主页面已经加载完，先 `wc.reload()`（重新走新文档），等 did-finish-load 后下一 tick 再等 bridge 并注入——等同用户手动重载路径。**待实机重测。**
+
+## 最终启用回归（09:27 用户实测，已通过）
+
+- 安装 `80c1b93` 后重复停用→启用：每次启用日志都有 `activate: reload loaded main page before injection`，之后 loaded 6、`runtimeErrors:[]`。
+- `bridgePresent:true`、`syncBridgePresent:true`；MaterialYou/BGEnhanced/advanced-playbar 均正常，无需手动重载。
+- 即：bridge 等待修复解决 preload 时序；启用前 reload 解决首轮 MaterialYou getImageData sourceError。

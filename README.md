@@ -57,7 +57,7 @@ scripts/   npm run check / check:links
 .github/   CI
 ```
 
-`plugin/` 缺 fixture（第三方插件包未随本仓分发），不能直接当安装包使用。PoC 全量源码与证据在主仓库 archive。
+用户插件从 `<Open Orpheus data>/extrancm-openorheus/plugins/*.plugin` 读取（默认 `%APPDATA%\open-orpheus\extrancm-openorheus\plugins`，见 [docs/install.md](docs/install.md)）；仓库不包含第三方插件包。PoC 全量源码与证据在主仓库 archive。
 
 ## 与主仓库的关系
 

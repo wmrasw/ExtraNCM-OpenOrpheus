@@ -56,3 +56,12 @@
 - 卸载后的宿主重启/插件管理器状态未再逐项确认；
 - 禁用后的 DOM/监听清理没有逐项量化（只看到 `deactivate` 与状态翻转）；
 - CI 中真机验证。
+
+## M0-c — 用户插件目录 / 清钩子 / manifest hijack（2026-12-18）
+
+- `node scripts/install-dev.mjs --force` 创建并报告 `C:\Users\su\AppData\Roaming\open-orpheus\extrancm-openorheus\plugins`（在 metadata id 的安装目录之外，安装/卸载插件不会碰它）。
+- 把 4 个基线 `.plugin` 放入该目录，临时 settings row 启用后启动：`alpha.log` 的 `plugin inputs.directory` 为新目录，loaded 4；有 1 条已知 MaterialYou 跨域 `getImageData` SecurityError。
+- 加入 `05-RefinedNowPlayingNext-3.0.2.plugin` 并重启：`hijack config {mode:'startup',manifestRules:true,rules:2}`，`hijackRuleStats` 选中 2 条、applied 1（redux-dispatch-hook）；loaded 5，runtimeErrors 0。没有 `hijack-test.json`。
+- 空目录重试：移走 `.plugin` 并重启，`alpha.log` 每约 10 秒出现 `read plugin inputs/bootstrap failed ... []`，插件不退出；把 5 个文件复制回目录（不重启）后下一次 tick 读到并注入，loaded 4（MaterialYouTheme 这次报已知 SecurityError），证明不再因空目录永久放弃。
+- `grep -n 'uiTest|lifecycleTest|fixture|hijack-test' plugin/main.mjs plugin/bootstrap-multi.js` 无结果；lifecycle/ui 测试块已删除，hijack 配置由 manifest 生成。
+- 本轮启用仍是测试临时写 settings row（未走 UI toggle；UI toggle 证据见上一节）。

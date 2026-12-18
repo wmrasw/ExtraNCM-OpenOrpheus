@@ -38,6 +38,23 @@ node scripts/install-dev.mjs --force
 
 环境覆盖：可用 `OPEN_ORPHEUS_CUSTOM_DATA_DIR` 指向自定义的 Open Orpheus 数据目录（不再使用 `%APPDATA%\open-orpheus`）。
 
+## 用户插件目录
+
+`install-dev` 会创建 **adapter 自己的用户插件目录**（不随 `plugin/` 安装包复制）：
+
+```text
+%APPDATA%\open-orpheus\extrancm-openorheus\plugins\
+```
+
+把用户自备的 BetterNCM v1 `.plugin` 文件放在这里；只扫描该层 `*.plugin`，不递归，仓库不打包第三方插件。插件启动时读取该目录，并解包到相邻的 `unpacked/`：
+
+```text
+%APPDATA%\open-orpheus\extrancm-openorheus\unpacked\
+```
+
+目录为空或没有合法插件时，插件保持运行但不注入，`alpha.log` 每 10 秒提示一次；之后补上 `.plugin` 会在下一次 tick 加载，无需重启。
+设置 `OPEN_ORPHEUS_CUSTOM_DATA_DIR` 时，上述目录以该目录为根。
+
 ## 版本守卫
 
 `plugin/version-guard.mjs` 在 `activate()` 最开始检查：

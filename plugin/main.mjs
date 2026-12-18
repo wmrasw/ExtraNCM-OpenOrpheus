@@ -4,6 +4,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
+import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LOG_FILE = path.join(HERE, 'alpha.log');
@@ -32,7 +33,15 @@ function log(...args) {
 }
 
 function writeHijackState() { if (!hijackState) return; try { fs.writeFileSync(path.join(HERE, 'alpha-hijack.json'), JSON.stringify(hijackState, null, 2)); } catch {} }
-function readHijackConfig() { try { const f = path.join(HERE, 'fixture', 'hijack-test.json'); if (fs.existsSync(f)) hijackConfig = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { log('hijack-test parse error', String(e)); } }
+function readHijackConfig() {
+  try {
+    const collected = collectManifestHijackRules(readClientVersion());
+    if (!collected.rules.length) { hijackConfig = null; log('hijack config', { mode: 'none', skipped: collected.skipped.length, pluginErrors: collected.pluginErrors.length }); return; }
+    const startupSource = fs.readFileSync(path.join(HERE, 'startup-hijack-template.js'), 'utf8');
+    hijackConfig = { enabled: true, mode: 'startup', manifestRules: true, clientVersion: readClientVersion(), startupSource };
+    log('hijack config', { mode: 'startup', manifestRules: true, rules: collected.rules.length, skipped: collected.skipped.length, pluginErrors: collected.pluginErrors.length });
+  } catch (e) { hijackConfig = null; log('hijack config error', String(e && e.stack || e)); }
+}
 function hijackSend(wc, method, params, ms) {
   return Promise.race([
     wc.debugger.sendCommand(method, params),
@@ -187,14 +196,18 @@ function readPluginInput(zipPath, index) {
   return { index, zipPath, zipName: path.basename(zipPath), slug, name: manifest.name || slug, version: manifest.version, manifest, code, file, entries };
 }
 
+// Open Orpheus 0.22.3 keeps its Chromium profile in <data>/userdata; adapter-owned data sits beside it at <data>/extrancm-openorheus.
+function pluginInputDir() { return userPluginsDir({ env: process.env, userData: path.dirname(app.getPath('userData')) }); }
+function pluginUnpackedDir() { return adapterUnpackedDir({ env: process.env, userData: path.dirname(app.getPath('userData')) }); }
+
 function readPluginInputs() {
-  const dir = path.join(HERE, 'fixture', 'plugins');
+  const dir = pluginInputDir();
   let zipPaths = [];
-  if (fs.existsSync(dir)) zipPaths = fs.readdirSync(dir).filter((f) => /\.plugin$/i.test(f)).sort().map((f) => path.join(dir, f));
-  if (!zipPaths.length) {
-    const active = path.join(HERE, 'fixture', 'active.plugin');
-    const legacy = path.join(HERE, 'fixture', 'bnm-poc.plugin');
-    zipPaths = [fs.existsSync(active) ? active : legacy];
+  if (fs.existsSync(dir)) {
+    zipPaths = fs.readdirSync(dir)
+      .filter((f) => { if (!/\.plugin$/i.test(f)) return false; try { return fs.statSync(path.join(dir, f)).isFile(); } catch { return false; } })
+      .sort()
+      .map((f) => path.join(dir, f));
   }
   const list = []; const errors = []; const seen = new Map();
   for (let i = 0; i < zipPaths.length; i++) {
@@ -202,15 +215,15 @@ function readPluginInputs() {
     try { item = readPluginInput(zipPaths[i], i); } catch (e) { errors.push({ zip: path.basename(zipPaths[i]), error: String(e && e.message || e) }); continue; }
     if (seen.has(item.slug)) { errors.push({ zip: item.zipName, error: 'duplicate slug: ' + item.slug + ' (already from ' + seen.get(item.slug) + ')' }); continue; }
     seen.set(item.slug, item.zipName);
-    try { item.pluginPath = extractFixture(item.entries, String(i).padStart(2, '0') + '-' + item.slug); } catch (e) { errors.push({ zip: item.zipName, error: 'extract: ' + String(e && e.message || e) }); continue; }
+    try { item.pluginPath = extractPlugin(item.entries, String(i).padStart(2, '0') + '-' + item.slug); } catch (e) { errors.push({ zip: item.zipName, error: 'extract: ' + String(e && e.message || e) }); continue; }
     delete item.entries;
     list.push(item);
   }
-  return { list, errors };
+  return { list, errors, directory: dir };
 }
 
-function extractFixture(entries, slug) {
-  const root = path.join(HERE, 'fixture', 'unpacked', String(slug).replace(/[^a-zA-Z0-9._-]/g, '_'));
+function extractPlugin(entries, slug) {
+  const root = path.join(pluginUnpackedDir(), String(slug).replace(/[^a-zA-Z0-9._-]/g, '_'));
   fs.rmSync(root, { recursive: true, force: true });
   fs.mkdirSync(root, { recursive: true });
   for (const [name, data] of Object.entries(entries)) {
@@ -264,7 +277,7 @@ function versionSatisfies(version, range) {
   return true;
 }
 function loadHijackBuiltins() {
-  const candidates = [path.join(HERE, "fixture", "hijack-builtins.json"), path.join(HERE, "hijack-builtins.json"), path.join(HERE, "..", "..", "..", "..", "data", "hijack-builtins.json")];
+  const candidates = [path.join(HERE, 'hijack-builtins.json')];
   for (const f of candidates) { try { if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) {} }
   return {};
 }
@@ -328,15 +341,11 @@ function sortPluginInputs(list) {
 
 function readBootstrap() {
   const loaded = readPluginInputs();
-  if (!loaded.list.length) throw new Error('no valid plugin in fixture/plugins: ' + JSON.stringify(loaded.errors));
+  if (!loaded.list.length) throw new Error('no valid BetterNCM v1 .plugin in ' + loaded.directory + ': ' + JSON.stringify(loaded.errors));
   const bootstrap = fs.readFileSync(path.join(HERE, 'bootstrap-multi.js'), 'utf8');
   const orderInfo = sortPluginInputs(loaded.list);
   const sortedPlugins = orderInfo.order;
   const first = sortedPlugins[0];
-  let lifecycleTest = null;
-  try { const lf = path.join(HERE, 'fixture', 'lifecycle-test.json'); if (fs.existsSync(lf)) lifecycleTest = JSON.parse(fs.readFileSync(lf, 'utf8')); } catch (e) { log('lifecycle-test parse error', String(e)); }
-  let uiTest = null;
-  try { const uf = path.join(HERE, 'fixture', 'ui-test.json'); if (fs.existsSync(uf)) uiTest = JSON.parse(fs.readFileSync(uf, 'utf8')); } catch (e) { log('ui-test parse error', String(e)); }
   let configHostCss = '';
   try { configHostCss = fs.readFileSync(path.join(HERE, 'config-host.css'), 'utf8'); } catch (e) { log('config-host.css read error', String(e)); }
   const input = {
@@ -346,11 +355,9 @@ function readBootstrap() {
     plugins: sortedPlugins,
     loadErrors: loaded.errors,
     loadOrderInfo: { scanned: orderInfo.scanned, sorted: orderInfo.sorted, cyclic: orderInfo.cyclic, missing: orderInfo.missing, warnings: orderInfo.warnings },
-    lifecycleTest: lifecycleTest,
-    uiTest: uiTest,
     configHostCss: configHostCss,
   };
-  log('plugin inputs', { count: sortedPlugins.length, plugins: sortedPlugins.map((p) => ({ slug: p.slug, version: p.version, zip: p.zipName })), scanned: orderInfo.scanned, sorted: orderInfo.sorted, errors: loaded.errors, orderWarnings: orderInfo.warnings });
+  log('plugin inputs', { directory: loaded.directory, count: sortedPlugins.length, plugins: sortedPlugins.map((p) => ({ slug: p.slug, version: p.version, zip: p.zipName })), scanned: orderInfo.scanned, sorted: orderInfo.sorted, errors: loaded.errors, orderWarnings: orderInfo.warnings });
   return bootstrap.split('__EXTRANCM_OPENORPHEUS_INPUT__').join(JSON.stringify(input));
 }
 
@@ -479,10 +486,10 @@ function tick() {
     if (hijackBlocking) return;
   }
   if (injected) return;
+  let script;
+  try { script = readBootstrap(); } catch (e) { if (tickCount <= 12 || tickCount % 20 === 0) log('read plugin inputs/bootstrap failed', String(e && e.stack || e)); return; }
   injected = true;
   if (timer) { clearInterval(timer); timer = null; }
-  let script;
-  try { script = readBootstrap(); } catch (e) { log('read fixture/bootstrap failed', String(e && e.stack || e)); return; }
   const run = ++injectionRun;
   log('inject start', { run, url: wc.getURL(), scriptLength: script.length });
   Promise.resolve().then(() => wc.executeJavaScript(script, true)).then((returned) => {
@@ -496,7 +503,7 @@ function tick() {
     } catch {}
     log('injection resolved', { run, returnedType: typeof returned, sample: typeof returned === 'string' ? returned.slice(0, 1200) : returned });
     if (results && typeof results === 'object') {
-      if (Array.isArray(results.pluginResults)) log('multi summary', { pluginCount: results.pluginCount, loadedPlugins: results.loadedPluginsAfter, loadOrder: results.multiLoadOrder, lifecycle: results.lifecycleTest ? Object.keys(results.lifecycleTest) : null, reload: results.lifecycleTest ? results.lifecycleTest.reload : null, postReload: results.lifecycleTest ? results.lifecycleTest.postReload : null, runtimeErrors: results.runtimeErrors, fatal: results.fatal });
+      if (Array.isArray(results.pluginResults)) log('multi summary', { pluginCount: results.pluginCount, loadedPlugins: results.loadedPluginsAfter, loadOrder: results.multiLoadOrder, runtimeErrors: results.runtimeErrors, fatal: results.fatal });
       log('summary', { onLoadCalled: results.onLoadCalled, onConfigInvoked: results.onConfigInvoked, ncmCallOk: results.ncmCallOk, callRaw: results.callRaw, call: results.call, configHtml: results.configHtml, sourceError: results.sourceError, fatal: results.fatal });
     }
     setTimeout(() => { try { Promise.resolve(wc.capturePage()).then((img) => { const png = img.toPNG(); const out = path.join(HERE, 'alpha-screen.png'); fs.writeFileSync(out, png); log('screenshot saved', { bytes: png.length, size: img.getSize() }); }).catch((e) => log('screenshot error', String(e && e.stack || e))); } catch (e) { log('screenshot call error', String(e)); } }, 2500);

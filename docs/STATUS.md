@@ -24,19 +24,21 @@
 - `plugin/metadata.json` 改为独立身份 `com.wmrasw.extrancm-openorpheus`（version 0.0.1）；
 - `scripts/install-dev.mjs` / `uninstall-dev.mjs`：复制/删除插件目录，不改 DB，启用走 Plugin Manager；
 - `plugin/version-guard.mjs`：host 0.22.3 / Electron 45.7.0 / client 3.1.44.205670 精确匹配；不匹配 throw，不注册 bridge；
+- 用户插件目录：`<Open Orpheus data>/extrancm-openorheus/plugins/*.plugin`（`OPEN_ORPHEUS_CUSTOM_DATA_DIR` 可覆盖），不再依赖 `fixture/plugins`；无插件时保持运行并重试；
+- 清掉 `lifecycleTest`/`uiTest`/`spotCheck`/`rnpTest` 等测试分支；`hijack-test.json` 由 manifest 驱动 hijack 取代（带 `hijack-builtins.json`）；
 - 日志/结果文件改为 `alpha.log`、`alpha-results.json`、`alpha-hijack.json`、`alpha-guard.json`、`alpha-screen.png`；
 - 测试 `test/version-guard.test.mjs`，CI 增加 `npm test`。
 
 ## 现在缺什么
 
 - 没有一键回退/禁用流程；
-- `plugin/` 还是 PoC 基线：仍含测试钩子，缺 fixture，metadata 已改为 0.0.1；
+- 仍有 PoC 诊断 payload（`alpha-results` 内容很大）；没有 release 包；
 - 没有 release、没有支持矩阵；CI 只有静态检查/单测，没有真机验证；
 - Plugin Manager UI 的停用→启用→停用已用 cua 实测；卸载为脚本删除（Plugin Manager 无卸载按钮），重启后的状态未逐项确认。
 
 ## 下一个 gate
 
-1. 清理 `plugin/` 测试钩子，定义真实发布包（含 fixture/插件目录策略）；
+1. 定义真实发布包（当前是 dev install 复制树）；
 2. 验证卸载后的宿主重启/状态清理；
-3. 在受支持插件子集上跑通全新安装—使用—卸载；
+3. 在受支持插件子集上跑通全新安装—使用—卸载（本轮已冒烟 4 基线 + RNP 5 插件加载，尚未跑 6 插件全集验收）；
 4. （可选）按主仓模型显示 `incompatibleWith` 作者声明提示，不写冲突特判。

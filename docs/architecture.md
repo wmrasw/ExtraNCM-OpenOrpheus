@@ -9,6 +9,8 @@
 - `plugin/preload.cjs`：通过 `runtime.mainWorld.expose` 提供 `__bnmCompatBridge`；
 - `plugin/bootstrap-multi.js`：页面主世界运行时（`betterncm` API、多插件加载/生命周期、配置宿主、cleanup、依赖排序）；
 - `plugin/config-host.css`：页内配置宿主样式；
+- `plugin/adapter-paths.mjs`：用户插件目录/解包目录（默认 `<Open Orpheus data>/extrancm-openorheus/`，支持 `OPEN_ORPHEUS_CUSTOM_DATA_DIR`）；
+- `plugin/hijack-builtins.json`：manifest hijack 的 builtin 规则数据；
 - `plugin/startup-hijack-template.js`：通过 `Page.addScriptToEvaluateOnNewDocument` 在页面脚本前运行的 hijack；
 - 历史 PoC 记录/证据：主仓库 `docs/archive/open-orpheus-bnm-compat-2026-12/`。
 
@@ -23,6 +25,6 @@
 ## 关键假设 / 风险
 
 - webpackJsonp 结构、chunk 哈希、`document.currentScript.src`、页面 store 等内部细节随宿主更新变化；
-- `plugin/` 仍含未清理的 fixture/PoC 测试钩子；M0 已加 version-guard 与 dev 安装脚本；真实发布包仍未定义；
+- M0-c 已移除 lifecycle/ui 测试钩子，插件从用户插件目录（`<data>/extrancm-openorheus/plugins/*.plugin`）加载；仍有 PoC 诊断代码和未定义的发布包；
 - 两个 now-playing 替代插件（RNP、AppleNowPlaying）实测有 capture click 冲突；两者 manifest 都未声明对方（RNP 只声明 Apple-Musiclike-lyrics）——按主仓模型不作核心拦截，只在文档记录；
 - 无官方关系。

@@ -2,7 +2,7 @@
 // Copy the plugin tree into the Open Orpheus user plugin directory.
 // Deliberately does NOT edit the Open Orpheus settings database: discover the
 // copied plugin at startup, then enable it in Manage Open Orpheus -> Plugin Manager.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +16,7 @@ const dataDir = process.env.OPEN_ORPHEUS_CUSTOM_DATA_DIR
   : join(process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'), 'open-orpheus');
 const pluginsDir = join(dataDir, 'plugins');
 const target = join(pluginsDir, meta.id);
+const userPluginsDir = join(dataDir, 'extrancm-openorheus', 'plugins');
 const force = process.argv.includes('--force');
 
 if (existsSync(target) && !force) {
@@ -24,9 +25,14 @@ if (existsSync(target) && !force) {
   process.exit(1);
 }
 mkdirSync(pluginsDir, { recursive: true });
+mkdirSync(userPluginsDir, { recursive: true });
 if (existsSync(target)) rmSync(target, { recursive: true, force: true });
 cpSync(join(ROOT, 'plugin'), target, { recursive: true });
 console.log('Copied ExtraNCM OpenOrpheus to: ' + target);
+let pluginCount = 0;
+try { pluginCount = readdirSync(userPluginsDir).filter((f) => /\.plugin$/i.test(f)).length; } catch {}
+console.log('User plugin directory: ' + userPluginsDir);
+console.log('  Found ' + pluginCount + ' .plugin file(s) there. Put supported BetterNCM v1 .plugin files in this folder (one level only).');
 console.log('');
 console.log('Next steps (Open Orpheus has no plugin installer):');
 console.log('  1. Restart Open Orpheus (plugin discovery runs at startup).');

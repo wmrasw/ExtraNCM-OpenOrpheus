@@ -12,6 +12,7 @@ const dataDir = process.env.OPEN_ORPHEUS_CUSTOM_DATA_DIR
   ? resolve(process.env.OPEN_ORPHEUS_CUSTOM_DATA_DIR)
   : join(process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'), 'open-orpheus');
 const target = join(dataDir, 'plugins', meta.id);
+const userPluginsDir = join(dataDir, 'extrancm-openorheus', 'plugins');
 if (!existsSync(target)) {
   console.log('Nothing to remove at: ' + target);
   process.exit(0);
@@ -19,3 +20,4 @@ if (!existsSync(target)) {
 rmSync(target, { recursive: true, force: true });
 console.log('Removed: ' + target);
 console.log('If it was still enabled in Plugin Manager, disable it there first/next; this script does not edit Open Orpheus settings.');
+console.log('Your user plugin directory is separate and was left untouched: ' + userPluginsDir);

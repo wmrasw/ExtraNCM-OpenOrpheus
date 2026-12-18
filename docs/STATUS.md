@@ -42,7 +42,7 @@
 - **原生配置页 MVP（只读）**：新增 `configuration`（`assets/configuration/index.mjs` + `config.css`）与 `plugin-manager` realm（`plugin-manager.cjs`）；页面显示环境守卫、payload、已加载插件/错误、插件列表与路径，支持刷新、5 秒轮询、打开插件目录/日志位置。
 - 实机：Plugin Manager → ExtraNCM OpenOrpheus → 插件详情与配置 → 配置，页面显示 6/6 已加载、0 待处理问题；关闭后 cleanup 清空 DOM，重开可挂载；详见 [config-page-evidence.md](config-page-evidence.md)。
 - alpha.3 zip：15 个文件，50,637 bytes，sha256 `9df359ce62903c77aebe5e11a622d639161ebddfe1cd7dacb5c4eb0cb2af4b39`；覆盖安装后 installed metadata = 0.1.0-alpha.3，六插件 loaded 6、runtimeErrors []。
-- 待发布：v0.1.0-alpha.3 tag / pre-release。
+- **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.3（tag `v0.1.0-alpha.3`；zip / sha256 / manifest；zip sha256 `9df359ce62903c77aebe5e11a622d639161ebddfe1cd7dacb5c4eb0cb2af4b39`）。
 
 ## Alpha 0.1.0-alpha.2（2026-12-19）
 

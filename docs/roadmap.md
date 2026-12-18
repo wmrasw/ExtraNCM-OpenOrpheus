@@ -25,7 +25,7 @@
 - [x] 版本 0.1.0-alpha.1；`scripts/pack.mjs` 生成 dist zip + sha256 + manifest（只含运行时/许可）；
 - [x] 安装文档主推 zip，并保留 dev 安装；
 - [x] 用 zip 实装验收（0.1.0-alpha.1；loaded 6，停用→启用正常）；
-- [ ] 打 v0.1.0-alpha.1 tag / pre-release。
+- [x] 打 v0.1.0-alpha.1 tag / GitHub pre-release（zip + sha256 + manifest）。
 
 ## 暂不做
 

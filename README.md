@@ -4,7 +4,7 @@
 
 **Open Orpheus 上的 BetterNCM v1 兼容层 — alpha 0.1.0-alpha.1**
 
-独立实验仓 · alpha zip（0.1.0-alpha.1） · 不进入 ExtraNCM 1.x 主线
+独立实验仓 · [alpha 0.1.0-alpha.1 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.1) · 不进入 ExtraNCM 1.x 主线
 
 [主仓库](https://github.com/wmrasw/ExtraNCM) · [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) · [文档索引](docs/README.md)
 

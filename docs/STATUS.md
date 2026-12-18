@@ -43,19 +43,20 @@
 - `npm run pack:alpha` → `dist/extrancm-openorheus-0.1.0-alpha.1.zip`（约 4 万字节，11 个文件：运行时 9 + LICENSE/NOTICE），同目录生成 `.sha256` 与 `.manifest.json`；
 - zip 只含运行时与许可，不含 alpha.log / alpha-results / 第三方 .plugin；顶层目录为 `com.wmrasw.extrancm-openorheus/`，与 install-dev 的安装路径一致；
 - 已用 Python zipfile 与 PowerShell Expand-Archive 验证可解压、内容与源一致；
-- 最终启用回归（09:27）：每次停用→启用都出现 `activate: reload loaded main page before injection`，loaded 6，runtimeErrors []，bridge true/syncBridge true。
+- 最终启用回归（09:27）：每次停用→启用都出现 `activate: reload loaded main page before injection`，loaded 6，runtimeErrors []，bridge true/syncBridge true；
+- **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.1（tag `v0.1.0-alpha.1`，附 zip / sha256 / manifest；zip sha256 `5bf815566da2b9191e9c25855696966773023102671e81103648557554485d0d`）。
 
 ## 现在缺什么
 
-- alpha zip 已通过用户实装验收（0.1.0-alpha.1，loaded 6；见 m1-evidence）；
-- 没做独立 OS profile 的全新流程（本轮清空 adapter 状态，不是全新账号）；
+- 没做独立 OS profile 的全新流程（本轮清空 adapter 状态/用户实装，不是全新账号）；
 - 正常托盘/菜单入口没用 cua 验证（测试用临时 Manage 打开钩子）；
 - 六插件只做加载/错误回归与 RNP now-playing，其他配置/功能未逐项重测；
 - 仍有较大的 PoC 诊断 payload；CI 无真机；可选 `incompatibleWith` 提示未做；
-- 还没有 tag / GitHub pre-release 与最终 release notes 发布。
+- 没有原生 Open Orpheus `configuration` 面板；
 
 ## 下一个 gate
 
-1. 用 alpha zip 在干净环境按 install.md 真实安装并验收；
-2. 若通过：打 v0.1.0-alpha.1 tag / GitHub pre-release（附 zip、sha256、release notes）；
-3. 之后：修剪 alpha-results payload、可选原生 configuration 面板、incompatibleWith 提示。
+1. 收集 alpha 使用反馈，优先处理配置宿主/兼容性残留；
+2. 修剪 `alpha-results` 诊断 payload；
+3. 可选原生 configuration 面板、`incompatibleWith` 提示；
+4. 稳定后再谈 beta / 版本承诺。

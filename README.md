@@ -46,7 +46,7 @@
 - 没有安装器、manifest 市场、更新机制、dry-run/回滚、完整 v1 hijacks 规则；Open Orpheus 只在启动时扫描插件，装/更新后需完整重启；
 - `wrap-export` 未做；RNP core 规则无匹配；`onProcessLyrics` 未触发；1057px 宽下 RNP 版面裁切；
 - 已知旧错未修：TinyNCM `skin.ls.css` 404、MaterialYou 跨域 `getImageData`；
-- 运行时启用时 preload bridge 可能晚于 main 注入；已加等待 bridge（5s 兜底 reload）修复，待实机重测；
+- 运行时启用时 preload bridge 可能晚于 main 注入（已加等待 bridge 修复）；启用首轮仍有 MaterialYou getImageData sourceError（手动 reload 可恢复），已加“已加载页面先 reload 再注入”待重测；
 - 无官方关系：与 NetEase、Open Orpheus、BetterNCM/chromatic 均无隶属或背书。
 
 ## 仓库结构

@@ -545,8 +545,15 @@ export async function activate(runtime) {
   registerBridge();
   readHijackConfig();
   if (hijackConfig && hijackConfig.enabled) { hijackState = { enabled: true, mode: hijackConfig.mode || 'debugger', urlRegex: hijackConfig.urlRegex || null, startedAt: null }; writeHijackState(); }
-  tick();
   timer = setInterval(tick, 500);
+  const loadedWc = (() => { try { return findMainWebContents(); } catch { return null; } })();
+  let pageWasLoaded = false;
+  try { pageWasLoaded = !!(loadedWc && !loadedWc.isLoading() && String(loadedWc.getURL()).includes('orpheus://orpheus/pub/app.html')); } catch {}
+  if (pageWasLoaded) {
+    watchForReload(loadedWc);
+    try { loadedWc.reload(); log('activate: reload loaded main page before injection'); return; } catch (e) { log('activate reload error', String(e)); }
+  }
+  tick();
 }
 
 export function deactivate() {

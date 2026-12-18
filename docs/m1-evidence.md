@@ -47,3 +47,10 @@
 - 首次启用后 `alpha.log` 显示 loaded 5：缺 `MaterialYouTheme`（`sourceError: SecurityError ... getImageData`）。用户进一步指出：BGEnhanced 配置页与 advanced-playbar 模糊效果也不正常，重载页后才恢复。
 - 对比 `alpha-results-run1.json` / `run2`：run1 `bridgePresent:false`, `syncBridgePresent:false`；BGEnhanced `onLoadError: ... __bnmCompatBridge.requestSync is not available`；run2 两者均为 true 且 loaded 6。根因是**运行时启用时 main realm 很快注入 bootstrap，而 preload realm 的 `__bnmCompatBridge` 还没 expose**，并非只有 MaterialYou 的独立异常。
 - 修复尝试：`tick()` 注入前 await 探测 `window.__bnmCompatBridge.request` + `requestSync`；未就绪则等下一 tick，5 秒仍未就绪自动 reload 主页面一次。**待实机重测。**
+
+## 第二轮实测与 reload-on-enable（2026-12-18）
+
+- 装 `ea1efb4` 后复测：停用 → `deactivate: reload main page` / `deactivate`、主窗口干净重载；启用 → `waiting for compat bridge {tickCount:1}` → ~0.5s 后注入。
+- 启用后 run1：`bridgePresent:true`, `syncBridgePresent:true`，BGEnhanced 的 `onLoadError` 消失；但 loaded 5，仍缺 `MaterialYouTheme`（`sourceError: SecurityError ... getImageData`）。用户立即手动 reload 后 run2 loaded 6。
+- 连续几次启用都能复现 loaded 5 → 手动 reload 后 loaded 6；另有 1 次启用直接 loaded 6 但 runtimeErrors 有 1 条同类 SecurityError。说明 bridge 时序修复生效，剩余的是启用后首轮 MaterialYou 的 getImageData 失败。
+- 新一轮修复：`activate()` 若发现主页面已经加载完，先 `wc.reload()`（重新走新文档），等 did-finish-load 后下一 tick 再等 bridge 并注入——等同用户手动重载路径。**待实机重测。**

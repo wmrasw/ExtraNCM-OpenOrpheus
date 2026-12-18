@@ -44,7 +44,7 @@
 - 正常托盘/菜单入口没用 cua 验证（测试用临时 Manage 打开钩子）；
 - 六插件只做加载/错误回归与 RNP now-playing，其他配置/功能未逐项重测；
 - 仍有较大的 PoC 诊断 payload；CI 无真机；可选 `incompatibleWith` 提示未做；
-- 启用时 preload bridge 时序修复（等待 bridge + 5s reload 兜底）尚未实机重测。
+- 启用时 preload bridge 时序修复已实测生效；启用首轮 MaterialYou sourceError 仍会偶发，新增“启用前 reload 已加载页面”待实机重测。
 
 ## 下一个 gate
 

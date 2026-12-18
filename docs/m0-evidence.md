@@ -40,8 +40,19 @@
 - 测试临时加的 `plugins.enabled` 行已删除（为 null）；
 - 主仓 PoC 的 `fixture/plugins` 仍是 4 个基线插件。
 
+## Plugin Manager UI（cua，2026-12-18）
+
+- 用 cua 打开已运行的 Open Orpheus；为进入 Manage 窗口，在**临时安装副本**的 `activate()` 中加了测试用钩子：`runtime.registry.load('@main/windows/manage')` → `default()`。该钩子没有进仓库。
+- Manage 窗口点「插件管理器」→「插件管理」窗口显示「ExtraNCM OpenOrpheus / wmrasw / v0.0.1 / 运行中」。运行中 2 个插件（另一个为内置更新拦截）。
+- cua invoke「停用」→ 运行中 2→1、已停用 2→3；`plugins.enabled` 变为 `enabled:false,revision:4`；`alpha.log` 出现 `deactivate`。
+- cua invoke「启用」→ 运行中 1→2、已停用 3→2；新 `activate`（guard true），`alpha-results.json` loaded 4；`plugins.enabled` enabled true。
+- 再 invoke「停用」→ 运行中 2→1、已停用 2→3；`alpha.log` 再次 `deactivate`；state false。
+- 初始 enabled 是测试前临时写入 settings row，用来启动并让测试钩子打开 Manage 窗口；随后 UI 真实完成了「停用 → 启用 → 停用」。
+- 清理时发现一个此前拼写错误遗留目录 `com.wmrasw.extrancm-openorpleus`，它让 Plugin Manager 显示 1 个不可用项；已删除。
+- 卸载：Plugin Manager 没有卸载按钮（官方文档称 no installer）；测后关闭 Open Orpheus，用 `uninstall-dev` 删除目录，再清除测试 settings row。
+
 ## 尚未验证
 
-- 在 **Plugin Manager UI 中实际点击启用**（本轮用临时 settings row 促成 activation）；
-- 禁用插件后的清理、卸载后的宿主行为（脚本只删除目录，未改 DB）；
+- 卸载后的宿主重启/插件管理器状态未再逐项确认；
+- 禁用后的 DOM/监听清理没有逐项量化（只看到 `deactivate` 与状态翻转）；
 - CI 中真机验证。

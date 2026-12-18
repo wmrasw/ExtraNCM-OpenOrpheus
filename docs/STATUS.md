@@ -32,11 +32,11 @@
 - 没有一键回退/禁用流程；
 - `plugin/` 还是 PoC 基线：仍含测试钩子，缺 fixture，metadata 已改为 0.0.1；
 - 没有 release、没有支持矩阵；CI 只有静态检查/单测，没有真机验证；
-- 尚未在 Plugin Manager UI 中实际点击启用/禁用，禁用后的清理也未走。
+- Plugin Manager UI 的停用→启用→停用已用 cua 实测；卸载为脚本删除（Plugin Manager 无卸载按钮），重启后的状态未逐项确认。
 
 ## 下一个 gate
 
 1. 清理 `plugin/` 测试钩子，定义真实发布包（含 fixture/插件目录策略）；
-2. 在 Plugin Manager UI 实际点击启用→禁用→卸载，验证清理；
+2. 验证卸载后的宿主重启/状态清理；
 3. 在受支持插件子集上跑通全新安装—使用—卸载；
 4. （可选）按主仓模型显示 `incompatibleWith` 作者声明提示，不写冲突特判。

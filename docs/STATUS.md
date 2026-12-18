@@ -1,7 +1,7 @@
 # 状态
 
-更新：2026-12-18
-阶段：**Alpha 0.1.0-alpha.1** — 六插件、RNP now-playing、停用/启用验收通过；alpha zip 已通过用户实装验收。
+更新：2026-12-19
+阶段：**Alpha 0.1.0-alpha.2** — 在 alpha.1 基础上修复 MaterialYou 封面 CORS；六插件回归通过。
 
 ## 目标环境
 
@@ -31,11 +31,17 @@
 
 ## M1 实测（2026-12-18）
 
-- 6 个 in-scope 插件从用户插件目录加载：loaded 6；当时 `runtimeErrors` 只有已知 MaterialYou 跨域 `getImageData` SecurityError（2026-12-19 已用封面 CORS 适配修复，待 alpha.2 重跑全集）。
+- 6 个 in-scope 插件从用户插件目录加载：loaded 6；当时 `runtimeErrors` 只有已知 MaterialYou 跨域 `getImageData` SecurityError（2026-12-19 已用封面 CORS 适配修复；alpha.2 回归 loaded 6 + runtimeErrors []）。
 - RNP 3.0.2（无 AppleNowPlaying）：manifest hijack 2 条选中、1 条 applied；`#rnp-view` 1 个，`.rnp-lyrics-line` 55 行，rect 1057×654。
 - 停用回归：发现“停用后刷新会重新注入”，已修复（`active` gate + 移除 `did-finish-load` listener + `deactivate()` 刷新主页面）；UI 停用后 `bodyClass` 空、无 `betterncm`、`#rnp-view` 0；再次启用 loaded 7。
 - UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。
 - 详见 [m1-evidence.md](m1-evidence.md)。
+
+## Alpha 0.1.0-alpha.2（2026-12-19）
+
+- **MaterialYou 封面 CORS 适配**：把 5 个封面选择器的 `orpheus://cache/?https://…music.126.net/…` 解包为 https 并设 `crossOrigin=anonymous`；初始 await + 动态 src observer/patch + 加载失败回退原 src；不全局关 webSecurity。
+- alpha.2 zip 覆盖安装验证：installed metadata `0.1.0-alpha.2`；六插件 loaded 6、`sourceErrors:[]`、`runtimeErrors:[]`、`coverCors {rewritten:1, loaded:1, errors:[]}`。
+- alpha.1 已发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.1
 
 ## Alpha 0.1.0-alpha.1（2026-12-18）
 

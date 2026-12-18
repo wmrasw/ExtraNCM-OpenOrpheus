@@ -20,6 +20,12 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## Alpha 0.1.0-alpha.2（2026-12-19）
+
+- [x] MaterialYou getImageData 封面 CORS 适配（不关 webSecurity）；
+- [x] alpha.2 zip 覆盖安装 → 六插件 loaded 6、sourceErrors/runtimeErrors 为空；
+- [ ] 打 v0.1.0-alpha.2 tag / GitHub pre-release。
+
 ## Alpha 打包（0.1.0-alpha.1）
 
 - [x] 版本 0.1.0-alpha.1；`scripts/pack.mjs` 生成 dist zip + sha256 + manifest（只含运行时/许可）；

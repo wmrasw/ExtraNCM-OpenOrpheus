@@ -3,6 +3,7 @@
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
 - [scope.md](scope.md)：alpha 范围与验收草案；
 - [install.md](install.md)：alpha zip / dev 安装、用户插件目录与版本守卫；
+- [release-notes-0.1.0-alpha.2.md](release-notes-0.1.0-alpha.2.md)：0.1.0-alpha.2 发布说明（MaterialYou cover CORS 修复）；
 - [release-notes-0.1.0-alpha.1.md](release-notes-0.1.0-alpha.1.md)：0.1.0-alpha.1 发布说明与已知问题；
 - [architecture.md](architecture.md)：PoC 基线的架构与假设；
 - [roadmap.md](roadmap.md)：从 scaffold 到 alpha 的步骤；

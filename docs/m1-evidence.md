@@ -72,4 +72,4 @@
 - 归因纠正：官方旧注入链（chromatic-v2 recon）在 CEF 启动参数加了 `disable-web-security`，官方客户端里 canvas 不 taint；Open Orpheus 默认 `webSecurity:true`，而封面 `orpheus://cache/?https://…music.126.net/…` 对 `orpheus://orpheus` 页面是跨源 → `getImageData` 抛 SecurityError。属于宿主安全策略差异/兼容层适配项。
 - 修复：bootstrap 在插件求值前把 MaterialYou 的 5 个封面选择器里的 `orpheus://cache/?<url>` 解包成 `https://…music.126.net/…`，先设 `crossOrigin=anonymous` 再 load（CDN 实测 `Access-Control-Allow-Origin: *`）；同时监听后续 src 变更 / 新节点，加载失败回退原 src；初始候选会 await 后再加载插件。
 - 本机验证（当前 3 插件集：AppleNowPlaying、MaterialYouTheme、ncm-better-mv）：`coverCors {rewritten:1, loaded:1, errors:[]}`、`sourceErrors:[]`、`runtimeErrors:[]`；`window.mdCoverDominantColor` 有值、`#md-token-override` 存在；点下一首后仍无 error。
-- 六插件全集尚未在修复后重跑。
+- 六插件全集已在 alpha.2 回归中重跑：installed 0.1.0-alpha.2，loaded 6，`sourceErrors:[]`，`runtimeErrors:[]`，`coverCors {candidates:10, rewritten:1, crossOriginSet:2, loaded:1, errors:[]}`。

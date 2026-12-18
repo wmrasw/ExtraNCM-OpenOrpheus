@@ -35,7 +35,7 @@ node scripts/install-dev.mjs --force
 1. **完整退出并重新启动** Open Orpheus（插件发现只在启动时运行；只重载页面/只重开窗口不够。刚安装或覆盖 adapter 后，Plugin Manager 必须经一次完整重启才会显示新插件）；
 2. 打开 **Manage Open Orpheus → Plugin Manager**，启用 **ExtraNCM OpenOrpheus**；
 3. 如果启用失败，先看插件管理器显示的错误，以及插件目录下的 `alpha.log` / `alpha-guard.json`。
-4. 首次启用后如果 `alpha.log` 的 loaded 数量少于 `pluginCount`，典型是 `MaterialYouTheme` 的 `sourceError: SecurityError ... getImageData`：在 BNM 浮窗点「重载页面」通常可恢复；这是已知 MaterialYou 跨域问题。
+4. 首次启用后如果加载不全（例如少 MaterialYouTheme、BGEnhanced 配置页为空、playbar 模糊没生效），以前是 preload 的 `__bnmCompatBridge` 尚未 expose 就注入了；新版 `tick` 会等 bridge（5 秒仍无则自动 reload 一次）。仍可用 BNM 浮窗的「重载页面」兜底。
 
 环境覆盖：可用 `OPEN_ORPHEUS_CUSTOM_DATA_DIR` 指向自定义的 Open Orpheus 数据目录（不再使用 `%APPDATA%\open-orpheus`）。
 

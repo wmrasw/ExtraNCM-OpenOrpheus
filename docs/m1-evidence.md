@@ -44,4 +44,6 @@
 ## 用户自行测试补充（2026-12-18）
 
 - Open Orpheus 只在启动时扫描插件目录：安装 adapter 后未重启客户端，Plugin Manager 里不会出现新插件（host 行为，不是 adapter 代码）。
-- 首次启用后 `alpha.log` 显示 loaded 5：缺 `MaterialYouTheme`，其 `pluginResults.sourceError` 为已知 `SecurityError: ... getImageData ...`；在 BNM 浮窗手动「重载页面」后 `run2` loaded 6。这不是加载顺序/等待时间问题，而是已知 MaterialYou 跨域问题。
+- 首次启用后 `alpha.log` 显示 loaded 5：缺 `MaterialYouTheme`（`sourceError: SecurityError ... getImageData`）。用户进一步指出：BGEnhanced 配置页与 advanced-playbar 模糊效果也不正常，重载页后才恢复。
+- 对比 `alpha-results-run1.json` / `run2`：run1 `bridgePresent:false`, `syncBridgePresent:false`；BGEnhanced `onLoadError: ... __bnmCompatBridge.requestSync is not available`；run2 两者均为 true 且 loaded 6。根因是**运行时启用时 main realm 很快注入 bootstrap，而 preload realm 的 `__bnmCompatBridge` 还没 expose**，并非只有 MaterialYou 的独立异常。
+- 修复尝试：`tick()` 注入前 await 探测 `window.__bnmCompatBridge.request` + `requestSync`；未就绪则等下一 tick，5 秒仍未就绪自动 reload 主页面一次。**待实机重测。**

@@ -16,6 +16,8 @@ let tickCount = 0;
 let watchedWc = null;
 let active = false;
 let reloadListener = null;
+let bridgeWaitSince = 0;
+let bridgeReloadedForEpoch = false;
 let injectionRun = 0;
 let hijackConfig = null;
 let hijackStarted = false;
@@ -471,7 +473,7 @@ function watchForReload(wc) {
   try { wc.on('did-finish-load', reloadListener); } catch (e) { log('watch reload error', String(e)); }
 }
 
-function tick() {
+async function tick() {
   if (!active || injected) return;
   tickCount++;
   let wc = null;
@@ -484,6 +486,17 @@ function tick() {
   let loading = true;
   try { loading = wc.isLoading(); } catch {}
   if (loading) { if (tickCount <= 8 || tickCount % 20 === 0) log('main window still loading', { tickCount }); return; }
+  let bridgeReady = false;
+  try { bridgeReady = !!(await wc.executeJavaScript("!!(window.__bnmCompatBridge && typeof window.__bnmCompatBridge.request === 'function' && typeof window.__bnmCompatBridge.requestSync === 'function')", true)); } catch (e) { log('bridge probe error', String(e)); }
+  if (!active || injected) return;
+  if (!bridgeReady) {
+    if (tickCount <= 12 || tickCount % 20 === 0) log('waiting for compat bridge', { tickCount });
+    if (!bridgeReloadedForEpoch && Date.now() - bridgeWaitSince > 5000) {
+      bridgeReloadedForEpoch = true;
+      try { wc.reload(); log('compat bridge missing; reloaded main page once'); } catch (e) { log('bridge fallback reload error', String(e)); }
+    }
+    return;
+  }
   if (hijackConfig && hijackConfig.enabled) {
     if (!hijackStarted) { hijackStarted = true; hijackBlocking = true; startHijackProbe(wc).catch(function (e) { noteHijackError('start promise: ' + String(e && e.stack || e)); hijackBlocking = false; }); return; }
     if (hijackBlocking) return;
@@ -527,6 +540,8 @@ export async function activate(runtime) {
   hijackStarted = false;
   hijackBlocking = false;
   hijackPauseSeen = false;
+  bridgeWaitSince = Date.now();
+  bridgeReloadedForEpoch = false;
   registerBridge();
   readHijackConfig();
   if (hijackConfig && hijackConfig.enabled) { hijackState = { enabled: true, mode: hijackConfig.mode || 'debugger', urlRegex: hijackConfig.urlRegex || null, startedAt: null }; writeHijackState(); }

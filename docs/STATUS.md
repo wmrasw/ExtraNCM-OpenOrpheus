@@ -31,7 +31,7 @@
 
 ## M1 实测（2026-12-18）
 
-- 6 个 in-scope 插件从用户插件目录加载：loaded 6；`runtimeErrors` 只有已知 MaterialYou 跨域 `getImageData` SecurityError，没有新增 error。
+- 6 个 in-scope 插件从用户插件目录加载：loaded 6；当时 `runtimeErrors` 只有已知 MaterialYou 跨域 `getImageData` SecurityError（2026-12-19 已用封面 CORS 适配修复，待 alpha.2 重跑全集）。
 - RNP 3.0.2（无 AppleNowPlaying）：manifest hijack 2 条选中、1 条 applied；`#rnp-view` 1 个，`.rnp-lyrics-line` 55 行，rect 1057×654。
 - 停用回归：发现“停用后刷新会重新注入”，已修复（`active` gate + 移除 `did-finish-load` listener + `deactivate()` 刷新主页面）；UI 停用后 `bodyClass` 空、无 `betterncm`、`#rnp-view` 0；再次启用 loaded 7。
 - UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。

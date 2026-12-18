@@ -170,6 +170,82 @@
         });
       };
     } catch (e) { out.fetchWrapError = String(e); }
+    // MaterialYouTheme creates a canvas, draws a cover image, then calls getImageData.
+    // Cover images use orpheus://cache/... (cross-origin for the page), which taints
+    // the canvas. The public music.126.net CDN allows CORS, so load cover candidates
+    // from the unwrapped https URL with crossOrigin=anonymous instead.
+    var coverCorsState = out.coverCors = { candidates: 0, rewritten: 0, crossOriginSet: 0, loaded: 0, errors: [] };
+    var coverCorsPending = [];
+    var COVER_IMAGE_SELECTOR = '#page_pc_mini_bar img, #VINYL_COVER_ELEMENT_ID img, .cover-container-rotate img, .cover-area img, .TrackInfoContainer img';
+    function coverCorsNormalize(raw) {
+      var s = String(raw || '');
+      if (!s) return null;
+      var inner = null;
+      var wasCache = s.indexOf('orpheus://cache/?') === 0;
+      if (wasCache) inner = s.slice('orpheus://cache/?'.length);
+      else if (/^https?:\/\//i.test(s)) inner = s;
+      if (!inner) return null;
+      try {
+        if (/^http:\/\//i.test(inner)) inner = 'https://' + inner.slice(7);
+        var u = new URL(inner);
+        if (!/(^|\.)music\.126\.net$/i.test(u.hostname)) return null;
+        return { url: inner, wasCache: wasCache };
+      } catch (e) { return null; }
+    }
+    function coverCorsPromote(img) {
+      try {
+        if (!img || img.tagName !== 'IMG' || img.__bnmCoverCorsFailed) return false;
+        var src = img.getAttribute('src') || img.src || '';
+        var n = coverCorsNormalize(src);
+        if (!n) return false;
+        coverCorsState.candidates++;
+        var needsReload = n.wasCache && img.src !== n.url;
+        var setCross = img.crossOrigin !== 'anonymous';
+        if (setCross) { try { img.crossOrigin = 'anonymous'; coverCorsState.crossOriginSet++; } catch (e) {} }
+        if (!needsReload && !setCross) return false;
+        if (!needsReload && !n.wasCache) needsReload = true;
+        var oldSrc = img.src;
+        coverCorsPending.push(new Promise(function (resolve) {
+          var done = false;
+          function finish(ok) { if (done) return; done = true; if (ok) coverCorsState.loaded++; resolve(); }
+          img.addEventListener('load', function () { finish(true); }, { once: true });
+          img.addEventListener('error', function () {
+            img.__bnmCoverCorsFailed = true;
+            coverCorsState.errors.push({ url: n.url.slice(0, 200), err: 'load-error' });
+            try { img.crossOrigin = null; img.src = oldSrc; } catch (e) {}
+            finish(false);
+          }, { once: true });
+          setTimeout(function () { finish(false); }, 5000);
+        }));
+        try { img.src = n.url; } catch (e) { coverCorsState.errors.push({ url: n.url.slice(0, 200), err: String(e).slice(0, 200) }); return false; }
+        coverCorsState.rewritten++;
+        return true;
+      } catch (e) { coverCorsState.errors.push({ url: '', err: String(e).slice(0, 200) }); return false; }
+    }
+    function coverCorsPromoteAll(root) {
+      try { var nodes = (root || document).querySelectorAll(COVER_IMAGE_SELECTOR); for (var i = 0; i < nodes.length; i++) coverCorsPromote(nodes[i]); } catch (e) { coverCorsState.errors.push({ url: 'selector', err: String(e).slice(0, 200) }); }
+    }
+    try {
+      var coverSrcDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+      if (coverSrcDesc && coverSrcDesc.get && coverSrcDesc.set) {
+        Object.defineProperty(HTMLImageElement.prototype, 'src', {
+          configurable: true, enumerable: coverSrcDesc.enumerable,
+          get: coverSrcDesc.get,
+          set: function (value) {
+            try { if (this.matches && this.matches(COVER_IMAGE_SELECTOR)) { var cn = coverCorsNormalize(value); if (cn) { try { this.crossOrigin = 'anonymous'; coverCorsState.crossOriginSet++; } catch (e) {} if (cn.wasCache) value = cn.url; } } } catch (e) {}
+            return coverSrcDesc.set.call(this, value);
+          }
+        });
+      }
+      var coverOrigSetAttr = Element.prototype.setAttribute;
+      Element.prototype.setAttribute = function (name, value) {
+        try { if (this && this.tagName === 'IMG' && String(name).toLowerCase() === 'src' && this.matches && this.matches(COVER_IMAGE_SELECTOR)) { var an = coverCorsNormalize(value); if (an) { try { this.crossOrigin = 'anonymous'; coverCorsState.crossOriginSet++; } catch (e) {} if (an.wasCache) value = an.url; } } } catch (e) {}
+        return coverOrigSetAttr.call(this, name, value);
+      };
+      coverCorsPromoteAll(document);
+      var coverCorsObserver = new MutationObserver(function () { coverCorsPromoteAll(document); });
+      try { coverCorsObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); } catch (e) {}
+    } catch (e) { out.coverCorsError = String(e && e.stack || e); }
     try { var origWarn = console.warn; console.warn = function () { try { out.consoleWarnings = out.consoleWarnings || []; out.consoleWarnings.push(Array.prototype.slice.call(arguments).map(String).join(' ').slice(0, 1000)); } catch (_) {} return origWarn.apply(console, arguments); }; } catch (e) {}
     try { out.cspMeta = Array.prototype.map.call(document.querySelectorAll('meta[http-equiv]'), function (m) { return m.getAttribute('http-equiv') + '=' + String(m.content).slice(0, 500); }).join(' | ').slice(0, 2000); } catch (e) {}
     try { out.appConf = window.APP_CONF ? JSON.stringify(window.APP_CONF).slice(0, 500) : null; } catch (e) {}
@@ -529,6 +605,7 @@
       return { slug: slug, index: index, plugin: plugin, hooks: hooks, summary: summary, input: pinput };
     }
 
+    try { await Promise.all(coverCorsPending); } catch (e) { out.coverCorsAwaitError = String(e && e.stack || e); }
     var records = [];
     var summaries = out.pluginResults = [];
     var disabledNow = disabledList();

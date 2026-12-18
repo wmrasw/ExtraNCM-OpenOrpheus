@@ -66,3 +66,10 @@
 - 用 `npm run pack:alpha` 产出的 zip 覆盖安装；installed `metadata.json` 显示 `0.1.0-alpha.1`。
 - 启动 loaded 6、runtimeErrors []；停用→启用经过 `deactivate: reload main page` → `activate: reload loaded main page before injection` → loaded 6。
 - 当时 dist zip sha256：`5bf815566da2b9191e9c25855696966773023102671e81103648557554485d0d`（每次重建 zip 时间戳会变，以 `.sha256` 文件为准）。
+
+## MaterialYou getImageData 的兼容层修复（2026-12-19）
+
+- 归因纠正：官方旧注入链（chromatic-v2 recon）在 CEF 启动参数加了 `disable-web-security`，官方客户端里 canvas 不 taint；Open Orpheus 默认 `webSecurity:true`，而封面 `orpheus://cache/?https://…music.126.net/…` 对 `orpheus://orpheus` 页面是跨源 → `getImageData` 抛 SecurityError。属于宿主安全策略差异/兼容层适配项。
+- 修复：bootstrap 在插件求值前把 MaterialYou 的 5 个封面选择器里的 `orpheus://cache/?<url>` 解包成 `https://…music.126.net/…`，先设 `crossOrigin=anonymous` 再 load（CDN 实测 `Access-Control-Allow-Origin: *`）；同时监听后续 src 变更 / 新节点，加载失败回退原 src；初始候选会 await 后再加载插件。
+- 本机验证（当前 3 插件集：AppleNowPlaying、MaterialYouTheme、ncm-better-mv）：`coverCors {rewritten:1, loaded:1, errors:[]}`、`sourceErrors:[]`、`runtimeErrors:[]`；`window.mdCoverDominantColor` 有值、`#md-token-override` 存在；点下一首后仍无 error。
+- 六插件全集尚未在修复后重跑。

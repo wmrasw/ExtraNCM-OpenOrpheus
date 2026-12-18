@@ -21,7 +21,7 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | M0 可安装骨架（部分；2026-12-18） |
+| 阶段 | M1 受支持子集验收（2026-12-18） |
 | 目标宿主 | Open Orpheus 0.22.3 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
 | 可安装产物 | 无 release；有 dev 安装脚本 `node scripts/install-dev.mjs`（只复制插件，不改 DB） |
@@ -35,7 +35,7 @@
 - [x] 版本守卫：只放行 `Open Orpheus 0.22.3` / Electron `45.7.0` / payload `3.1.44.205670`；不匹配时 `activate()` 抛错，不注入；
 - [ ] 冲突声明（按主仓模型）：只展示插件作者在 manifest 声明的 `incompatibleWith` / 旧 `incompatible` 警告；不阻止安装、不自动禁用，不为 RNP × AppleNowPlaying 这种未声明的实测冲突写核心特判；
 - [ ] 限制支持插件子集，不承诺全量 BetterNCM；
-- [ ] 可回退：异常时一键关闭；至少覆盖卸载与清理；
+- [x] 可回退：Plugin Manager 停用（自动刷新页面撤销注入）→ 卸载 → 重启；
 - [ ] 一页 alpha 范围/验收后再谈 release。
 
 详见 [docs/roadmap.md](docs/roadmap.md)、[docs/scope.md](docs/scope.md)。

@@ -1,0 +1,42 @@
+# M1 evidence（2026-12-18）
+
+> 本机临时验证，测试后已清理；不是 CI 真机验证。`fresh` 指清空 adapter 状态（settings row / 安装目录 / 用户插件目录），不是新建操作系统账号。
+
+## 1. 六插件干净回归
+
+- 起始：`plugins.enabled` = null、adapter 安装目录与用户插件目录都不存在。
+- 用户插件目录放入 6 个 in-scope 包：MaterialYouTheme 1.0.4、advanced-playbar 1.3.0、ncm-comment-filter 0.2.5、BGEnhanced 0.3.8、TinyNCM 1.0.3、daily-recommend-history-30 2.2.1；`node scripts/install-dev.mjs --force` 显示 `Found 6 .plugin file(s)`。
+- 加载成功：`pluginCount:6`，`loadedPluginsAfter` 为这 6 个；`sourceError` 为空。
+- `runtimeErrors` 只出现已知的 MaterialYou 跨域 `getImageData` SecurityError（不同 reload 次数为 0–2 条）；本轮 TinyNCM/advanced-playbar/daily 等无新增 error。
+- 这次 6 插件时 `hijack config` 为 `{mode:'none'}`（无 RNP/manifest 规则）。
+
+## 2. RNP now-playing（无 AppleNowPlaying）
+
+- 加入 `05-RefinedNowPlayingNext-3.0.2.plugin` 后重启：`pluginCount:7`，含 RNP；`hijack config {mode:'startup',manifestRules:true,rules:2}`。
+- `hijackRuleStats`：core 规则 urlSeen=false；`redux-dispatch-hook` urlSeen=true, fromMatched=1, applied=1。`betterncm.app.getSucceededHijacks()` = `['RefinedNowPlayingNext::redux-dispatch-hook']`。
+- 点击底部播放后，用 CDP 对 `document.querySelector('.miniVinylWrapper')` 派发 click；结果：
+  - `#rnp-view` 数量 1；`.rnp-lyrics-line` 数量 **55**；rect `1057.33 × 654`（与 PoC 一致；1057 裁切仍在）。
+  - body class 含 `rnp-lyric-page-open mq-playing rnp-auto` 等；页面截图显示歌词页正常。
+- （此前 unhandled 的 `RefinedNowPlayingNext` 插件加载和 `getSucceededHijacks` 都是通过 manifest 规则，而不是 `hijack-test.json`。）
+
+## 3. 停用回归：发现并修复
+
+- 第一次 UI「停用」后：`alpha.log` 只有 `deactivate`，但页面仍保留 55 行 RNP 和 plugin DOM；手动 `location.reload()` 后 `did-finish-load` 监听仍按旧 `injected` 继续注入，`alpha.log` 出现 `main page reload detected` → 7 插件重新加载。
+- 修复 `plugin/main.mjs`：增加 `active` gate；`watchForReload` 保存并移除 `did-finish-load` listener；`deactivate()` 清定时器、重置状态、移除 listener、并在仍激活时 `wc.reload()` 主页面。
+- 修复后同一 UI 流程：
+  - 点「停用」→ `alpha.log`: `deactivate: reload main page` → `deactivate`；CDP 新 document：`bodyClass:''`, `typeof window.betterncm === 'undefined'`, `#rnp-view:0`。没有再出现 `main page reload detected` 或二次注入。
+  - 点「启用」→ 新 `activate`（guard true）→ hijack 2 rules → `loadedPlugins` 7 个；`#rnp-view` 0（未触发 now-playing）。
+  - 再次点「停用」→ 页面再次回到 `bodyClass:''` / 无 betterncm。
+- 说明：停用现在会主动刷新主页面来撤掉已注入的页面状态；这是当前 alpha 的回退路径。
+
+## 4. 卸载 → 重启宿主
+
+- UI 停用后关闭 Open Orpheus → `node scripts/uninstall-dev.mjs` 删除安装目录；用户插件目录保留（设计如此）。
+- 重启后 CDP：`bodyClass:''`, `typeof window.betterncm === 'undefined'`, title `网易云音乐`；插件管理器目录为空。
+- 测后清理：删除测试用户插件目录；清掉临时 `plugins.enabled` row（回 null）；关闭 Open Orpheus。
+
+## 5. 测试用钩子/限制
+
+- 为进入 Manage 窗口，测试时在**临时安装副本**中加了 `runtime.registry.load('@main/windows/manage')` 的 flag 触发（`open-manage.flag`）；**未进仓库**。正常的托盘/菜单入口没有用 cua 点到。
+- 初始 enabled 也由临时 settings row 促成（否则无法先打开 Manage）；之后真实 Plugin Manager UI 完成 停用→启用→停用。
+- 没有验证完整全新 OS profile、没有重复全部配置宿主/播放功能抽查（本轮是加载与 now-playing 验收）。

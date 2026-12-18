@@ -15,10 +15,10 @@
 
 ## M1 — 受支持子集验收
 
-- [ ] 全新 profile 安装 → 插件加载 → 禁用 → 卸载；
-- [ ] 6 个受支持插件的干净回归；
-- [ ] RNP now-playing（无 Apple 时）验收；
-- [ ] 回退：一键停用后宿主正常。
+- [ ] 全新 OS profile 安装 → 插件加载 → 禁用 → 卸载（已被“清空 adapter 状态”的等价流程覆盖，见 m1-evidence）；
+- [x] 6 个受支持插件的干净回归（`loaded 6`，仅已知 MaterialYou SecurityError）；
+- [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
+- [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
 ## 暂不做
 

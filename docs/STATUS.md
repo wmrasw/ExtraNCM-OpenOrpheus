@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-18
-阶段：**M0（可安装骨架 / pre-alpha）** — dev 安装脚本 + 版本守卫 + 插件新身份已落地；无 release。
+阶段：**M1（受支持子集验收）** — 六插件、RNP now-playing、停用/启用、卸载重启均已实测；无 release。
 
 ## 目标环境
 
@@ -29,16 +29,25 @@
 - 日志/结果文件改为 `alpha.log`、`alpha-results.json`、`alpha-hijack.json`、`alpha-guard.json`、`alpha-screen.png`；
 - 测试 `test/version-guard.test.mjs`，CI 增加 `npm test`。
 
+## M1 实测（2026-12-18）
+
+- 6 个 in-scope 插件从用户插件目录加载：loaded 6；`runtimeErrors` 只有已知 MaterialYou 跨域 `getImageData` SecurityError，没有新增 error。
+- RNP 3.0.2（无 AppleNowPlaying）：manifest hijack 2 条选中、1 条 applied；`#rnp-view` 1 个，`.rnp-lyrics-line` 55 行，rect 1057×654。
+- 停用回归：发现“停用后刷新会重新注入”，已修复（`active` gate + 移除 `did-finish-load` listener + `deactivate()` 刷新主页面）；UI 停用后 `bodyClass` 空、无 `betterncm`、`#rnp-view` 0；再次启用 loaded 7。
+- UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。
+- 详见 [m1-evidence.md](m1-evidence.md)。
+
 ## 现在缺什么
 
-- 没有一键回退/禁用流程；
-- 仍有 PoC 诊断 payload（`alpha-results` 内容很大）；没有 release 包；
-- 没有 release、没有支持矩阵；CI 只有静态检查/单测，没有真机验证；
-- Plugin Manager UI 的停用→启用→停用已用 cua 实测；卸载为脚本删除（Plugin Manager 无卸载按钮），重启后的状态未逐项确认。
+- 没有 release 包/安装器，仍是 dev 脚本复制树；
+- 没做独立 OS profile 的完全全新流程（本轮清空 adapter 状态，不是全新账号）；
+- 正常托盘/菜单入口没用 cua 验证（测试用临时 Manage 打开钩子）；
+- 六插件只做加载/错误回归与 RNP now-playing，其他配置/功能未逐项重测；
+- 仍有较大的 PoC 诊断 payload；CI 无真机；可选 `incompatibleWith` 提示未做。
 
 ## 下一个 gate
 
-1. 定义真实发布包（当前是 dev install 复制树）；
-2. 验证卸载后的宿主重启/状态清理；
-3. 在受支持插件子集上跑通全新安装—使用—卸载（本轮已冒烟 4 基线 + RNP 5 插件加载，尚未跑 6 插件全集验收）；
-4. （可选）按主仓模型显示 `incompatibleWith` 作者声明提示，不写冲突特判。
+1. 定义 alpha 发布包/分发（zip 或目录），在全新环境按文档走一次；
+2. 修剪 `alpha-results` 诊断 payload；
+3. （可选）按主仓模型显示 `incompatibleWith` 提示；
+4. 确认 alpha 范围与验收后发 pre-release。

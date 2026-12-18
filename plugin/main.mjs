@@ -14,6 +14,8 @@ let timer = null;
 let injected = false;
 let tickCount = 0;
 let watchedWc = null;
+let active = false;
+let reloadListener = null;
 let injectionRun = 0;
 let hijackConfig = null;
 let hijackStarted = false;
@@ -447,29 +449,30 @@ function findMainWebContents() {
 
 function watchForReload(wc) {
   if (watchedWc === wc) return;
+  if (watchedWc && reloadListener) { try { watchedWc.removeListener('did-finish-load', reloadListener); } catch {} }
   watchedWc = wc;
-  try {
-    wc.on('did-finish-load', () => {
-      if (!injected) {
-        if (hijackBlocking && hijackConfig && hijackConfig.mode === 'startup') {
-          log('startup reload finished; releasing gate');
-          hijackBlocking = false;
-          try { wc.debugger.detach(); hijackState.detached = true; writeHijackState(); } catch (e) {}
-          setTimeout(tick, 200);
-        }
-        return;
+  reloadListener = () => {
+    if (!active) return;
+    if (!injected) {
+      if (hijackBlocking && hijackConfig && hijackConfig.mode === 'startup') {
+        log('startup reload finished; releasing gate');
+        hijackBlocking = false;
+        try { wc.debugger.detach(); hijackState.detached = true; writeHijackState(); } catch (e) {}
+        setTimeout(tick, 200);
       }
-      log('main page reload detected', { url: (() => { try { return wc.getURL(); } catch { return ''; } })() });
-      injected = false;
-      tickCount = 0;
-      if (!timer) timer = setInterval(tick, 500);
-      setTimeout(tick, 300);
-    });
-  } catch (e) { log('watch reload error', String(e)); }
+      return;
+    }
+    log('main page reload detected', { url: (() => { try { return wc.getURL(); } catch { return ''; } })() });
+    injected = false;
+    tickCount = 0;
+    if (!timer) timer = setInterval(tick, 500);
+    setTimeout(tick, 300);
+  };
+  try { wc.on('did-finish-load', reloadListener); } catch (e) { log('watch reload error', String(e)); }
 }
 
 function tick() {
-  if (injected) return;
+  if (!active || injected) return;
   tickCount++;
   let wc = null;
   try { wc = findMainWebContents(); } catch (e) { log('tick find error', String(e)); return; }
@@ -518,6 +521,12 @@ export async function activate(runtime) {
     log('activation refused: unsupported environment', { errors: guard.errors });
     throw new Error('ExtraNCM OpenOrpheus is only validated on Open Orpheus ' + guard.supported.hostVersion + ' / Electron ' + guard.supported.electronVersion + ' / client ' + guard.supported.clientVersion + '. ' + guard.errors.join('; '));
   }
+  active = true;
+  injected = false;
+  tickCount = 0;
+  hijackStarted = false;
+  hijackBlocking = false;
+  hijackPauseSeen = false;
   registerBridge();
   readHijackConfig();
   if (hijackConfig && hijackConfig.enabled) { hijackState = { enabled: true, mode: hijackConfig.mode || 'debugger', urlRegex: hijackConfig.urlRegex || null, startedAt: null }; writeHijackState(); }
@@ -526,7 +535,20 @@ export async function activate(runtime) {
 }
 
 export function deactivate() {
+  const wasActive = active;
+  active = false;
   if (timer) { clearInterval(timer); timer = null; }
+  if (hijackNoPauseTimer) { clearTimeout(hijackNoPauseTimer); hijackNoPauseTimer = null; }
+  const wc = watchedWc;
+  if (watchedWc && reloadListener) { try { watchedWc.removeListener('did-finish-load', reloadListener); } catch {} }
+  watchedWc = null;
+  reloadListener = null;
+  injected = false;
+  tickCount = 0;
+  hijackStarted = false;
+  hijackBlocking = false;
+  hijackPauseSeen = false;
   unregisterBridge();
+  if (wasActive && wc && !wc.isDestroyed()) { try { wc.reload(); log('deactivate: reload main page'); } catch (e) { log('deactivate reload error', String(e)); } }
   log('deactivate');
 }

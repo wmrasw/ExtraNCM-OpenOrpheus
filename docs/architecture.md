@@ -22,6 +22,12 @@
 4. 聚合版本门后的 manifest rules：URL 前缀、replace/regex/prepend/append、builtin 展开；
 5. 需要一次 reload；`getSucceededHijacks()` 返回 applied key 以通过 RNP 的检查。
 
+## 停用/回退（M1）
+
+- `activate()` 设 `active` gate 并监听 `did-finish-load`；`tick()` 在 `active=false` 时立即返回。
+- `deactivate()` 清除 timer、移除 `did-finish-load` listener、重置状态、`unregisterBridge()`，并在曾激活时 `wc.reload()` 主页面 —— 否则重载会按旧 `injected` 再次注入。
+- 停用后用 UI「启用」会重新 `activate`（含 manifest hijack 的 startup reload）并再次加载 7 插件。
+
 ## 关键假设 / 风险
 
 - webpackJsonp 结构、chunk 哈希、`document.currentScript.src`、页面 store 等内部细节随宿主更新变化；

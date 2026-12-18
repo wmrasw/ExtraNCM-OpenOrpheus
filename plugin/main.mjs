@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
 import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
+import { buildConfigStatus } from './config-status.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LOG_FILE = path.join(HERE, 'alpha.log');
@@ -30,6 +31,10 @@ let bridgeRegistered = false;
 let bridgeCallCount = 0;
 const SYNC_BRIDGE_CHANNEL = 'bnm-compat:bridge-sync';
 let syncBridgeListener = null;
+const CONFIG_STATUS_CHANNEL = 'extrancm-openorpleus:config-status';
+const CONFIG_ACTION_CHANNEL = 'extrancm-openorpleus:config-action';
+let configBridgeRegistered = false;
+let activatedAt = null;
 
 function log(...args) {
   const line = new Date().toISOString() + ' ' + args.map((a) => typeof a === 'string' ? a : JSON.stringify(a)).join(' ');
@@ -203,6 +208,64 @@ function readPluginInput(zipPath, index) {
 // Open Orpheus 0.22.3 keeps its Chromium profile in <data>/userdata; adapter-owned data sits beside it at <data>/extrancm-openorheus.
 function pluginInputDir() { return userPluginsDir({ env: process.env, userData: path.dirname(app.getPath('userData')) }); }
 function pluginUnpackedDir() { return adapterUnpackedDir({ env: process.env, userData: path.dirname(app.getPath('userData')) }); }
+
+function readJsonFileSafe(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
+function listUserPluginFileNames() {
+  try {
+    return fs.readdirSync(pluginInputDir(), { withFileTypes: true })
+      .filter((entry) => entry.isFile() && /\.plugin$/i.test(entry.name))
+      .map((entry) => entry.name).sort();
+  } catch { return []; }
+}
+function configStatusSnapshot() {
+  let resultMtime = null;
+  try { resultMtime = fs.statSync(RESULTS_FILE).mtimeMs; } catch {}
+  return buildConfigStatus({
+    metadata: readJsonFileSafe(path.join(HERE, 'metadata.json')) || {},
+    guard: readJsonFileSafe(GUARD_FILE),
+    results: readJsonFileSafe(RESULTS_FILE),
+    resultMtime,
+    pluginFiles: listUserPluginFileNames(),
+    active,
+    injected,
+    startedAt: activatedAt,
+    now: Date.now(),
+    paths: { pluginDir: HERE, userPluginsDir: pluginInputDir(), logFile: LOG_FILE, resultsFile: RESULTS_FILE },
+  });
+}
+function registerConfigBridge() {
+  if (configBridgeRegistered) return;
+  try { ipcMain.removeHandler(CONFIG_STATUS_CHANNEL); ipcMain.removeHandler(CONFIG_ACTION_CHANNEL); } catch {}
+  ipcMain.handle(CONFIG_STATUS_CHANNEL, () => configStatusSnapshot());
+  ipcMain.handle(CONFIG_ACTION_CHANNEL, async (_event, action) => {
+    try {
+      if (action === 'open-plugins-dir') {
+        const dir = pluginInputDir();
+        fs.mkdirSync(dir, { recursive: true });
+        const err = await shell.openPath(dir);
+        return err ? { ok: false, error: String(err) } : { ok: true };
+      }
+      if (action === 'open-log') {
+        if (fs.existsSync(LOG_FILE)) shell.showItemInFolder(LOG_FILE);
+        else {
+          fs.mkdirSync(path.dirname(LOG_FILE), { recursive: true });
+          const err = await shell.openPath(path.dirname(LOG_FILE));
+          if (err) return { ok: false, error: String(err) };
+        }
+        return { ok: true };
+      }
+      return { ok: false, error: 'unsupported action: ' + String(action || '') };
+    } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+  });
+  configBridgeRegistered = true;
+  log('config bridge registered');
+}
+function unregisterConfigBridge() {
+  if (!configBridgeRegistered) return;
+  try { ipcMain.removeHandler(CONFIG_STATUS_CHANNEL); ipcMain.removeHandler(CONFIG_ACTION_CHANNEL); } catch {}
+  configBridgeRegistered = false;
+  log('config bridge unregistered');
+}
 
 function readPluginInputs() {
   const dir = pluginInputDir();
@@ -535,6 +598,8 @@ export async function activate(runtime) {
     throw new Error('ExtraNCM OpenOrpheus is only validated on Open Orpheus ' + guard.supported.hostVersion + ' / Electron ' + guard.supported.electronVersion + ' / client ' + guard.supported.clientVersion + '. ' + guard.errors.join('; '));
   }
   active = true;
+  activatedAt = Date.now();
+  registerConfigBridge();
   injected = false;
   tickCount = 0;
   hijackStarted = false;
@@ -559,6 +624,8 @@ export async function activate(runtime) {
 export function deactivate() {
   const wasActive = active;
   active = false;
+  activatedAt = null;
+  unregisterConfigBridge();
   if (timer) { clearInterval(timer); timer = null; }
   if (hijackNoPauseTimer) { clearTimeout(hijackNoPauseTimer); hijackNoPauseTimer = null; }
   const wc = watchedWc;

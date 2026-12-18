@@ -20,6 +20,12 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## Alpha 0.1.0-alpha.3（2026-12-19）
+
+- [x] 原生配置页 MVP：configuration ESM + plugin-manager realm + main IPC 状态源（只读）；
+- [x] 实机验证：plugin manager 入口、6 插件显示、刷新/轮询、打开目录/日志、关闭 cleanup；
+- [ ] 打 v0.1.0-alpha.3 tag / GitHub pre-release。
+
 ## Alpha 0.1.0-alpha.2（2026-12-19）
 
 - [x] MaterialYou getImageData 封面 CORS 适配（不关 webSecurity）；

@@ -2,9 +2,9 @@
 
 # ExtraNCM-OpenOrpheus
 
-**Open Orpheus 上的 BetterNCM v1 兼容层 — alpha 0.1.0-alpha.2**
+**Open Orpheus 上的 BetterNCM v1 兼容层 — alpha 0.1.0-alpha.3**
 
-独立实验仓 · [alpha 0.1.0-alpha.2 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.2) · 不进入 ExtraNCM 1.x 主线
+独立实验仓 · [alpha 0.1.0-alpha.3 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.3) · 不进入 ExtraNCM 1.x 主线
 
 [主仓库](https://github.com/wmrasw/ExtraNCM) · [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) · [文档索引](docs/README.md)
 
@@ -21,10 +21,10 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | Alpha 0.1.0-alpha.2（2026-12-19） |
+| 阶段 | Alpha 0.1.0-alpha.3（2026-12-19） |
 | 目标宿主 | Open Orpheus 0.22.3 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
-| 可安装产物 | `dist/extrancm-openorheus-0.1.0-alpha.2.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
+| 可安装产物 | `dist/extrancm-openorheus-0.1.0-alpha.3.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
 | 支持承诺 | 无；API、文件位置、行为都可能变 |
 
 已从 PoC 验证的能力（不是本仓重新验证）：外部 main-realm 注入与 `betterncm` 基线、ncm 播放/seek、fs/fetch 桥、多插件加载/生命周期、配置宿主、cleanup、依赖排序、8 插件加载；hijack：startup pre-script + webpackJsonp accessor，manifest 版本门/URL 前缀/四种动作/builtin 展开；RNP now-playing + 55 行歌词。详见 [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) 与主仓 [landscape.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/framework/landscape.md) §8。
@@ -34,8 +34,9 @@
 - [x] dev 安装/清理脚本、用户插件目录、版本守卫；
 - [x] 六插件 loaded 6；RNP now-playing 55 行歌词（1057×654）；
 - [x] 停用干净 reload；启用前 reload + bridge 等待；
-- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.1.0-alpha.2.zip` + `.sha256` + manifest；
-- [ ] 原生配置入口（`configuration` + `plugin-manager` realm）；可选 `incompatibleWith` 提示；
+- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.1.0-alpha.3.zip` + `.sha256` + manifest；
+- [x] 原生配置页 MVP（`configuration` + `plugin-manager` realm，只读）；见 [config-page-evidence.md](docs/config-page-evidence.md)；
+- [ ] 可选 `incompatibleWith` 提示；
 
 详见 [docs/STATUS.md](docs/STATUS.md)、[docs/roadmap.md](docs/roadmap.md)、[docs/scope.md](docs/scope.md)。
 

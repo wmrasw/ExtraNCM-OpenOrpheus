@@ -1,13 +1,15 @@
 {
   "id": "com.wmrasw.extrancm-openorpheus",
   "name": "ExtraNCM OpenOrpheus",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "description": "Open Orpheus compatibility layer for ExtraNCM (alpha).",
   "author": "wmrasw",
   "license": "Apache-2.0",
   "realms": {
     "main": "main.mjs",
-    "preload": "preload.cjs"
+    "preload": "preload.cjs",
+    "plugin-manager": "plugin-manager.cjs"
   },
-  "homepage": "https://github.com/wmrasw/ExtraNCM-OpenOrpheus"
+  "homepage": "https://github.com/wmrasw/ExtraNCM-OpenOrpheus",
+  "configuration": "configuration/index.mjs"
 }

@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-19
-阶段：**Alpha 0.1.0-alpha.2** — 在 alpha.1 基础上修复 MaterialYou 封面 CORS；六插件回归通过。
+阶段：**Alpha 0.1.0-alpha.3** — 原生配置页 MVP（只读）已通过实机验证；六插件 loaded 6。
 
 ## 目标环境
 
@@ -37,6 +37,13 @@
 - UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。
 - 详见 [m1-evidence.md](m1-evidence.md)。
 
+## Alpha 0.1.0-alpha.3（2026-12-19）
+
+- **原生配置页 MVP（只读）**：新增 `configuration`（`assets/configuration/index.mjs` + `config.css`）与 `plugin-manager` realm（`plugin-manager.cjs`）；页面显示环境守卫、payload、已加载插件/错误、插件列表与路径，支持刷新、5 秒轮询、打开插件目录/日志位置。
+- 实机：Plugin Manager → ExtraNCM OpenOrpheus → 插件详情与配置 → 配置，页面显示 6/6 已加载、0 待处理问题；关闭后 cleanup 清空 DOM，重开可挂载；详见 [config-page-evidence.md](config-page-evidence.md)。
+- alpha.3 zip：15 个文件，50,637 bytes，sha256 `9df359ce62903c77aebe5e11a622d639161ebddfe1cd7dacb5c4eb0cb2af4b39`；覆盖安装后 installed metadata = 0.1.0-alpha.3，六插件 loaded 6、runtimeErrors []。
+- 待发布：v0.1.0-alpha.3 tag / pre-release。
+
 ## Alpha 0.1.0-alpha.2（2026-12-19）
 
 - **MaterialYou 封面 CORS 适配**：把 5 个封面选择器的 `orpheus://cache/?https://…music.126.net/…` 解包为 https 并设 `crossOrigin=anonymous`；初始 await + 动态 src observer/patch + 加载失败回退原 src；不全局关 webSecurity。
@@ -56,14 +63,14 @@
 ## 现在缺什么
 
 - 没做独立 OS profile 的全新流程（本轮清空 adapter 状态/用户实装，不是全新账号）；
-- 正常托盘/菜单入口没用 cua 验证（测试用临时 Manage 打开钩子）；
+- 托盘点选的真实鼠标路径仍未用 cua 验证（本轮通过 winhelper.popupMenu 合成同一菜单并打开 Manage）；
 - 六插件只做加载/错误回归与 RNP now-playing，其他配置/功能未逐项重测；
 - 仍有较大的 PoC 诊断 payload；CI 无真机；可选 `incompatibleWith` 提示未做；
-- 没有原生 Open Orpheus `configuration` 面板；
+- 原生配置页仍是只读 MVP，暂不支持写配置/启停/安装；
 
 ## 下一个 gate
 
 1. 收集 alpha 使用反馈，优先处理配置宿主/兼容性残留；
 2. 修剪 `alpha-results` 诊断 payload；
-3. 可选原生 configuration 面板、`incompatibleWith` 提示；
+3. 扩展原生 configuration 面板（写操作 / 重载 / 启停）与 `incompatibleWith` 提示；
 4. 稳定后再谈 beta / 版本承诺。

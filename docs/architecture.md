@@ -7,6 +7,9 @@
 - `plugin/metadata.json`：Open Orpheus plugin manifest（main/preload realms）；
 - `plugin/main.mjs`：main realm；找主窗口、等页面加载、注入/重新注入 bootstrap、写 `alpha-results.json` 与 `alpha.log`（`alpha-guard.json` 记录版本守卫）；
 - `plugin/preload.cjs`：通过 `runtime.mainWorld.expose` 提供 `__bnmCompatBridge`；
+- `plugin/plugin-manager.cjs`：plugin-manager realm，经 `runtime.mainWorld.mount("extrancmOpenOrpheus", {getStatus, runAction})` 给原生配置页供数；
+- `plugin/assets/configuration/index.mjs` + `config.css`：原生配置页（只读状态 MVP）；
+- `plugin/config-status.mjs`：配置页视图模型（alpha-results / alpha-guard / 文件列表）；
 - `plugin/bootstrap-multi.js`：页面主世界运行时（`betterncm` API、多插件加载/生命周期、配置宿主、cleanup、依赖排序）；
 - `plugin/config-host.css`：页内配置宿主样式；
 - `plugin/adapter-paths.mjs`：用户插件目录/解包目录（默认 `<Open Orpheus data>/extrancm-openorheus/`，支持 `OPEN_ORPHEUS_CUSTOM_DATA_DIR`）；

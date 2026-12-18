@@ -43,9 +43,9 @@
 ## 已知边界
 
 - Hijack 依赖 startup reload + `webpackJsonp.push` accessor + 当前 payload，版本变化可能失效；
-- 没有安装器、manifest 市场、更新机制、dry-run/回滚、完整 v1 hijacks 规则；
+- 没有安装器、manifest 市场、更新机制、dry-run/回滚、完整 v1 hijacks 规则；Open Orpheus 只在启动时扫描插件，装/更新后需完整重启；
 - `wrap-export` 未做；RNP core 规则无匹配；`onProcessLyrics` 未触发；1057px 宽下 RNP 版面裁切；
-- 已知旧错未修：TinyNCM `skin.ls.css` 404、MaterialYou 跨域 `getImageData`；
+- 已知旧错未修：TinyNCM `skin.ls.css` 404、MaterialYou 跨域 `getImageData`（启用后可能因此少加载 MaterialYouTheme；BNM 浮窗重载页面可恢复）；
 - 无官方关系：与 NetEase、Open Orpheus、BetterNCM/chromatic 均无隶属或背书。
 
 ## 仓库结构

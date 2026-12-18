@@ -40,3 +40,8 @@
 - 为进入 Manage 窗口，测试时在**临时安装副本**中加了 `runtime.registry.load('@main/windows/manage')` 的 flag 触发（`open-manage.flag`）；**未进仓库**。正常的托盘/菜单入口没有用 cua 点到。
 - 初始 enabled 也由临时 settings row 促成（否则无法先打开 Manage）；之后真实 Plugin Manager UI 完成 停用→启用→停用。
 - 没有验证完整全新 OS profile、没有重复全部配置宿主/播放功能抽查（本轮是加载与 now-playing 验收）。
+
+## 用户自行测试补充（2026-12-18）
+
+- Open Orpheus 只在启动时扫描插件目录：安装 adapter 后未重启客户端，Plugin Manager 里不会出现新插件（host 行为，不是 adapter 代码）。
+- 首次启用后 `alpha.log` 显示 loaded 5：缺 `MaterialYouTheme`，其 `pluginResults.sourceError` 为已知 `SecurityError: ... getImageData ...`；在 BNM 浮窗手动「重载页面」后 `run2` loaded 6。这不是加载顺序/等待时间问题，而是已知 MaterialYou 跨域问题。

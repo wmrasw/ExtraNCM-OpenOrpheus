@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-18
-阶段：**Alpha 0.1.0-alpha.1** — 六插件、RNP now-playing、停用/启用验收通过；alpha zip 可生成（尚未打 tag）。
+阶段：**Alpha 0.1.0-alpha.1** — 六插件、RNP now-playing、停用/启用验收通过；alpha zip 已通过用户实装验收。
 
 ## 目标环境
 
@@ -47,7 +47,7 @@
 
 ## 现在缺什么
 
-- 还没用 alpha zip 完整走一次真实宿主安装（目前只验证了解压/内容；开发路径已实测）；
+- alpha zip 已通过用户实装验收（0.1.0-alpha.1，loaded 6；见 m1-evidence）；
 - 没做独立 OS profile 的全新流程（本轮清空 adapter 状态，不是全新账号）；
 - 正常托盘/菜单入口没用 cua 验证（测试用临时 Manage 打开钩子）；
 - 六插件只做加载/错误回归与 RNP now-playing，其他配置/功能未逐项重测；

@@ -60,3 +60,9 @@
 - 安装 `80c1b93` 后重复停用→启用：每次启用日志都有 `activate: reload loaded main page before injection`，之后 loaded 6、`runtimeErrors:[]`。
 - `bridgePresent:true`、`syncBridgePresent:true`；MaterialYou/BGEnhanced/advanced-playbar 均正常，无需手动重载。
 - 即：bridge 等待修复解决 preload 时序；启用前 reload 解决首轮 MaterialYou getImageData sourceError。
+
+## 0.1.0-alpha.1 zip 实装验收（用户，2026-12-18）
+
+- 用 `npm run pack:alpha` 产出的 zip 覆盖安装；installed `metadata.json` 显示 `0.1.0-alpha.1`。
+- 启动 loaded 6、runtimeErrors []；停用→启用经过 `deactivate: reload main page` → `activate: reload loaded main page before injection` → loaded 6。
+- 当时 dist zip sha256：`5bf815566da2b9191e9c25855696966773023102671e81103648557554485d0d`（每次重建 zip 时间戳会变，以 `.sha256` 文件为准）。

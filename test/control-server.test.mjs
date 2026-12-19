@@ -27,7 +27,8 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
       reloadMain: async () => { calls.push(['reload']); return { requested: true }; },
       setPluginEnabled: async (slug, enabled) => { calls.push(['toggle', slug, enabled]); return { slug, enabled, reloading: true }; },
       openConfig: async (slug) => { calls.push(['config', slug]); return { slug, opened: true }; },
-      uninstallPlugin: async (slug) => { calls.push(['uninstall-cleanup', slug]); return { ok: true, slug, unloaded: true }; },
+      uninstallPlugin: async (slug, keepData) => { calls.push(['uninstall-cleanup', slug, keepData]); return { ok: true, slug, keepData, unloaded: true }; },
+      cleanupStorageKeys: async (slug, keys) => { calls.push(['storage-cleanup', slug, keys]); return { ok: true, removed: keys, errors: [] }; },
       restartApp: async () => { calls.push(['restart']); return { restarting: true }; },
       startedAt: '2026-12-19T00:00:00.000Z',
     });
@@ -39,6 +40,7 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
     assert.equal(desc.capabilities.pluginToggle, true);
     assert.equal(desc.capabilities.pluginConfig, true);
     assert.equal(desc.capabilities.pluginUninstall, true);
+    assert.equal(desc.capabilities.pluginStorageCleanup, true);
     assert.equal(desc.capabilities.restart, true);
 
     let r = await get(server.port, '/v1/health');
@@ -70,7 +72,17 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
     r = await post(server.port, '/v1/actions/uninstall-plugin', desc.token, { slug: 'my-plugin' });
     assert.equal(r.status, 200);
     assert.equal(r.body.action, 'uninstall-plugin');
-    assert.deepEqual(calls.pop(), ['uninstall-cleanup', 'my-plugin']);
+    assert.deepEqual(calls.pop(), ['uninstall-cleanup', 'my-plugin', false]);
+
+    r = await post(server.port, '/v1/actions/uninstall-plugin', desc.token, { slug: 'my-plugin', keepData: true });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.keepData, true);
+    assert.deepEqual(calls.pop(), ['uninstall-cleanup', 'my-plugin', true]);
+
+    r = await post(server.port, '/v1/actions/cleanup-storage-keys', desc.token, { slug: 'my-plugin', keys: ['a', 'b'] });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.action, 'cleanup-storage-keys');
+    assert.deepEqual(calls.pop(), ['storage-cleanup', 'my-plugin', ['a', 'b']]);
 
     r = await post(server.port, '/v1/actions/restart', desc.token, {});
     assert.equal(r.status, 200);
@@ -81,6 +93,12 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
     assert.equal(r.status, 400);
 
     r = await post(server.port, '/v1/actions/uninstall-plugin', desc.token, { slug: 'bad slug!' });
+    assert.equal(r.status, 400);
+    r = await post(server.port, '/v1/actions/uninstall-plugin', desc.token, { slug: 'my-plugin', keepData: 'yes' });
+    assert.equal(r.status, 400);
+    r = await post(server.port, '/v1/actions/cleanup-storage-keys', desc.token, { slug: 'my-plugin', keys: ['ok', 4] });
+    assert.equal(r.status, 400);
+    r = await post(server.port, '/v1/actions/cleanup-storage-keys', desc.token, { slug: 'my-plugin', keys: [] });
     assert.equal(r.status, 400);
     r = await post(server.port, '/v1/actions/plugin-enabled', desc.token, { slug: 'bad slug!', enabled: true });
     assert.equal(r.status, 400);

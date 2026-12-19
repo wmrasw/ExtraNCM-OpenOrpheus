@@ -40,13 +40,13 @@ function readJsonBody(req) {
 
 function slugIsValid(slug) { return typeof slug === 'string' && /^[A-Za-z0-9._-]{1,120}$/.test(slug); }
 
-export async function startControlServer({ adapterDir, adapterId, adapterVersion, getState, reloadMain, setPluginEnabled, openConfig, restartApp, uninstallPlugin, log = () => {}, startedAt = new Date().toISOString() }) {
+export async function startControlServer({ adapterDir, adapterId, adapterVersion, getState, reloadMain, setPluginEnabled, openConfig, restartApp, uninstallPlugin, cleanupStorageKeys, log = () => {}, startedAt = new Date().toISOString() }) {
   const descriptorPath = path.join(adapterDir, CONTROL_FILE_NAME);
   const token = crypto.randomBytes(24).toString('hex');
   let port = 0;
   let stopping = false;
 
-  const capabilities = { reload: true, pluginToggle: true, pluginConfig: typeof openConfig === 'function', pluginUninstall: typeof uninstallPlugin === 'function', restart: typeof restartApp === 'function' };
+  const capabilities = { reload: true, pluginToggle: true, pluginConfig: typeof openConfig === 'function', pluginUninstall: typeof uninstallPlugin === 'function', pluginStorageCleanup: typeof cleanupStorageKeys === 'function', restart: typeof restartApp === 'function' };
   const server = http.createServer((req, res) => {
     Promise.resolve().then(async () => {
       const host = String(req.headers.host || '');
@@ -86,8 +86,18 @@ export async function startControlServer({ adapterDir, adapterId, adapterVersion
         if (typeof uninstallPlugin !== 'function') { sendJson(res, 501, { ok: false, error: 'plugin uninstall cleanup is not supported' }); return; }
         const body = await readJsonBody(req);
         if (!slugIsValid(body.slug)) { sendJson(res, 400, { ok: false, error: 'invalid slug' }); return; }
-        const result = await uninstallPlugin(body.slug);
-        sendJson(res, 200, { ok: true, action: 'uninstall-plugin', slug: body.slug, result: result || null });
+        if (body.keepData !== undefined && typeof body.keepData !== 'boolean') { sendJson(res, 400, { ok: false, error: 'keepData must be a boolean' }); return; }
+        const result = await uninstallPlugin(body.slug, body.keepData === true);
+        sendJson(res, 200, { ok: true, action: 'uninstall-plugin', slug: body.slug, keepData: body.keepData === true, result: result || null });
+        return;
+      }
+      if (req.method === 'POST' && u.pathname === '/v1/actions/cleanup-storage-keys') {
+        if (typeof cleanupStorageKeys !== 'function') { sendJson(res, 501, { ok: false, error: 'plugin storage cleanup is not supported' }); return; }
+        const body = await readJsonBody(req);
+        if (!slugIsValid(body.slug)) { sendJson(res, 400, { ok: false, error: 'invalid slug' }); return; }
+        if (!Array.isArray(body.keys) || !body.keys.length || body.keys.length > 500 || body.keys.some((k) => typeof k !== 'string' || !k || k.length > 500)) { sendJson(res, 400, { ok: false, error: 'invalid keys' }); return; }
+        const result = await cleanupStorageKeys(body.slug, body.keys.slice());
+        sendJson(res, 200, { ok: true, action: 'cleanup-storage-keys', slug: body.slug, result: result || null });
         return;
       }
       if (req.method === 'POST' && u.pathname === '/v1/actions/restart') {

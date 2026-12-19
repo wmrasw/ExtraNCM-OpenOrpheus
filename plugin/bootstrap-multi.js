@@ -513,6 +513,22 @@
     function disabledList() { try { var v = JSON.parse(localStorage.getItem(disabledKey) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
     function setDisabledState(slug, disabled) { var v = disabledList(); var i = v.indexOf(slug); if (disabled && i < 0) v.push(slug); if (!disabled && i >= 0) v.splice(i, 1); try { localStorage.setItem(disabledKey, JSON.stringify(v)); } catch (e) {} return v; }
     out.disabledPluginsAtStart = disabledList();
+    var storageBaselineKey = 'bnm-compat.storageBaselines.v1';
+    function readStorageBaselines() { try { var v = JSON.parse(localStorage.getItem(storageBaselineKey) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+    function writeStorageBaselines(map) { try { localStorage.setItem(storageBaselineKey, JSON.stringify(map)); return true; } catch (e) { return false; } }
+    function isStorageNoiseKey(k) {
+      if (k.indexOf('bnm-compat.') === 0 || k.indexOf('config.betterncm.') === 0) return true;
+      return /^(WM_|NM_|config\.|config$|app[A-Z]|app$|abtest|currentTime_|playingInfo|lastPlaying|lastSessid|autoLoginCookies@|anonimousCookies@|anonimousHost@|stateHost|ncmcore\.|smtc|tutorial|lyric|search|vinyl|volumeDignose|pushNotify|musicDesk|cloudShell|download360|keepAwake|radioOrderMap|latestPlayVoiceMap|fmPlayCacheConfig|zeroCooperation|wpsCooperation|default:wm_|_mwapm_uid)/.test(k);
+    }
+    function captureStorageBaseline(slug) {
+      try {
+        var all = readStorageBaselines();
+        if (Array.isArray(all[slug])) return false;
+        all[slug] = Object.keys(localStorage).filter(function (k) { return k !== storageBaselineKey; }).slice(0, 5000);
+        writeStorageBaselines(all);
+        return true;
+      } catch (e) { return false; }
+    }
 
     function createCleanupTracker(slug) {
       var timers = [], intervals = [], rafs = [], listeners = [], nativeSubs = [], nodes = new Set();
@@ -609,6 +625,7 @@
     var records = [];
     var summaries = out.pluginResults = [];
     var disabledNow = disabledList();
+    for (var pbi = 0; pbi < pluginInputs.length; pbi++) { try { captureStorageBaseline(String(pluginInputs[pbi].slug || ('plugin-' + pbi))); } catch (e) {} }
     for (var pi = 0; pi < pluginInputs.length; pi++) {
       var pinput = pluginInputs[pi];
       var pslug = String(pinput.slug || ('plugin-' + pi));
@@ -717,13 +734,14 @@
       var u = await compat.unloadPlugin(slug); setDisabledState(slug, true); return { ok: u.ok, slug: slug, unload: u, disabled: disabledList() };
     };
     compat.enablePlugin = function (slug) { return setDisabledState(slug, false); };
-    compat.uninstallPlugin = async function (slug) {
+    compat.uninstallPlugin = async function (slug, keepData) {
       // Manager calls this BEFORE removing the .plugin file: run the plugin's own
-      // synchronous/async uninstall hooks while its code is still loaded, unload it,
-      // then clear the framework-managed per-plugin state.
+      // (async-aware) uninstall hooks while its code is still loaded, unload it, then
+      // clear framework-managed per-plugin state unless keepData was requested.
+      keepData = keepData === true;
       var rec = compat.records[slug] || null;
       var hookResults = [];
-      if (rec && rec.hooks && Array.isArray(rec.hooks.uninstall)) {
+      if (!keepData && rec && rec.hooks && Array.isArray(rec.hooks.uninstall)) {
         for (var uhi = 0; uhi < rec.hooks.uninstall.length; uhi++) {
           try { await rec.hooks.uninstall[uhi].call(rec.plugin, rec.plugin); hookResults.push({ ok: true }); }
           catch (e) { hookResults.push({ ok: false, error: String(e && e.message || e) }); }
@@ -735,10 +753,25 @@
       try { setDisabledState(slug, false); } catch (e) {}
       var removedKeys = [];
       var standardKeys = ['config.betterncm.' + slug, 'storage.betterncm.' + slug];
-      for (var ski = 0; ski < standardKeys.length; ski++) {
-        try { if (localStorage.getItem(standardKeys[ski]) !== null) { localStorage.removeItem(standardKeys[ski]); removedKeys.push(standardKeys[ski]); } } catch (e) {}
+      if (!keepData) {
+        for (var ski = 0; ski < standardKeys.length; ski++) {
+          try { if (localStorage.getItem(standardKeys[ski]) !== null) { localStorage.removeItem(standardKeys[ski]); removedKeys.push(standardKeys[ski]); } } catch (e) {}
+        }
       }
-      return { ok: true, slug: slug, uninstallHookCount: hookResults.length, uninstallHookResults: hookResults, unloaded: unloaded, removedKeys: removedKeys };
+      var baselines = readStorageBaselines();
+      var baseline = Array.isArray(baselines[slug]) ? baselines[slug] : null;
+      var residueKeys = [];
+      if (!keepData && baseline) {
+        var baselineSet = {};
+        for (var bi = 0; bi < baseline.length; bi++) baselineSet[String(baseline[bi])] = true;
+        try {
+          residueKeys = Object.keys(localStorage).filter(function (k) {
+            return !baselineSet[k] && k !== storageBaselineKey && !isStorageNoiseKey(k) && standardKeys.indexOf(k) < 0;
+          }).slice(0, 500);
+        } catch (e) {}
+      }
+      try { delete baselines[slug]; writeStorageBaselines(baselines); } catch (e) {}
+      return { ok: true, slug: slug, keepData: keepData, uninstallHookCount: hookResults.length, uninstallHookResults: hookResults, unloaded: unloaded, removedKeys: removedKeys, residueKeys: residueKeys, baselineKnown: !!baseline };
     };
     compat.getDisabledPlugins = disabledList;
     compat.reload = function () { try { location.reload(); return true; } catch (e12) { return false; } };

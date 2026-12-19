@@ -296,6 +296,7 @@ async function startControlBridge() {
       setPluginEnabled: controlSetPluginEnabled,
       openConfig: controlOpenConfig,
       uninstallPlugin: controlUninstallPlugin,
+      cleanupStorageKeys: controlCleanupStorageKeys,
       restartApp: controlRestartApp,
       log,
     });
@@ -339,15 +340,28 @@ async function controlSetPluginEnabled(slug, enabled) {
   return { slug, enabled: enabled === true, reloading: true };
 }
 
-async function controlUninstallPlugin(slug) {
+async function controlUninstallPlugin(slug, keepData) {
   if (!active) throw new Error('适配器未激活');
   if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
   const wc = findMainWebContents();
   if (!wc) throw new Error('未找到 Open Orpheus 主页面');
-  const script = "(async()=>{const c=window.__bnmCompat;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
+  const script = "(async()=>{const c=window.__bnmCompat;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ", " + JSON.stringify(keepData === true) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
   const res = await wc.executeJavaScript(script, true);
   if (!res || res.ok !== true) throw new Error((res && res.error) || '插件状态清理失败');
-  log('control: plugin uninstall cleanup', { slug, hooks: res.uninstallHookCount || 0, unloaded: !!res.unloaded, removedKeys: Array.isArray(res.removedKeys) ? res.removedKeys.length : 0 });
+  log('control: plugin uninstall cleanup', { slug, keepData: keepData === true, hooks: res.uninstallHookCount || 0, unloaded: !!res.unloaded, removedKeys: Array.isArray(res.removedKeys) ? res.removedKeys.length : 0, residueKeys: Array.isArray(res.residueKeys) ? res.residueKeys.length : 0 });
+  return res;
+}
+
+async function controlCleanupStorageKeys(slug, keys) {
+  if (!active) throw new Error('适配器未激活');
+  if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
+  if (!Array.isArray(keys) || !keys.length || keys.length > 500 || keys.some((k) => typeof k !== 'string' || !k || k.length > 500)) throw new Error('待清理的 key 列表无效');
+  const wc = findMainWebContents();
+  if (!wc) throw new Error('未找到 Open Orpheus 主页面');
+  const script = "(function(){var keys=" + JSON.stringify(keys) + ";var removed=[],errors=[];keys.forEach(function(k){try{localStorage.removeItem(k);removed.push(k)}catch(e){errors.push({key:k,error:String(e&&e.message||e)})}});return {ok:true,removed:removed,errors:errors};})()";
+  const res = await wc.executeJavaScript(script, true);
+  if (!res || res.ok !== true) throw new Error((res && res.error) || '清理残留失败');
+  log('control: plugin storage residue cleanup', { slug, requested: keys.length, removed: Array.isArray(res.removed) ? res.removed.length : 0, errors: Array.isArray(res.errors) ? res.errors.length : 0 });
   return res;
 }
 

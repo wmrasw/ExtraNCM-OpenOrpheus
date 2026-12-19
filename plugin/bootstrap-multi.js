@@ -776,175 +776,167 @@
     compat.getDisabledPlugins = disabledList;
     compat.reload = function () { try { location.reload(); return true; } catch (e12) { return false; } };
 
-    /* ---------- visible config host + enable/disable panel ---------- */
-    var hostUi = null;
-    var hostState = { open: false, selected: null, theme: null, configToken: 0, configPromise: null, addedLightClass: false };
+    /* ---------- official-style single-plugin onConfig page ---------- */
     function colorLuma(value) {
       try { var m = String(value || '').match(/rgba?\((\d+)\D+(\d+)\D+(\d+)(?:\D+([\d.]+))?\)/); if (!m) return null; var a = m[4] == null ? 1 : Number(m[4]); if (!(a > 0)) return null; return 0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3]); } catch (e) { return null; }
     }
     function clientTheme() {
-      var bg = '#1b1c21', fg = '#e8e8ea', bodyBg = '';
+      var prefersDark = null;
+      try { prefersDark = matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+      if (prefersDark === true) return { bg: '#1b1c21', fg: '#e8e8ea', light: false };
+      if (prefersDark === false) return { bg: '#f7f9fc', fg: '#283248', light: true };
+      var bg = '#1b1c21';
+      var fg = '#e8e8ea';
+      var bodyBg = '';
       try { var bs = getComputedStyle(document.body); bodyBg = bs.backgroundColor || ''; if (bs.color) fg = bs.color; } catch (e) {}
-      var bgLuma = colorLuma(bodyBg), fgLuma = colorLuma(fg), light = false;
+      var bgLuma = colorLuma(bodyBg);
+      var fgLuma = colorLuma(fg);
+      var light = false;
       if (bgLuma != null) { bg = bodyBg; light = bgLuma > 150; }
       else if (fgLuma != null) { light = fgLuma < 120; bg = light ? '#f7f9fc' : '#1b1c21'; }
       if (light && fgLuma != null && fgLuma < 20) fg = '#283248';
       if (!light && fgLuma != null && fgLuma > 220) fg = '#e8e8ea';
       return { bg: bg, fg: fg, light: light };
     }
-    function applyHostTheme() {
-      if (!hostUi) return null;
-      var t = clientTheme(); hostState.theme = t;
-      hostUi.overlay.setAttribute('data-theme', t.light ? 'light' : 'dark');
+    var configHostEl = null;
+    var configHostState = { open: false, slug: null, token: 0, addedLightClass: false, status: '', error: '' };
+    function configHostKeydown(e) { if (e && e.key === 'Escape') closeConfigHost(); }
+    function closeConfigHost(slug) {
+      if (slug && configHostState.slug && String(slug) !== configHostState.slug) return false;
+      configHostState.token = (configHostState.token || 0) + 1;
+      try { if (configHostEl && configHostEl.parentNode) configHostEl.parentNode.removeChild(configHostEl); } catch (e) {}
+      configHostEl = null;
+      configHostState.open = false; configHostState.slug = null; configHostState.status = ''; configHostState.error = '';
+      try { if (configHostState.addedLightClass) document.body.classList.remove('ncm-light-theme'); } catch (e) {}
+      configHostState.addedLightClass = false;
+      try { document.removeEventListener('keydown', configHostKeydown); } catch (e) {}
+      return true;
+    }
+    function ensureConfigHost() {
+      if (configHostEl) return configHostEl;
+      var theme = clientTheme();
+      var hostEl = document.createElement('div');
+      hostEl.id = '__ncm_core_config_page__';
+      hostEl.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;';
+      hostEl.style.colorScheme = theme.light ? 'light' : 'dark';
       try {
-        if (t.light) { if (!document.body.classList.contains('ncm-light-theme')) { document.body.classList.add('ncm-light-theme'); hostState.addedLightClass = true; } }
-        else if (hostState.addedLightClass) { document.body.classList.remove('ncm-light-theme'); hostState.addedLightClass = false; }
+        if (theme.light && document.body && !document.body.classList.contains('ncm-light-theme')) {
+          document.body.classList.add('ncm-light-theme');
+          configHostState.addedLightClass = true;
+        }
       } catch (e) {}
-      return t;
+      var panel = document.createElement('div');
+      panel.style.cssText = 'width:640px;max-width:calc(100vw - 60px);max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:' + theme.bg + ';color:' + theme.fg + ';border:1px solid rgba(127,127,127,.28);border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.5);font-family:"Microsoft YaHei UI",system-ui,sans-serif;';
+      panel.style.colorScheme = theme.light ? 'light' : 'dark';
+      var head = document.createElement('div');
+      head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(127,127,127,.28);font-size:14px;font-weight:600;flex-shrink:0;';
+      var title = document.createElement('span'); title.textContent = '插件设置';
+      var btn = document.createElement('button');
+      btn.textContent = '×';
+      btn.style.cssText = 'cursor:pointer;border:none;background:transparent;color:inherit;opacity:.65;font-size:20px;line-height:1;padding:0 4px;';
+      btn.addEventListener('click', function () { closeConfigHost(); });
+      head.appendChild(title); head.appendChild(btn);
+      var body = document.createElement('div');
+      body.style.cssText = 'padding:16px;overflow:auto;font-size:13px;color:inherit;';
+      panel.appendChild(head); panel.appendChild(body); hostEl.appendChild(panel);
+      hostEl.__body = body; hostEl.__title = title;
+      (document.body || document.documentElement).appendChild(hostEl);
+      try { document.addEventListener('keydown', configHostKeydown); } catch (e) {}
+      configHostEl = hostEl;
+      return hostEl;
     }
-    function sleepMs(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
-    function getUiItems() {
-      var dis = disabledList();
-      return pluginInputs.map(function (pi) {
-        var slug = String(pi.slug || '');
-        var rec = compat.records[slug] || null;
-        var sum = rec ? rec.summary : ((out.pluginResults || []).filter(function (x) { return x.slug === slug; })[0] || {});
-        return { slug: slug, name: sum.name || (rec && rec.plugin && rec.plugin.name) || pi.name || slug, version: sum.version || pi.version || '', loaded: !!loadedPlugins[slug], disabled: dis.indexOf(slug) >= 0, rec: rec, hasConfig: !!(rec && rec.hooks && typeof rec.hooks.config === 'function') };
-      });
+    function showConfigHostMessage(text) {
+      if (!configHostEl) return;
+      var e = document.createElement('div');
+      e.style.cssText = 'color:#9aa0a6;padding:24px 0;text-align:center;';
+      e.textContent = text;
+      configHostEl.__body.textContent = '';
+      configHostEl.__body.appendChild(e);
     }
-    function installConfigHost() {
-      if (hostUi) return hostUi;
-      if (!document.getElementById('bnm-compat-config-host-style')) {
-        var cst = document.createElement('style'); cst.id = 'bnm-compat-config-host-style'; cst.textContent = input.configHostCss || ''; document.head.appendChild(cst);
+    function openConfigHost(slug) {
+      var wanted = String(slug || '');
+      if (configHostState.open) closeConfigHost();
+      configHostState.token = (configHostState.token || 0) + 1;
+      var token = configHostState.token;
+      var rec = wanted ? (compat.records[wanted] || null) : null;
+      var pinfo = null; if (wanted) { for (var cpi = 0; cpi < pluginInputs.length; cpi++) { if (String(pluginInputs[cpi].slug || '') === wanted) { pinfo = pluginInputs[cpi]; break; } } }
+      if (!rec) {
+        var missingHost = ensureConfigHost();
+        missingHost.__title.textContent = ((pinfo && pinfo.name) || wanted || '插件设置') + ' · 设置';
+        configHostState.open = true; configHostState.slug = wanted || null; configHostState.status = '未加载'; configHostState.error = '';
+        showConfigHostMessage('插件尚未加载，无法打开配置页。');
+        try { console.warn('[bnm-compat] 插件未加载，无法打开设置:', wanted); } catch (e) {}
+        return true;
       }
-      var launcher = document.createElement('button');
-      launcher.id = 'bnm-compat-open-config'; launcher.type = 'button'; launcher.title = 'BetterNCM 兼容层设置'; launcher.setAttribute('aria-label', 'BetterNCM 兼容层设置'); launcher.setAttribute('aria-haspopup', 'dialog');
-      launcher.innerHTML = '<span class="bnmc-launcher-icon" aria-hidden="true">⚙</span><span>BNM</span>';
-      document.body.appendChild(launcher);
-      var overlay = document.createElement('div'); overlay.id = 'bnm-compat-config-overlay'; overlay.className = 'bnmc-overlay'; overlay.hidden = true;
-      overlay.innerHTML = [
-        '<div class="bnmc-modal" id="bnm-compat-config-modal" role="dialog" aria-modal="true" aria-labelledby="bnmc-title" tabindex="-1">',
-        '  <div class="bnmc-header">',
-        '    <div class="bnmc-header-main"><div class="bnmc-brand-mark">BN</div><div><div id="bnmc-title" class="bnmc-title">BetterNCM 兼容层</div><div class="bnmc-subtitle">插件设置 · Open Orpheus</div></div></div>',
-        '    <button type="button" class="bnmc-icon-btn bnmc-close" aria-label="关闭设置" title="关闭">×</button>',
-        '  </div>',
-        '  <div class="bnmc-body">',
-        '    <aside class="bnmc-sider"><div class="bnmc-sider-head">插件 <span class="bnmc-count">0</span></div><div class="bnmc-nav" role="listbox" aria-label="已加载插件"></div></aside>',
-        '    <section class="bnmc-main">',
-        '      <div class="bnmc-plugin-head"><div><div class="bnmc-plugin-title"></div><div class="bnmc-plugin-meta"></div></div><span class="bnmc-selected-state"></span></div>',
-        '      <div class="bnmc-config-scroll"><div class="bnmc-config-host"></div><div class="bnmc-empty" hidden></div></div>',
-        '      <div class="bnmc-footer"><div class="bnmc-status" role="status" aria-live="polite"></div><div class="bnmc-footer-actions"><button type="button" class="bnmc-btn bnmc-btn-default bnmc-reload">重载页面</button></div></div>',
-        '    </section>',
-        '  </div>',
-        '</div>'
-      ].join('\n');
-      document.body.appendChild(overlay);
-      hostUi = { launcher: launcher, overlay: overlay, modal: overlay.querySelector('.bnmc-modal'), list: overlay.querySelector('.bnmc-nav'), count: overlay.querySelector('.bnmc-count'), pluginTitle: overlay.querySelector('.bnmc-plugin-title'), pluginMeta: overlay.querySelector('.bnmc-plugin-meta'), selectedState: overlay.querySelector('.bnmc-selected-state'), configHost: overlay.querySelector('.bnmc-config-host'), empty: overlay.querySelector('.bnmc-empty'), status: overlay.querySelector('.bnmc-status'), close: overlay.querySelector('.bnmc-close'), reloadBtn: overlay.querySelector('.bnmc-reload') };
-      launcher.addEventListener('click', function () { compat.configHost.open(); });
-      hostUi.close.addEventListener('click', function () { compat.configHost.close(); });
-      hostUi.reloadBtn.addEventListener('click', function () { try { location.reload(); } catch (e) {} });
-      overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) compat.configHost.close(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hostState.open) compat.configHost.close(); }, true);
-      return hostUi;
-    }
-    function renderHostList() {
-      if (!hostUi) return;
-      var items = getUiItems();
-      hostUi.list.textContent = ''; hostUi.count.textContent = String(items.length);
-      items.forEach(function (it) {
-        var row = document.createElement('div');
-        row.className = 'bnmc-nav-item' + (hostState.selected === it.slug ? ' is-active' : '') + (it.disabled ? ' is-disabled' : '');
-        row.setAttribute('data-bnmc-slug', it.slug); row.setAttribute('role', 'option'); row.setAttribute('aria-selected', hostState.selected === it.slug ? 'true' : 'false'); row.tabIndex = 0; row.title = it.name;
-        var dot = document.createElement('span'); dot.className = 'bnmc-dot';
-        var main = document.createElement('div'); main.className = 'bnmc-nav-main';
-        var nm = document.createElement('div'); nm.className = 'bnmc-nav-name'; nm.textContent = it.name;
-        var meta = document.createElement('div'); meta.className = 'bnmc-nav-meta'; meta.textContent = (it.version ? 'v' + String(it.version).replace(/^v/i, '') + ' · ' : '') + (it.disabled ? '已禁用' : (it.loaded ? '已加载' : '未加载'));
-        main.appendChild(nm); main.appendChild(meta);
-        var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bnmc-nav-toggle'; btn.setAttribute('data-bnmc-toggle', it.slug); btn.setAttribute('aria-label', (it.disabled ? '启用 ' : '禁用 ') + it.name); btn.textContent = it.disabled ? '启用' : '禁用';
-        btn.addEventListener('click', function (e) { e.stopPropagation(); toggleHostPlugin(it.slug); });
-        row.appendChild(dot); row.appendChild(main); row.appendChild(btn);
-        row.addEventListener('click', function () { hostSelect(it.slug); });
-        row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hostSelect(it.slug); } });
-        hostUi.list.appendChild(row);
-      });
-    }
-    async function hostSelect(slug) {
-      if (!hostUi) return false;
-      var all = getUiItems(); var it = null; for (var i = 0; i < all.length; i++) { if (all[i].slug === slug) { it = all[i]; break; } }
-      if (!it) return false;
-      hostState.selected = slug;
-      var token = hostState.configToken = (hostState.configToken || 0) + 1;
-      hostUi.configHost.textContent = ''; hostUi.empty.hidden = true;
-      hostUi.pluginTitle.textContent = it.name;
-      hostUi.pluginMeta.textContent = (it.version ? 'v' + String(it.version).replace(/^v/i, '') + ' · ' : '') + it.slug;
-      hostUi.selectedState.textContent = it.disabled ? '已禁用' : (it.loaded ? '已加载' : '未加载');
-      hostUi.selectedState.className = 'bnmc-selected-state' + (it.disabled || !it.loaded ? ' is-off' : '');
-      renderHostList();
-      function showEmpty(msg) { hostUi.empty.textContent = msg; hostUi.empty.hidden = false; }
-      if (it.disabled) { hostUi.status.textContent = '已禁用；重新启用并重载后可恢复。'; showEmpty('此插件已禁用。点击「启用」并重载页面后可查看配置。'); return true; }
-      if (!it.loaded) { hostUi.status.textContent = '未加载'; showEmpty('插件尚未加载。'); return true; }
-      var rec = it.rec;
-      if (!rec || typeof rec.hooks.config !== 'function') { hostUi.status.textContent = '已加载 · 无 onConfig'; showEmpty('该插件没有提供 onConfig 配置页。'); return true; }
-      hostUi.status.textContent = '正在加载配置…'; showEmpty('正在加载配置…');
-      rec.configElement = null;
-      var loadPromise = (async function () {
+      var hostEl = ensureConfigHost();
+      var name = (rec.plugin && rec.plugin.name) || (rec.plugin && rec.plugin.manifest && rec.plugin.manifest.name) || (pinfo && pinfo.name) || wanted;
+      hostEl.__title.textContent = name + ' · 设置';
+      configHostState.open = true; configHostState.slug = wanted; configHostState.status = '正在加载配置…'; configHostState.error = '';
+      showConfigHostMessage('正在加载配置…');
+      if (rec.plugin && Number(rec.plugin.apiVersion) === 2) {
+        configHostState.status = 'v2 不支持旧版配置页';
+        showConfigHostMessage('该插件为 v2，旧版应用内配置页（onConfig）已禁用；请使用 config.schema 或 config.page。');
+        return true;
+      }
+      var hook = rec.hooks && rec.hooks.config;
+      if (typeof hook !== 'function') {
+        configHostState.status = '无 onConfig';
+        showConfigHostMessage('该插件没有提供 onConfig 配置页。');
+        return true;
+      }
+      (async function () {
         try {
           rec.summary.onConfigInvoked = true; rec.summary.onConfigCount = (rec.summary.onConfigCount || 0) + 1;
           window.plugin = rec.plugin;
           rec.tracker.begin();
           var result;
-          try { result = await rec.hooks.config.call(rec.plugin, rec.plugin); } finally { rec.tracker.end(); }
-          if (token !== hostState.configToken || hostState.selected !== slug || !hostState.open) return false;
-          hostUi.configHost.textContent = ''; hostUi.empty.hidden = true;
-          if (result != null && typeof result === 'object' && result.nodeType) {
-            if (result.nodeType === 1) { rec.configElement = result; rec.summary.configElementTag = result.tagName || null; rec.summary.configElementId = result.id || null; rec.summary.configHtml = String(result.outerHTML || '').slice(0, 1200); try { rec.summary.configButtons = Array.prototype.slice.call(result.querySelectorAll ? result.querySelectorAll('button') : []).map(function (b) { return String(b.textContent || b.innerText || '').trim().slice(0, 80); }).slice(0, 20); } catch (e4) {} }
-            hostUi.configHost.appendChild(result);
-          } else if (typeof result === 'string') { var sd = document.createElement('div'); sd.textContent = result; hostUi.configHost.appendChild(sd); rec.summary.configReturnValue = result.slice(0, 500); }
-          else if (result == null) { showEmpty('该插件没有返回配置页面内容。'); hostUi.status.textContent = '已加载 · onConfig 返回空'; mark('onConfigEmpty', { slug: slug }); return true; }
-          else { var td = document.createElement('div'); td.textContent = String(result); hostUi.configHost.appendChild(td); }
+          try { result = await hook.call(rec.plugin, rec.plugin); } finally { rec.tracker.end(); }
+          if (token !== configHostState.token || !configHostState.open || configHostState.slug !== wanted) return;
+          configHostEl.__body.textContent = '';
+          if (result && typeof result === 'object' && result.nodeType) {
+            if (result.nodeType === 1) {
+              configHostEl.__body.appendChild(result);
+              rec.summary.configElementTag = result.tagName || null;
+              rec.summary.configElementId = result.id || null;
+              rec.summary.configHtml = String(result.outerHTML || '').slice(0, 1200);
+              try { rec.summary.configButtons = Array.prototype.slice.call(result.querySelectorAll ? result.querySelectorAll('button') : []).map(function (b) { return String(b.textContent || b.innerText || '').trim().slice(0, 80); }).slice(0, 20); } catch (e4) {}
+            } else {
+              var td = document.createElement('div'); td.textContent = String(result);
+              configHostEl.__body.appendChild(td);
+            }
+          } else if (typeof result === 'string') {
+            var sd = document.createElement('div'); sd.textContent = result;
+            configHostEl.__body.appendChild(sd);
+            rec.summary.configReturnValue = result.slice(0, 500);
+          } else if (result == null) {
+            configHostState.status = 'onConfig 返回空'; showConfigHostMessage('该插件没有返回配置页面内容。');
+            mark('onConfigEmpty', { slug: wanted }); return;
+          } else {
+            var td2 = document.createElement('div'); td2.textContent = String(result);
+            configHostEl.__body.appendChild(td2);
+          }
           rec.summary.onConfigError = undefined;
-          hostUi.status.textContent = '已加载 · 配置界面已挂载';
-          mark('onConfigUi', { slug: slug });
-          return true;
+          configHostState.status = '已加载 · 配置界面已挂载';
+          configHostState.error = '';
+          mark('onConfigUi', { slug: wanted });
         } catch (e5) {
-          if (token !== hostState.configToken || hostState.selected !== slug || !hostState.open) return false;
+          if (token !== configHostState.token || !configHostState.open) return;
           rec.summary.onConfigError = String(e5 && e5.stack || e5);
-          hostUi.configHost.textContent = '';
-          showEmpty('onConfig 执行失败：' + String(e5 && e5.message || e5));
-          hostUi.status.textContent = 'onConfig 失败';
-          return false;
+          configHostState.status = 'onConfig 失败';
+          configHostState.error = String(e5 && e5.message || e5);
+          showConfigHostMessage('onConfig 执行失败：' + configHostState.error);
         }
       })();
-      hostState.configPromise = loadPromise;
-      await loadPromise;
       return true;
-    }
-    function openConfigHost(slug) {
-      installConfigHost();
-      hostState.open = true; hostUi.overlay.hidden = false; document.body.classList.add('bnmc-host-open');
-      applyHostTheme();
-      var wanted = slug || hostState.selected; var items = getUiItems();
-      if (!wanted) { var withCfg = items.filter(function (x) { return x.loaded && x.hasConfig; }); wanted = (withCfg[0] || items[0] || {}).slug || null; }
-      renderHostList();
-      if (wanted) hostSelect(wanted);
-      return true;
-    }
-    function closeConfigHost() { if (!hostUi) return false; hostState.open = false; hostState.configToken = (hostState.configToken || 0) + 1; hostUi.overlay.hidden = true; document.body.classList.remove('bnmc-host-open'); try { if (hostState.addedLightClass) { document.body.classList.remove('ncm-light-theme'); hostState.addedLightClass = false; } } catch (e) {} return true; }
-    function toggleHostPlugin(slug) {
-      installConfigHost();
-      var items = getUiItems(); var it = null; for (var i = 0; i < items.length; i++) { if (items[i].slug === slug) { it = items[i]; break; } }
-      if (!it) return Promise.resolve(false);
-      if (it.disabled) { compat.enablePlugin(slug); hostUi.status.textContent = '正在启用 ' + it.name + '，即将重载页面…'; setTimeout(function () { try { location.reload(); } catch (e) {} }, 250); return Promise.resolve(true); }
-      return Promise.resolve(compat.disablePlugin(slug)).then(function (res) { hostUi.status.textContent = res.ok ? '已禁用 ' + it.name + '；如有残留请点「重载页面」。' : '禁用失败'; renderHostList(); if (hostState.selected === slug) hostSelect(slug); return res; });
     }
     function configHostSnapshot() {
-      if (!hostUi) return { installed: false, open: false };
-      var rect = hostUi.modal.getBoundingClientRect();
-      return { installed: true, open: hostState.open, selected: hostState.selected, title: hostUi.pluginTitle.textContent || '', meta: hostUi.pluginMeta.textContent || '', state: hostUi.selectedState.textContent || '', status: hostUi.status.textContent || '', modal: { width: Math.round(rect.width), height: Math.round(rect.height) }, navCount: hostUi.list.children.length, navNames: Array.prototype.slice.call(hostUi.list.querySelectorAll('.bnmc-nav-name')).map(function (e) { return e.textContent || ''; }), navMeta: Array.prototype.slice.call(hostUi.list.querySelectorAll('.bnmc-nav-meta')).map(function (e) { return e.textContent || ''; }), configChildCount: hostUi.configHost.children.length, configHtmlLen: hostUi.configHost.innerHTML.length, emptyHidden: hostUi.empty.hidden, theme: hostState.theme ? { light: !!hostState.theme.light, bg: hostState.theme.bg, fg: hostState.theme.fg } : null, bodyLightClass: document.body.classList.contains('ncm-light-theme') };
+      if (!configHostEl) return { installed: false, open: false };
+      var rect = configHostEl.firstElementChild ? configHostEl.firstElementChild.getBoundingClientRect() : configHostEl.getBoundingClientRect();
+      return { installed: true, open: configHostState.open, selected: configHostState.slug, title: configHostEl.__title ? configHostEl.__title.textContent || '' : '', state: configHostState.status || '', status: configHostState.status || '', error: configHostState.error || '', modal: { width: Math.round(rect.width), height: Math.round(rect.height) }, navCount: 0, navNames: [] };
     }
-    compat.configHost = { open: openConfigHost, close: closeConfigHost, select: hostSelect, isOpen: function () { return hostState.open; }, getSnapshot: configHostSnapshot };
-    installConfigHost();
+    compat.configHost = { open: openConfigHost, close: closeConfigHost, select: openConfigHost, isOpen: function () { return configHostState.open; }, getSnapshot: configHostSnapshot };
     out.configHostInstalled = true;
+    function sleepMs(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
     try { var wj = window.webpackJsonp || []; var wrSeen = 0, wmSeen = 0, wex = []; for (var wi = 0; wi < wj.length; wi++) { var mm = wj[wi] && wj[wi][1]; if (mm && typeof mm === 'object') { var kk = Object.keys(mm); wmSeen += kk.length; for (var wj2 = 0; wj2 < kk.length; wj2++) { if (mm[kk[wj2]] && mm[kk[wj2]].__ooWrapped) { wrSeen++; if (wex.length < 8) wex.push([wi, kk[wj2]]); } } } } out.webpackWrappedRemaining = wrSeen; out.webpackModulesRemaining = wmSeen; out.webpackWrappedExamples = wex; out.hijackModuleProbeEnd = window.__OO_HIJACK_MODULE_PROBE__ === undefined ? null : window.__OO_HIJACK_MODULE_PROBE__; out.hijackRuleAppliedEnd = window.__OO_HIJACK_RULE_APPLIED__ === undefined ? null : window.__OO_HIJACK_RULE_APPLIED__; out.hijackActionFlagsEnd = { prepend: window.__OO_ACTION_PREPEND__ === undefined ? null : window.__OO_ACTION_PREPEND__, append: window.__OO_ACTION_APPEND__ === undefined ? null : window.__OO_ACTION_APPEND__, regex: window.__OO_ACTION_REGEX__ === undefined ? null : window.__OO_ACTION_REGEX__, replace: window.__OO_ACTION_REPLACE__ === undefined ? null : window.__OO_ACTION_REPLACE__ }; } catch (e) { out.webpackInspectError = String(e && e.stack || e); }
     await sleepMs(1500);
@@ -965,6 +957,109 @@
       var playish = []; var piEls = document.querySelectorAll('[title*="播放"], [aria-label*="播放"], [title*="正在"], [aria-label*="正在"], [class*="now-playing"], [class*="nowPlaying"], [class*="NowPlaying"]'); for (var pi2 = 0; pi2 < piEls.length && playish.length < 60; pi2++) { var pel = piEls[pi2]; var pbr = pel.getBoundingClientRect(); playish.push({ tag: pel.tagName, cls: String(pel.className || '').slice(0, 100), text: String(pel.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 180), title: pel.getAttribute('title') || '', aria: pel.getAttribute('aria-label') || '', x: Math.round(pbr.x), y: Math.round(pbr.y), w: Math.round(pbr.width), h: Math.round(pbr.height) }); }
       out.rnpPlayish = playish;
     } catch (eDiag) { out.rnpDiagError = String(eDiag && eDiag.stack || eDiag); }
+    /* ---------- official-style default-off 插件 troubleshooting panel ---------- */
+    function installClientPanel() {
+      if (!input.showClientPanel) { out.clientPanelInstalled = false; return; }
+      if (document.getElementById('__oo_client_panel_host__')) { out.clientPanelInstalled = true; return; }
+      var css = [
+        ':host{all:initial}',
+        '.ncm-btn{position:fixed;right:18px;bottom:88px;z-index:2147483646;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:18px;background:#1db954;color:#07240f;border:none;cursor:pointer;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,Microsoft YaHei,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+        '.ncm-btn:hover{filter:brightness(1.05)}',
+        '.ncm-panel{position:fixed;right:18px;bottom:134px;width:340px;max-height:60vh;overflow:auto;z-index:2147483647;background:#17181b;color:#e8e8ea;border:1px solid #2c2d33;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.5);font:12px/1.6 -apple-system,BlinkMacSystemFont,Segoe UI,Microsoft YaHei,sans-serif}',
+        '.ncm-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #2c2d33}',
+        '.ncm-title{font-weight:700;font-size:13px}',
+        '.ncm-x{background:none;border:none;color:#9aa0a6;cursor:pointer;font-size:14px;padding:2px 6px}',
+        '.ncm-body{padding:12px 14px}',
+        '.ncm-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}',
+        '.ncm-k{color:#9aa0a6}',
+        '.ncm-v{color:#e8e8ea;text-align:right;word-break:break-all}',
+        '.ncm-ok{color:#1db954}',
+        '.ncm-bad{color:#ff6b6b}',
+        '.ncm-note{margin-top:10px;padding:8px 10px;border-radius:8px;background:#202127;color:#9aa0a6}',
+        '.ncm-actions{display:flex;gap:8px;margin-top:12px}',
+        '.ncm-act{flex:1;padding:7px 10px;border-radius:8px;border:1px solid #34363d;background:#232429;color:#e8e8ea;cursor:pointer}',
+        '.ncm-act:hover{background:#2b2d33}',
+        '.ncm-list{margin:6px 0 0;padding:0;list-style:none}',
+        '.ncm-list li{padding:4px 0;border-bottom:1px dashed #26272c;color:#c9cdd4}',
+        '.ncm-pname{color:#e8e8ea;font-weight:600}',
+        '.ncm-pver{color:#9aa0a6;margin-left:6px}',
+        '.ncm-pmeta{color:#9aa0a6;font-size:11px;margin:1px 0 6px}'
+      ].join('');
+      var host = document.createElement('div');
+      host.id = '__oo_client_panel_host__';
+      host.style.position = 'fixed'; host.style.left = '0'; host.style.top = '0'; host.style.width = '0'; host.style.height = '0'; host.style.zIndex = '2147483646';
+      document.body.appendChild(host);
+      var shadow = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+      function el(tag, attrs, text) { var n = document.createElement(tag); if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text !== undefined && text !== null) n.textContent = String(text); return n; }
+      var style = el('style'); style.textContent = css; shadow.appendChild(style);
+      var btn = el('button', { class: 'ncm-btn', title: 'NCM Core 插件管理器（骨架）' }); btn.textContent = '插件';
+      var panel = el('div', { class: 'ncm-panel' }); panel.style.display = 'none';
+      var head = el('div', { class: 'ncm-head' });
+      var title = el('div', { class: 'ncm-title' }, '插件管理器');
+      var x = el('button', { class: 'ncm-x', title: '关闭' }, '×');
+      head.appendChild(title); head.appendChild(x);
+      var body = el('div', { class: 'ncm-body' });
+      panel.appendChild(head); panel.appendChild(body);
+      shadow.appendChild(panel); shadow.appendChild(btn);
+      function row(parent, k, v, cls) { var r = el('div', { class: 'ncm-row' }); r.appendChild(el('span', { class: 'ncm-k' }, k)); r.appendChild(el('span', { class: 'ncm-v' + (cls ? ' ' + cls : '') }, v)); parent.appendChild(r); }
+      function pluginState(p) {
+        var rec = compat.records[p.slug] || null;
+        var disabled = disabledList().indexOf(p.slug) >= 0;
+        if (disabled) return { state: 'disabled' };
+        if (loadedPlugins[p.slug]) return { state: 'loaded' };
+        if (rec && (rec.summary.sourceError || rec.summary.onLoadError || (Array.isArray(rec.summary.onLoadErrors) && rec.summary.onLoadErrors.length))) return { state: 'failed', error: rec.summary.sourceError || rec.summary.onLoadError || rec.summary.onLoadErrors[0] };
+        return null;
+      }
+      function render() {
+        body.textContent = '';
+        row(body, '客户端版本', input.clientVersion || '未知');
+        row(body, '注入状态', '已注入', 'ncm-ok');
+        row(body, '运行时版本', input.adapterVersion || '未知');
+        row(body, '本地服务', input.managerHostUrl || '未连接');
+        row(body, '插件目录', input.pluginDirectory || '-');
+        row(body, '已发现插件', pluginInputs.length + ' 个（有效 ' + pluginInputs.length + '）');
+        row(body, '已加载插件', Object.keys(loadedPlugins).length + ' 个');
+        var ul = el('ul', { class: 'ncm-list' });
+        pluginInputs.forEach(function (p) {
+          var li = el('li');
+          var line = el('div');
+          line.appendChild(el('span', { class: 'ncm-pname' }, p.name || p.slug || '?'));
+          line.appendChild(el('span', { class: 'ncm-pver' }, 'v' + String(p.version || '?').replace(/^v/i, '')));
+          var st = pluginState(p); var label = '  ● 已识别'; var cls = 'ncm-ok';
+          if (st && st.state === 'loaded') label = '  ● 已加载';
+          else if (st && st.state === 'failed') { label = '  ✕ 加载失败'; cls = 'ncm-bad'; }
+          else if (st && st.state === 'disabled') { label = '  ○ 已禁用'; cls = 'ncm-bad'; }
+          line.appendChild(el('span', { class: cls }, label));
+          li.appendChild(line);
+          var meta = ((p.manifest && p.manifest.author) || 'unknown') + ' · 插件包';
+          if (st && st.error) meta += ' · ' + st.error;
+          li.appendChild(el('div', { class: 'ncm-pmeta' }, meta));
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+        body.appendChild(el('div', { class: 'ncm-note' }, '这里用于快速查看注入状态和插件列表；插件启用/禁用、市场安装、配置页和诊断请在「管理器窗口」中操作。'));
+        var actions = el('div', { class: 'ncm-actions' });
+        var refresh = el('button', { class: 'ncm-act' }, '刷新');
+        var openMgr = el('button', { class: 'ncm-act' }, '管理器窗口');
+        var reload = el('button', { class: 'ncm-act' }, '重载页面');
+        actions.appendChild(refresh); actions.appendChild(openMgr); actions.appendChild(reload);
+        body.appendChild(actions);
+        refresh.addEventListener('click', function () { render(); });
+        openMgr.addEventListener('click', function () {
+          try {
+            if (window.__ooBridge && typeof window.__ooBridge.request === 'function') window.__ooBridge.request('extrancmOpenOrpheus.runAction', ['open-manager']).catch(function () {});
+            else if (window.__bnmCompatBridge && typeof window.__bnmCompatBridge.request === 'function') window.__bnmCompatBridge.request('openManager', []).catch(function () {});
+          } catch (e) {}
+        });
+        reload.addEventListener('click', function () { try { location.reload(); } catch (e) {} });
+      }
+      btn.addEventListener('click', function () { var show = panel.style.display === 'none'; panel.style.display = show ? 'block' : 'none'; if (show) render(); });
+      x.addEventListener('click', function () { panel.style.display = 'none'; });
+      out.clientPanelInstalled = true;
+      try { window.__ooClientPanel = { open: function () { panel.style.display = 'block'; render(); }, close: function () { panel.style.display = 'none'; }, getSnapshot: function () { return { installed: true, visible: panel.style.display !== 'none', button: btn.textContent, title: title.textContent, rowCount: body.querySelectorAll('.ncm-row').length, pluginCount: body.querySelectorAll('.ncm-list li').length, actions: Array.prototype.map.call(body.querySelectorAll('.ncm-act'), function (e) { return e.textContent; }) }; } }; } catch (e) {}
+      render();
+    }
+    try { installClientPanel(); } catch (e) { out.clientPanelError = String(e && e.stack || e); }
     out.completedAt = Date.now();
     return JSON.stringify(out);
   } catch (e) {

@@ -45,6 +45,7 @@
 - 测试：adapter 新增 `test/extra-ncm-link.test.mjs`（3 项：hint 优先 + token 请求、无管理器提示、EXTRANCM_RUNTIME_FILE 候选）；主仓新增 manager-link 写/保留测试；adapter 总测试 13 pass；实机已验证精简后配置页和打开管理器成功（见 docs/config-page-alpha7-evidence.md）。
 - OO 插件卸载清理：`control-server` 增加 `pluginUninstall` capability / `/v1/actions/uninstall-plugin`；`compat.uninstallPlugin(slug)` 依次跑 `onUninstall` hooks、`unloadPlugin`、清 disabled 列表、`config.betterncm.<slug>`、`storage.betterncm.<slug>`。主管理器在删文件前调用并返回 cleanup 结果，随后清 `unpacked/<NN>-<slug>`。
 - 统一卸载补齐：`uninstallPlugin(slug, keepData)` 支持 keepData；bootstrap 在加载前采 localStorage baseline 并在卸载时返回 `residueKeys`；control 增加 `pluginStorageCleanup` / `/v1/actions/cleanup-storage-keys` 供残留确认后清理。依赖保护/统一 Modal/结果字段在主仓。
+- 客户端内 UI 收口：删除 BNM 悬浮按钮/列表 modal，configHost 改为官方 config-page.js 单插件 640px 页；`app.showClientPanel` 经 manager-link.clientPanel 传入，默认关闭时注入官方同款「插件」排障面板（OO 数据源）。
 
 ## Alpha 0.1.0-alpha.6（2026-12-19）
 

@@ -545,14 +545,22 @@ function readBootstrap() {
   const first = sortedPlugins[0];
   let configHostCss = '';
   try { configHostCss = fs.readFileSync(path.join(HERE, 'config-host.css'), 'utf8'); } catch (e) { log('config-host.css read error', String(e)); }
+  let managerHint = null; try { managerHint = JSON.parse(fs.readFileSync(path.join(HERE, MANAGER_HINT_FILE), 'utf8')); } catch {}
+  let managerHostUrl = ''; try { const rt = JSON.parse(fs.readFileSync(managerHint.runtimeFile, 'utf8')); if (rt && rt.hostPort) managerHostUrl = 'http://127.0.0.1:' + rt.hostPort; } catch {}
+  let adapterMeta = {}; try { adapterMeta = JSON.parse(fs.readFileSync(path.join(HERE, 'metadata.json'), 'utf8')); } catch {}
   const input = {
     clientVersion: readClientVersion(),
     dataPath: app.getPath('userData'),
     pluginPath: first.pluginPath,
+    pluginDirectory: loaded.directory,
     plugins: sortedPlugins,
     loadErrors: loaded.errors,
     loadOrderInfo: { scanned: orderInfo.scanned, sorted: orderInfo.sorted, cyclic: orderInfo.cyclic, missing: orderInfo.missing, warnings: orderInfo.warnings },
     configHostCss: configHostCss,
+    adapterVersion: String(adapterMeta.version || ''),
+    managerVersion: String(managerHint && managerHint.managerVersion || ''),
+    managerHostUrl: managerHostUrl,
+    showClientPanel: !!(managerHint && managerHint.clientPanel === true),
   };
   log('plugin inputs', { directory: loaded.directory, count: sortedPlugins.length, plugins: sortedPlugins.map((p) => ({ slug: p.slug, version: p.version, zip: p.zipName })), scanned: orderInfo.scanned, sorted: orderInfo.sorted, errors: loaded.errors, orderWarnings: orderInfo.warnings });
   return bootstrap.split('__EXTRANCM_OPENORPHEUS_INPUT__').join(JSON.stringify(input));
@@ -567,6 +575,7 @@ async function handleBridge(_event, payload) {
   const op = payload && typeof payload.op === 'string' ? payload.op : '';
   const args = payload && Array.isArray(payload.args) ? payload.args : [];
   bridgeCallCount++;
+  if (op === 'openManager') { return await openExtraNcmManager({ hintFile: path.join(HERE, MANAGER_HINT_FILE) }); }
   if (op === 'exists') return fs.existsSync(bridgePath(args[0]));
   if (op === 'mkdir') { await fs.promises.mkdir(bridgePath(args[0]), { recursive: true }); return true; }
   if (op === 'writeFileText') { await fs.promises.writeFile(bridgePath(args[0]), args[1] == null ? '' : String(args[1]), 'utf8'); return true; }

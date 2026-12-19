@@ -52,7 +52,7 @@ zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压
 3. 如果启用失败，先看 Plugin Manager 显示的错误，以及插件目录下的 `alpha.log` / `alpha-guard.json`。
 
 启用时如果主页面已经加载过，adapter 会先自动重载主页面，再等 preload 的 `__bnmCompatBridge` 就绪后注入；这是正常的。
-如果仍出现“启用后加载不全”（例如少 MaterialYouTheme），先确认 `alpha.log` 最新一段是否已完成 reload；仍不正常的兜底是 BNM 浮窗的「重载页面」。
+如果仍出现“启用后加载不全”（例如少 MaterialYouTheme），先确认 `alpha.log` 最新一段是否已完成 reload；仍不正常的兜底是管理器的「重载客户端页面」。
 
 ## 用户插件目录
 

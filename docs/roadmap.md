@@ -25,7 +25,7 @@
 - [x] 受 token 保护的 loopback control channel（health / reload / plugin-enabled）；
 - [x] 主管理器 provider live 状态 + pluginToggle/reload 能力（回退只读）；
 - [x] 实机 reload + disable/enable 回归；
-- [ ] 打 v0.1.0-alpha.4 tag / GitHub pre-release。
+- [x] 打 v0.1.0-alpha.4 tag / GitHub pre-release。
 
 ## Alpha 0.1.0-alpha.3（2026-12-19）
 

@@ -44,6 +44,7 @@
 - 实测：reload → 再次 injected + loaded 6；禁用 ncm-comment-filter → loaded 5 + disabled；启用 → loaded 6；runtimeErrors 均 0；详见 [control-channel-evidence.md](control-channel-evidence.md)。
 - alpha.4 zip：16 个文件，54,098 bytes，sha256 `1127c078647b063099f1cb263b6f8abe52ddecb133ff07d7f0c7db2df14f8568`。
 - 写操作仍仅 reload / pluginToggle；不提供配置编辑、安装/卸载、市场。
+- **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.4（tag `v0.1.0-alpha.4`；zip / sha256 / manifest；zip sha256 `1127c078647b063099f1cb263b6f8abe52ddecb133ff07d7f0c7db2df14f8568`）。
 
 ## Alpha 0.1.0-alpha.3（2026-12-19）
 

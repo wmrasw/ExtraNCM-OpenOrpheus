@@ -30,6 +30,11 @@
 - 禁用 `ncm-comment-filter` → loaded 5 + `disabled:["ncm-comment-filter"]` + row disabled；再启用 → loaded 6 + disabled []；两次都自动 reload 并回到 injected:true；
 - `npm run check`：19 files, 0 failed。
 
+## 产物
+
+- `dist/extrancm-openorheus-0.1.0-alpha.4.zip` + `.sha256` + `.manifest.json`（16 文件，54,098 B；sha256 `1127c078647b063099f1cb263b6f8abe52ddecb133ff07d7f0c7db2df14f8568`）；
+- Release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.4
+
 ## 安全边界 / 已知限制
 
 - control 仅 loopback + token；token 落盘于 `control.json`，同用户进程可读——与主仓库 host token 同级本地信任；

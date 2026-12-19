@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-19
-阶段：**Alpha 0.1.0-alpha.6** — live control channel 新增 `restart`（管理器可重启 Open Orpheus），`pluginConfig` / `restart` capability 已声明；六插件 loaded 6。
+阶段：**Alpha 0.1.0-alpha.7** — 原生配置页精简并新增 `打开管理器`（manager-link 提示 → host `/api/manager/open`）；alpha.6 的 restart 等能力保留。
 
 ## 目标环境
 
@@ -36,6 +36,13 @@
 - 停用回归：发现“停用后刷新会重新注入”，已修复（`active` gate + 移除 `did-finish-load` listener + `deactivate()` 刷新主页面）；UI 停用后 `bodyClass` 空、无 `betterncm`、`#rnp-view` 0；再次启用 loaded 7。
 - UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。
 - 详见 [m1-evidence.md](m1-evidence.md)。
+
+## Alpha 0.1.0-alpha.7（2026-12-19）
+
+- 原生配置页精简：去掉 «OPEN ORPHEUS · 兼容层» kicker、`BetterNCM 插件自身的配置仍在客户端内的 BNM 浮窗中。` 与 `这是只读状态页（MVP）。修改用户插件文件后，一般需要完整退出并重启 Open Orpheus 才会重新发现。`。
+- 原生配置页新增「打开管理器」：`plugin/main.mjs` 的 config bridge 新增 `open-manager` action；`plugin/extra-ncm-link.mjs` 优先读管理器写入的 `manager-link.json` → 读取 runtime.json → `POST /api/manager/open`；无 hint 时做有界 runtime 候选/已安装启动器回退；都检测不到时提示「可能尚未安装，或还没有通过管理器安装/更新兼容层插件」。
+- 主管理器写入 manager-link.json：适配器安装/更新时与每次启动时写入 managerRoot/runtimeFile/managerHostExe/nodeExe/mainEntry/managerVersion；重新安装适配器时保留。
+- 测试：adapter 新增 `test/extra-ncm-link.test.mjs`（3 项：hint 优先 + token 请求、无管理器提示、EXTRANCM_RUNTIME_FILE 候选）；主仓新增 manager-link 写/保留测试；adapter 总测试 13 pass；实机已验证精简后配置页和打开管理器成功（见 docs/config-page-alpha7-evidence.md）。
 
 ## Alpha 0.1.0-alpha.6（2026-12-19）
 

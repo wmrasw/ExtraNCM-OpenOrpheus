@@ -8,20 +8,19 @@ const POLL_MS = 5000;
 const STATIC_HTML = [
   '<div class="xno-head">',
   '  <div>',
-  '    <div class="xno-kicker">OPEN ORPHEUS · 兼容层</div>',
   '    <h2 class="xno-title">ExtraNCM 兼容层</h2>',
-  '    <p class="xno-desc">适配器运行状态与插件概览。BetterNCM 插件自身的配置仍在客户端内的 BNM 浮窗中。</p>',
+  '    <p class="xno-desc">适配器运行状态与插件概览。</p>',
   '  </div>',
   '  <span class="xno-version" data-xno-version>—</span>',
   '</div>',
   '<div class="xno-actions">',
   '  <button type="button" class="xno-btn xno-btn-primary" data-xno-action="refresh">刷新状态</button>',
+  '  <button type="button" class="xno-btn" data-xno-action="open-manager">打开管理器</button>',
   '  <button type="button" class="xno-btn" data-xno-action="open-plugins">打开插件目录</button>',
   '  <button type="button" class="xno-btn" data-xno-action="open-log">打开日志位置</button>',
   '  <span class="xno-updated" data-xno-updated aria-live="polite"></span>',
   '</div>',
   '<div class="xno-body" data-xno-body><div class="xno-loading">正在读取兼容层状态…</div></div>',
-  '<div class="xno-foot">这是只读状态页（MVP）。修改用户插件文件后，一般需要完整退出并重启 Open Orpheus 才会重新发现。</div>',
 ].join('');
 
 function esc(value) {
@@ -188,7 +187,7 @@ export function mount(root, context) {
     try {
       const result = await request('runAction', action);
       if (!result || result.ok !== true) throw new Error(result && result.error ? result.error : '操作失败');
-      setNote(action === 'open-plugins-dir' ? '已打开插件目录' : '已打开日志位置');
+      setNote(action === 'open-plugins-dir' ? '已打开插件目录' : (action === 'open-log' ? '已打开日志位置' : '已打开 ExtraNCM 管理器'));
     } catch (error) {
       setNote('操作失败：' + (error && error.message ? error.message : error));
     } finally {
@@ -203,6 +202,7 @@ export function mount(root, context) {
     if (action === 'refresh') void refresh(true);
     else if (action === 'open-plugins') void runAction('open-plugins-dir', target);
     else if (action === 'open-log') void runAction('open-log', target);
+    else if (action === 'open-manager') void runAction('open-manager', target);
   }
   view.addEventListener('click', onClick);
 

@@ -3,12 +3,14 @@
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
 - [scope.md](scope.md)：alpha 范围与验收草案；
 - [install.md](install.md)：alpha zip / dev 安装、用户插件目录与版本守卫；
+- [release-notes-0.1.0-alpha.7.md](release-notes-0.1.0-alpha.7.md)：0.1.0-alpha.7 发布说明（配置页精简 + 打开管理器）；
 - [release-notes-0.1.0-alpha.6.md](release-notes-0.1.0-alpha.6.md)：0.1.0-alpha.6 发布说明（restart + restart capability）；
 - [restart-evidence.md](restart-evidence.md)：restart 动作真机验证（API + UI）；
 - [release-notes-0.1.0-alpha.5.md](release-notes-0.1.0-alpha.5.md)：0.1.0-alpha.5 发布说明（open-config + pluginConfig）；
 - [release-notes-0.1.0-alpha.4.md](release-notes-0.1.0-alpha.4.md)：0.1.0-alpha.4 发布说明（live control channel + reload/pluginToggle）；
 - [control-channel-evidence.md](control-channel-evidence.md)：control channel 实机验证；
 - [release-notes-0.1.0-alpha.3.md](release-notes-0.1.0-alpha.3.md)：0.1.0-alpha.3 发布说明（原生配置页 MVP）；
+- [config-page-alpha7-evidence.md](config-page-alpha7-evidence.md)：0.1.0-alpha.7 配置页精简与打开管理器实机证据；
 - [config-page-evidence.md](config-page-evidence.md)：原生配置页实机验证；
 - [release-notes-0.1.0-alpha.2.md](release-notes-0.1.0-alpha.2.md)：0.1.0-alpha.2 发布说明（MaterialYou cover CORS 修复）；
 - [release-notes-0.1.0-alpha.1.md](release-notes-0.1.0-alpha.1.md)：0.1.0-alpha.1 发布说明与已知问题；

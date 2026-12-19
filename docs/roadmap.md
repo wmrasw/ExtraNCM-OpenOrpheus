@@ -20,6 +20,12 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## Alpha 0.1.0-alpha.7（2026-12-19）
+
+- [x] 原生配置页去掉 kicker/BNM 句/MVP footer，新增「打开管理器」。
+- [x] manager-link.json：管理器安装/启动写入，适配器读取并调用 /api/manager/open；无提示时显示未检测到管理器。
+- [ ] 打 v0.1.0-alpha.7 tag / GitHub pre-release。
+
 ## Alpha 0.1.0-alpha.6（2026-12-19）
 
 - [x] control channel 增加 restart（app.relaunch），health restart capability；

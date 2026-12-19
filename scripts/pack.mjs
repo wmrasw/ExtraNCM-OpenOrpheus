@@ -13,7 +13,7 @@ const meta = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'metadata.json'), 'utf
 if (pkg.version !== meta.version) throw new Error('package.json version ' + pkg.version + ' != plugin metadata version ' + meta.version);
 if (!meta.id || !meta.realms || !meta.realms.main || !meta.realms.preload) throw new Error('plugin metadata missing id/realms');
 
-const RUNTIME_FILES = ['metadata.json', 'main.mjs', 'preload.cjs', 'plugin-manager.cjs', 'bootstrap-multi.js', 'config-host.css', 'config-status.mjs', 'control-server.mjs', 'startup-hijack-template.js', 'version-guard.mjs', 'adapter-paths.mjs', 'hijack-builtins.json', 'assets/configuration/index.mjs', 'assets/configuration/config.css'];
+const RUNTIME_FILES = ['metadata.json', 'main.mjs', 'extra-ncm-link.mjs', 'preload.cjs', 'plugin-manager.cjs', 'bootstrap-multi.js', 'config-host.css', 'config-status.mjs', 'control-server.mjs', 'startup-hijack-template.js', 'version-guard.mjs', 'adapter-paths.mjs', 'hijack-builtins.json', 'assets/configuration/index.mjs', 'assets/configuration/config.css'];
 const LICENSE_FILES = ['LICENSE', 'NOTICE'];
 const folder = meta.id;
 const outDir = path.join(ROOT, 'dist');

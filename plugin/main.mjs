@@ -7,6 +7,7 @@ import { checkEnvironment } from './version-guard.mjs';
 import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
 import { buildConfigStatus } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
+import { openExtraNcmManager, MANAGER_HINT_FILE } from './extra-ncm-link.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LOG_FILE = path.join(HERE, 'alpha.log');
@@ -255,6 +256,12 @@ function registerConfigBridge() {
           if (err) return { ok: false, error: String(err) };
         }
         return { ok: true };
+      }
+      if (action === 'open-manager') {
+        const result = await openExtraNcmManager({ hintFile: path.join(HERE, MANAGER_HINT_FILE) });
+        if (!result || result.ok !== true) return { ok: false, error: (result && result.error) || '无法打开 ExtraNCM 管理器' };
+        log('open-manager', result);
+        return result;
       }
       return { ok: false, error: 'unsupported action: ' + String(action || '') };
     } catch (e) { return { ok: false, error: String(e && e.message || e) }; }

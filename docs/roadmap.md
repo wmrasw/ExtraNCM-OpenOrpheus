@@ -24,6 +24,7 @@
 
 - [x] 原生配置页去掉 kicker/BNM 句/MVP footer，新增「打开管理器」。
 - [x] manager-link.json：管理器安装/启动写入，适配器读取并调用 /api/manager/open；无提示时显示未检测到管理器。
+- [x] OO 插件卸载清理：onUninstall hooks + disabled/config/storage + unpacked 目录；control `/v1/actions/uninstall-plugin`。
 - [ ] 打 v0.1.0-alpha.7 tag / GitHub pre-release。
 
 ## Alpha 0.1.0-alpha.6（2026-12-19）

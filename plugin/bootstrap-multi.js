@@ -717,6 +717,29 @@
       var u = await compat.unloadPlugin(slug); setDisabledState(slug, true); return { ok: u.ok, slug: slug, unload: u, disabled: disabledList() };
     };
     compat.enablePlugin = function (slug) { return setDisabledState(slug, false); };
+    compat.uninstallPlugin = async function (slug) {
+      // Manager calls this BEFORE removing the .plugin file: run the plugin's own
+      // synchronous/async uninstall hooks while its code is still loaded, unload it,
+      // then clear the framework-managed per-plugin state.
+      var rec = compat.records[slug] || null;
+      var hookResults = [];
+      if (rec && rec.hooks && Array.isArray(rec.hooks.uninstall)) {
+        for (var uhi = 0; uhi < rec.hooks.uninstall.length; uhi++) {
+          try { await rec.hooks.uninstall[uhi].call(rec.plugin, rec.plugin); hookResults.push({ ok: true }); }
+          catch (e) { hookResults.push({ ok: false, error: String(e && e.message || e) }); }
+        }
+      }
+      var unloaded = false;
+      if (rec) { try { var un = await compat.unloadPlugin(slug); unloaded = !!(un && un.ok); } catch (e) {} }
+      try { delete compat.records[slug]; } catch (e) {}
+      try { setDisabledState(slug, false); } catch (e) {}
+      var removedKeys = [];
+      var standardKeys = ['config.betterncm.' + slug, 'storage.betterncm.' + slug];
+      for (var ski = 0; ski < standardKeys.length; ski++) {
+        try { if (localStorage.getItem(standardKeys[ski]) !== null) { localStorage.removeItem(standardKeys[ski]); removedKeys.push(standardKeys[ski]); } } catch (e) {}
+      }
+      return { ok: true, slug: slug, uninstallHookCount: hookResults.length, uninstallHookResults: hookResults, unloaded: unloaded, removedKeys: removedKeys };
+    };
     compat.getDisabledPlugins = disabledList;
     compat.reload = function () { try { location.reload(); return true; } catch (e12) { return false; } };
 

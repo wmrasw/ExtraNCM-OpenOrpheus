@@ -295,6 +295,7 @@ async function startControlBridge() {
       reloadMain: controlReloadMain,
       setPluginEnabled: controlSetPluginEnabled,
       openConfig: controlOpenConfig,
+      uninstallPlugin: controlUninstallPlugin,
       restartApp: controlRestartApp,
       log,
     });
@@ -336,6 +337,18 @@ async function controlSetPluginEnabled(slug, enabled) {
   wc.reload();
   log('control: plugin state changed', { slug, enabled: enabled === true, disabled: res.disabled || [] });
   return { slug, enabled: enabled === true, reloading: true };
+}
+
+async function controlUninstallPlugin(slug) {
+  if (!active) throw new Error('适配器未激活');
+  if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
+  const wc = findMainWebContents();
+  if (!wc) throw new Error('未找到 Open Orpheus 主页面');
+  const script = "(async()=>{const c=window.__bnmCompat;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
+  const res = await wc.executeJavaScript(script, true);
+  if (!res || res.ok !== true) throw new Error((res && res.error) || '插件状态清理失败');
+  log('control: plugin uninstall cleanup', { slug, hooks: res.uninstallHookCount || 0, unloaded: !!res.unloaded, removedKeys: Array.isArray(res.removedKeys) ? res.removedKeys.length : 0 });
+  return res;
 }
 
 async function controlOpenConfig(slug) {

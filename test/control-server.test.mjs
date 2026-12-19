@@ -27,6 +27,7 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
       reloadMain: async () => { calls.push(['reload']); return { requested: true }; },
       setPluginEnabled: async (slug, enabled) => { calls.push(['toggle', slug, enabled]); return { slug, enabled, reloading: true }; },
       openConfig: async (slug) => { calls.push(['config', slug]); return { slug, opened: true }; },
+      uninstallPlugin: async (slug) => { calls.push(['uninstall-cleanup', slug]); return { ok: true, slug, unloaded: true }; },
       restartApp: async () => { calls.push(['restart']); return { restarting: true }; },
       startedAt: '2026-12-19T00:00:00.000Z',
     });
@@ -37,6 +38,7 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
     assert.equal(desc.capabilities.reload, true);
     assert.equal(desc.capabilities.pluginToggle, true);
     assert.equal(desc.capabilities.pluginConfig, true);
+    assert.equal(desc.capabilities.pluginUninstall, true);
     assert.equal(desc.capabilities.restart, true);
 
     let r = await get(server.port, '/v1/health');
@@ -65,6 +67,11 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
     assert.equal(r.body.action, 'open-config');
     assert.deepEqual(calls.pop(), ['config', 'my-plugin']);
 
+    r = await post(server.port, '/v1/actions/uninstall-plugin', desc.token, { slug: 'my-plugin' });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.action, 'uninstall-plugin');
+    assert.deepEqual(calls.pop(), ['uninstall-cleanup', 'my-plugin']);
+
     r = await post(server.port, '/v1/actions/restart', desc.token, {});
     assert.equal(r.status, 200);
     assert.equal(r.body.action, 'restart');
@@ -73,6 +80,8 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
     r = await post(server.port, '/v1/actions/open-config', desc.token, { slug: 'bad slug!' });
     assert.equal(r.status, 400);
 
+    r = await post(server.port, '/v1/actions/uninstall-plugin', desc.token, { slug: 'bad slug!' });
+    assert.equal(r.status, 400);
     r = await post(server.port, '/v1/actions/plugin-enabled', desc.token, { slug: 'bad slug!', enabled: true });
     assert.equal(r.status, 400);
     r = await post(server.port, '/v1/actions/plugin-enabled', desc.token, { slug: 'my-plugin', enabled: 'yes' });

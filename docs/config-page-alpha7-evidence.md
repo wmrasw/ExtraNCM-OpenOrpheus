@@ -25,11 +25,11 @@
 
 ## 打包与清理
 
-- 首打包只有 16 files 时实机启动报 `Cannot find module ...extra-ncm-link.mjs`，control 不可达；把 `extra-ncm-link.mjs` 加入 `scripts/pack.mjs` 的 `RUNTIME_FILES` 后重打包为 17 files / 57,189 B / sha256 c5305cf7…。
+- 首打包只有 16 files 时实机启动报 `Cannot find module ...extra-ncm-link.mjs`，control 不可达；把 `extra-ncm-link.mjs` 加入 `scripts/pack.mjs` 的 `RUNTIME_FILES` 后重打包为 17 files / 57,777 B / sha256 c5305cf7…。
 - 重装 clean zip 并重启后：adapter=0.1.0-alpha.7，host controlled，control available=true，injection loaded=6；确认测试钩子不在安装的 main.mjs 中。
 
 ## 门禁
 
 - adapter：`npm test` 13 pass；`npm run check`、`npm run check:links` 通过。
-- 主仓：`npm test` 229 pass；`npm run check` 通过。
+- 主仓：`npm test` 231 pass；`npm run check` 通过。
 - 新增 `test/extra-ncm-link.test.mjs`（3 tests）；主仓 `open-orpheus-adapter.test.mjs` 新增 manager-link 写/保留测试。

@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-19
-阶段：**Alpha 0.1.0-alpha.7** — 原生配置页精简并新增 `打开管理器`（manager-link 提示 → host `/api/manager/open`）；alpha.6 的 restart 等能力保留。
+阶段：**Alpha 0.1.0-alpha.7** — 原生配置页精简并新增 `打开管理器`（manager-link 提示 → host `/api/manager/open`）；OO 插件卸载增加 onUninstall + 管理状态清理；alpha.6 的 restart 等能力保留。
 
 ## 目标环境
 
@@ -43,6 +43,7 @@
 - 原生配置页新增「打开管理器」：`plugin/main.mjs` 的 config bridge 新增 `open-manager` action；`plugin/extra-ncm-link.mjs` 优先读管理器写入的 `manager-link.json` → 读取 runtime.json → `POST /api/manager/open`；无 hint 时做有界 runtime 候选/已安装启动器回退；都检测不到时提示「可能尚未安装，或还没有通过管理器安装/更新兼容层插件」。
 - 主管理器写入 manager-link.json：适配器安装/更新时与每次启动时写入 managerRoot/runtimeFile/managerHostExe/nodeExe/mainEntry/managerVersion；重新安装适配器时保留。
 - 测试：adapter 新增 `test/extra-ncm-link.test.mjs`（3 项：hint 优先 + token 请求、无管理器提示、EXTRANCM_RUNTIME_FILE 候选）；主仓新增 manager-link 写/保留测试；adapter 总测试 13 pass；实机已验证精简后配置页和打开管理器成功（见 docs/config-page-alpha7-evidence.md）。
+- OO 插件卸载清理：`control-server` 增加 `pluginUninstall` capability / `/v1/actions/uninstall-plugin`；`compat.uninstallPlugin(slug)` 依次跑 `onUninstall` hooks、`unloadPlugin`、清 disabled 列表、`config.betterncm.<slug>`、`storage.betterncm.<slug>`。主管理器在删文件前调用并返回 cleanup 结果，随后清 `unpacked/<NN>-<slug>`。
 
 ## Alpha 0.1.0-alpha.6（2026-12-19）
 

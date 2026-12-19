@@ -20,6 +20,13 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## Alpha 0.1.0-alpha.5（2026-12-19）
+
+- [x] control channel 增加 open-config（兼容层 onConfig 配置宿主）+ pluginConfig capability；
+- [x] 主管理器 Open Orpheus 配置页接回原 configView（列表 + 打开客户端内配置窗口）；
+- [x] 六插件 onConfig 打开回归；adapter tests 10 pass；
+- [ ] 打 v0.1.0-alpha.5 tag / GitHub pre-release。
+
 ## Alpha 0.1.0-alpha.4（2026-12-19）
 
 - [x] 受 token 保护的 loopback control channel（health / reload / plugin-enabled）；

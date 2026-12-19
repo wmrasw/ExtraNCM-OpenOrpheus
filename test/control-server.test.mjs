@@ -26,6 +26,7 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
       getState: () => ({ active: true, injected: true, tickCount: 2 }),
       reloadMain: async () => { calls.push(['reload']); return { requested: true }; },
       setPluginEnabled: async (slug, enabled) => { calls.push(['toggle', slug, enabled]); return { slug, enabled, reloading: true }; },
+      openConfig: async (slug) => { calls.push(['config', slug]); return { slug, opened: true }; },
       startedAt: '2026-12-19T00:00:00.000Z',
     });
     const desc = JSON.parse(readFileSync(join(root, CONTROL_FILE_NAME), 'utf8'));
@@ -34,6 +35,7 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
     assert.equal(desc.adapterVersion, '9.9.9');
     assert.equal(desc.capabilities.reload, true);
     assert.equal(desc.capabilities.pluginToggle, true);
+    assert.equal(desc.capabilities.pluginConfig, true);
 
     let r = await get(server.port, '/v1/health');
     assert.equal(r.status, 401);
@@ -55,6 +57,14 @@ test('control server: authenticated health and actions, descriptor cleanup', asy
     r = await post(server.port, '/v1/actions/plugin-enabled', desc.token, { slug: 'my-plugin', enabled: false });
     assert.equal(r.status, 200);
     assert.deepEqual(calls.pop(), ['toggle', 'my-plugin', false]);
+
+    r = await post(server.port, '/v1/actions/open-config', desc.token, { slug: 'my-plugin' });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.action, 'open-config');
+    assert.deepEqual(calls.pop(), ['config', 'my-plugin']);
+
+    r = await post(server.port, '/v1/actions/open-config', desc.token, { slug: 'bad slug!' });
+    assert.equal(r.status, 400);
 
     r = await post(server.port, '/v1/actions/plugin-enabled', desc.token, { slug: 'bad slug!', enabled: true });
     assert.equal(r.status, 400);

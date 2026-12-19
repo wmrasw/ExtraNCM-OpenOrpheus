@@ -2,9 +2,9 @@
 
 # ExtraNCM-OpenOrpheus
 
-**Open Orpheus 上的 BetterNCM v1 兼容层 — alpha 0.1.0-alpha.4**
+**Open Orpheus 上的 BetterNCM v1 兼容层 — alpha 0.1.0-alpha.5**
 
-独立实验仓 · [alpha 0.1.0-alpha.4 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.4) · 不进入 ExtraNCM 1.x 主线
+独立实验仓 · [alpha 0.1.0-alpha.5 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.5) · 不进入 ExtraNCM 1.x 主线
 
 [主仓库](https://github.com/wmrasw/ExtraNCM) · [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) · [文档索引](docs/README.md)
 
@@ -21,10 +21,10 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | Alpha 0.1.0-alpha.4（2026-12-19） |
+| 阶段 | Alpha 0.1.0-alpha.5（2026-12-19） |
 | 目标宿主 | Open Orpheus 0.22.3 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
-| 可安装产物 | `dist/extrancm-openorheus-0.1.0-alpha.4.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
+| 可安装产物 | `dist/extrancm-openorheus-0.1.0-alpha.5.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
 | 支持承诺 | 无；API、文件位置、行为都可能变 |
 
 已从 PoC 验证的能力（不是本仓重新验证）：外部 main-realm 注入与 `betterncm` 基线、ncm 播放/seek、fs/fetch 桥、多插件加载/生命周期、配置宿主、cleanup、依赖排序、8 插件加载；hijack：startup pre-script + webpackJsonp accessor，manifest 版本门/URL 前缀/四种动作/builtin 展开；RNP now-playing + 55 行歌词。详见 [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) 与主仓 [landscape.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/framework/landscape.md) §8。
@@ -34,9 +34,10 @@
 - [x] dev 安装/清理脚本、用户插件目录、版本守卫；
 - [x] 六插件 loaded 6；RNP now-playing 55 行歌词（1057×654）；
 - [x] 停用干净 reload；启用前 reload + bridge 等待；
-- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.1.0-alpha.4.zip` + `.sha256` + manifest；
+- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.1.0-alpha.5.zip` + `.sha256` + manifest；
 - [x] 原生配置页 MVP（`configuration` + `plugin-manager` realm，只读）；见 [config-page-evidence.md](docs/config-page-evidence.md)；
 - [x] token 保护的 loopback control channel：`/v1/health`、重载主页面、启用/停用 v1 插件；见 [control-channel-evidence.md](docs/control-channel-evidence.md)；
+- [x] open-config 控制动作：在 Open Orpheus 内打开已有兼容层配置宿主（onConfig）；
 - [ ] 可选 `incompatibleWith` 提示；
 
 详见 [docs/STATUS.md](docs/STATUS.md)、[docs/roadmap.md](docs/roadmap.md)、[docs/scope.md](docs/scope.md)。
@@ -48,7 +49,7 @@
 - `wrap-export` 未做；RNP core 规则无匹配；`onProcessLyrics` 未触发；1057px 宽下 RNP 版面裁切；
 - 已知旧错：TinyNCM `skin.ls.css` 404；MaterialYou 跨域 `getImageData` 已通过封面 CORS 适配修复（2026-12-19）；
 - 启用时先 reload 已加载主页面、再等 preload bridge 就绪后注入；停用时清 listener/timer 并 reload 主页面（已实测）；封面 CORS 适配已处理 MaterialYou getImageData；
-- Control channel 只支持 reload / pluginToggle；仍不支持配置编辑、安装/卸载、市场；control 不可达时回退只读快照。
+- Control channel 支持 reload / pluginToggle / open-config（打开兼容层配置宿主）；仍不支持配置编辑保存、市场；control 不可达时回退只读快照。本地 `.plugin` 检查/安装/卸载由主管理器直接管理插件目录，不在控制通道内。
 - 无官方关系：与 NetEase、Open Orpheus、BetterNCM/chromatic 均无隶属或背书。
 
 ## 仓库结构

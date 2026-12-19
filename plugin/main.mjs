@@ -287,6 +287,7 @@ async function startControlBridge() {
       getState: controlGetState,
       reloadMain: controlReloadMain,
       setPluginEnabled: controlSetPluginEnabled,
+      openConfig: controlOpenConfig,
       log,
     });
     log('control bridge available', { port: controlServer.port });
@@ -327,6 +328,24 @@ async function controlSetPluginEnabled(slug, enabled) {
   wc.reload();
   log('control: plugin state changed', { slug, enabled: enabled === true, disabled: res.disabled || [] });
   return { slug, enabled: enabled === true, reloading: true };
+}
+
+async function controlOpenConfig(slug) {
+  if (!active) throw new Error('适配器未激活');
+  if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
+  const results = readJsonFileSafe(RESULTS_FILE);
+  const known = !!(results && Array.isArray(results.pluginResults) && results.pluginResults.some((p) => p && p.slug === slug));
+  if (!known) throw new Error('插件不在最近一次加载结果中: ' + slug);
+  const wc = findMainWebContents();
+  if (!wc) throw new Error('未找到 Open Orpheus 主页面');
+  const payload = JSON.stringify({ slug });
+  const script = "(async()=>{const c=window.__bnmCompat;if(!c||!c.configHost||typeof c.configHost.open!=='function')return {ok:false,error:'兼容层配置宿主尚未注入，请等待主页面加载完成后重试'};try{const q=" + payload + ";c.configHost.open(q.slug);await new Promise(r=>setTimeout(r,60));return {ok:true,opened:!!(c.configHost.isOpen&&c.configHost.isOpen()),snapshot:c.configHost.getSnapshot?c.configHost.getSnapshot():null};}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
+  let res = null;
+  try { res = await wc.executeJavaScript(script, true); } catch (e) { throw new Error('打开配置失败: ' + String(e && e.message || e)); }
+  if (!res || res.ok !== true) throw new Error((res && res.error) || '打开配置失败');
+  try { const win = BrowserWindow.fromWebContents(wc); if (win) { try { if (win.isMinimized && win.isMinimized()) win.restore(); } catch {} win.show(); win.focus(); } } catch {}
+  log('control: plugin config requested', { slug, opened: res.opened === true });
+  return { slug, opened: res.opened !== false, snapshot: res.snapshot || null };
 }
 
 function readPluginInputs() {

@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-19
-阶段：**Alpha 0.1.0-alpha.4** — 受 token 保护的 live control channel（重载主页面 + 启停 v1 插件）已实测；六插件 loaded 6。
+阶段：**Alpha 0.1.0-alpha.5** — live control channel 新增 `open-config`（打开兼容层 onConfig 配置宿主），pluginConfig capability 已声明；六插件 loaded 6。
 
 ## 目标环境
 
@@ -36,6 +36,14 @@
 - 停用回归：发现“停用后刷新会重新注入”，已修复（`active` gate + 移除 `did-finish-load` listener + `deactivate()` 刷新主页面）；UI 停用后 `bodyClass` 空、无 `betterncm`、`#rnp-view` 0；再次启用 loaded 7。
 - UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。
 - 详见 [m1-evidence.md](m1-evidence.md)。
+
+## Alpha 0.1.0-alpha.5（2026-12-19）
+
+- **open-config 控制动作**：`POST /v1/actions/open-config {slug}` → 调用页面内已有的 `window.__bnmCompat.configHost.open(slug)`，打开兼容层 onConfig 配置窗口并聚焦 Open Orpheus 主窗口；health capabilities 增加 `pluginConfig:true`。
+- 主管理器「配置」页接回：通过兼容 snapshot 的 `hasConfigPage`（adapter results `onConfigDeclared`）列出 6 个插件；点击「配置」调用新 action，在 Open Orpheus 内打开对应配置页。
+- 六插件 onConfig 实测：6/6 打开 `已加载 · 配置界面已挂载`（configHtmlLen 4069/75/2138/14244/1219/1023），无 onConfig 错误。
+- 测试：control-server 测试补 open-config 与 pluginConfig capability；`npm test` 10 pass。
+- 仍不支持：配置保存（v1 的配置改动由插件在配置宿主内自行保存）、市场、v2。
 
 ## Alpha 0.1.0-alpha.4（2026-12-19）
 

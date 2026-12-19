@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-19
-阶段：**Alpha 0.1.0-alpha.5** — live control channel 新增 `open-config`（打开兼容层 onConfig 配置宿主），pluginConfig capability 已声明；六插件 loaded 6。
+阶段：**Alpha 0.1.0-alpha.6** — live control channel 新增 `restart`（管理器可重启 Open Orpheus），`pluginConfig` / `restart` capability 已声明；六插件 loaded 6。
 
 ## 目标环境
 
@@ -36,6 +36,14 @@
 - 停用回归：发现“停用后刷新会重新注入”，已修复（`active` gate + 移除 `did-finish-load` listener + `deactivate()` 刷新主页面）；UI 停用后 `bodyClass` 空、无 `betterncm`、`#rnp-view` 0；再次启用 loaded 7。
 - UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。
 - 详见 [m1-evidence.md](m1-evidence.md)。
+
+## Alpha 0.1.0-alpha.6（2026-12-19）
+
+- **restart 控制动作**：`POST /v1/actions/restart` → `controlRestartApp` 返回 `{restarting:true,pid}`，350ms 后停 control bridge、`app.relaunch()`、`app.exit(0)`；health capabilities 增加 `restart:true`。
+- 主管理器 Open Orpheus 模式的「重启客户端」（详情里 `requireRestart`）不再是占位：确认 Modal 文案改为重启 Open Orpheus → `POST /api/open-orpheus/action {action:"restart"}` → 依次 0.8/1.8/3.5/6/10/16/24/35s 刷新快照，等待新 control 注入。
+- capability 缺失（旧 alpha.5 兼容层）时点击会提示先到 Orpheus 页更新，不会误调用。
+- 测试：adapter control-server 补 restart capability/action；manager provider 补 restart capability gating + action allowlist。
+- **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.6（zip sha256 `02e29e0d0fec8519d0ba832b5c16442a2f5bf52a7af221c16aa25a4d87846fb9`）；验证见 [restart-evidence.md](restart-evidence.md)。
 
 ## Alpha 0.1.0-alpha.5（2026-12-19）
 

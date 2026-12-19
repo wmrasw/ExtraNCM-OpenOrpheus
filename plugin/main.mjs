@@ -288,6 +288,7 @@ async function startControlBridge() {
       reloadMain: controlReloadMain,
       setPluginEnabled: controlSetPluginEnabled,
       openConfig: controlOpenConfig,
+      restartApp: controlRestartApp,
       log,
     });
     log('control bridge available', { port: controlServer.port });
@@ -346,6 +347,20 @@ async function controlOpenConfig(slug) {
   try { const win = BrowserWindow.fromWebContents(wc); if (win) { try { if (win.isMinimized && win.isMinimized()) win.restore(); } catch {} win.show(); win.focus(); } } catch {}
   log('control: plugin config requested', { slug, opened: res.opened === true });
   return { slug, opened: res.opened !== false, snapshot: res.snapshot || null };
+}
+
+let controlRestartRequested = false;
+async function controlRestartApp() {
+  if (!active) throw new Error('适配器未激活');
+  if (controlRestartRequested) return { restarting: true, alreadyRequested: true, pid: process.pid };
+  controlRestartRequested = true;
+  log('control: app restart requested', { pid: process.pid });
+  setTimeout(async () => {
+    try { await stopControlBridge(); } catch {}
+    try { app.relaunch(); } catch (e) { log('control: app relaunch failed', String(e && e.stack || e)); try { controlRestartRequested = false; await startControlBridge(); } catch {} return; }
+    app.exit(0);
+  }, 350);
+  return { restarting: true, pid: process.pid };
 }
 
 function readPluginInputs() {

@@ -3,6 +3,8 @@
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
 - [scope.md](scope.md)：alpha 范围与验收草案；
 - [install.md](install.md)：alpha zip / dev 安装、用户插件目录与版本守卫；
+- [release-notes-0.1.0-alpha.6.md](release-notes-0.1.0-alpha.6.md)：0.1.0-alpha.6 发布说明（restart + restart capability）；
+- [restart-evidence.md](restart-evidence.md)：restart 动作真机验证（API + UI）；
 - [release-notes-0.1.0-alpha.5.md](release-notes-0.1.0-alpha.5.md)：0.1.0-alpha.5 发布说明（open-config + pluginConfig）；
 - [release-notes-0.1.0-alpha.4.md](release-notes-0.1.0-alpha.4.md)：0.1.0-alpha.4 发布说明（live control channel + reload/pluginToggle）；
 - [control-channel-evidence.md](control-channel-evidence.md)：control channel 实机验证；

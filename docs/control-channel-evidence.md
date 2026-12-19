@@ -26,6 +26,8 @@ injection.loadedCount: 6, injection.errorCount: 0, disabled: []
 3. 再 `enabled:true` → loaded 6，`disabled:[]`，插件行 `{loaded:true,disabled:false}`，runtimeErrors 0；
 4. 上述两次 toggle 均触发 `main page reload detected` + 新的 `inject start`，回到 injected:true。
 
+- 复验：alpha.4 **zip** 覆盖安装并重启 → `control server started {"port":62399,"pid":18332}`、control.json v0.1.0-alpha.4/48 token、六插件 loaded 6、provider `host.mode:"controlled"` / `control.state.injected:true` / tick 3 / error 0；
+
 ## 门禁
 
 - `node --test test/control-server.test.mjs`：1 pass；

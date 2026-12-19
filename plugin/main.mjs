@@ -6,6 +6,7 @@ import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
 import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
 import { buildConfigStatus } from './config-status.mjs';
+import { startControlServer } from './control-server.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LOG_FILE = path.join(HERE, 'alpha.log');
@@ -35,6 +36,7 @@ const CONFIG_STATUS_CHANNEL = 'extrancm-openorpleus:config-status';
 const CONFIG_ACTION_CHANNEL = 'extrancm-openorpleus:config-action';
 let configBridgeRegistered = false;
 let activatedAt = null;
+let controlServer = null;
 
 function log(...args) {
   const line = new Date().toISOString() + ' ' + args.map((a) => typeof a === 'string' ? a : JSON.stringify(a)).join(' ');
@@ -265,6 +267,66 @@ function unregisterConfigBridge() {
   try { ipcMain.removeHandler(CONFIG_STATUS_CHANNEL); ipcMain.removeHandler(CONFIG_ACTION_CHANNEL); } catch {}
   configBridgeRegistered = false;
   log('config bridge unregistered');
+}
+
+function controlGetState() {
+  let mainPageUrl = null;
+  let mainPageLoading = null;
+  try { const wc = findMainWebContents(); if (wc) { mainPageUrl = wc.getURL(); mainPageLoading = wc.isLoading(); } } catch {}
+  return { active, injected, tickCount, activatedAt: activatedAt ? new Date(activatedAt).toISOString() : null, mainPageUrl, mainPageLoading };
+}
+async function startControlBridge() {
+  if (controlServer) return;
+  try {
+    let metadata = {};
+    try { metadata = JSON.parse(fs.readFileSync(path.join(HERE, 'metadata.json'), 'utf8')); } catch {}
+    controlServer = await startControlServer({
+      adapterDir: HERE,
+      adapterId: metadata.id || 'com.wmrasw.extrancm-openorpheus',
+      adapterVersion: metadata.version || '',
+      getState: controlGetState,
+      reloadMain: controlReloadMain,
+      setPluginEnabled: controlSetPluginEnabled,
+      log,
+    });
+    log('control bridge available', { port: controlServer.port });
+  } catch (e) {
+    controlServer = null;
+    log('control bridge start error', String(e && e.stack || e));
+  }
+}
+async function stopControlBridge() {
+  const server = controlServer;
+  controlServer = null;
+  if (!server) return;
+  try { await server.stop(); } catch (e) { log('control bridge stop error', String(e && e.stack || e)); }
+}
+async function controlReloadMain() {
+  if (!active) throw new Error('适配器未激活');
+  const wc = findMainWebContents();
+  if (!wc) throw new Error('未找到 Open Orpheus 主页面');
+  watchForReload(wc);
+  wc.reload();
+  log('control: reload main page requested');
+  return { requested: true };
+}
+async function controlSetPluginEnabled(slug, enabled) {
+  if (!active) throw new Error('适配器未激活');
+  if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
+  const results = readJsonFileSafe(RESULTS_FILE);
+  const known = !!(results && Array.isArray(results.pluginResults) && results.pluginResults.some((p) => p && p.slug === slug));
+  if (!known) throw new Error('插件不在最近一次加载结果中: ' + slug);
+  const wc = findMainWebContents();
+  if (!wc) throw new Error('未找到 Open Orpheus 主页面');
+  const payload = JSON.stringify({ slug, enabled: enabled === true });
+  const script = "(async()=>{const c=window.__bnmCompat;if(!c||typeof c.enablePlugin!=='function'||typeof c.disablePlugin!=='function')return {ok:false,error:'兼容层尚未注入，请等待主页面加载完成后重试'};const q=" + payload + ";try{if(q.enabled){c.enablePlugin(q.slug);}else{const r=await c.disablePlugin(q.slug);if(r&&r.ok===false&&r.reason!=='already-unloaded'&&r.reason!=='not-found')return {ok:false,error:String(r.reason||'unload failed')};}return {ok:true,disabled:(c.getDisabledPlugins?c.getDisabledPlugins():[])};}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
+  let res = null;
+  try { res = await wc.executeJavaScript(script, true); } catch (e) { throw new Error('切换插件状态失败: ' + String(e && e.message || e)); }
+  if (!res || res.ok !== true) throw new Error((res && res.error) || '切换插件状态失败');
+  watchForReload(wc);
+  wc.reload();
+  log('control: plugin state changed', { slug, enabled: enabled === true, disabled: res.disabled || [] });
+  return { slug, enabled: enabled === true, reloading: true };
 }
 
 function readPluginInputs() {
@@ -600,6 +662,7 @@ export async function activate(runtime) {
   active = true;
   activatedAt = Date.now();
   registerConfigBridge();
+  await startControlBridge();
   injected = false;
   tickCount = 0;
   hijackStarted = false;
@@ -621,11 +684,12 @@ export async function activate(runtime) {
   tick();
 }
 
-export function deactivate() {
+export async function deactivate() {
   const wasActive = active;
   active = false;
   activatedAt = null;
   unregisterConfigBridge();
+  await stopControlBridge();
   if (timer) { clearInterval(timer); timer = null; }
   if (hijackNoPauseTimer) { clearTimeout(hijackNoPauseTimer); hijackNoPauseTimer = null; }
   const wc = watchedWc;

@@ -20,6 +20,13 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## Alpha 0.1.0-alpha.4（2026-12-19）
+
+- [x] 受 token 保护的 loopback control channel（health / reload / plugin-enabled）；
+- [x] 主管理器 provider live 状态 + pluginToggle/reload 能力（回退只读）；
+- [x] 实机 reload + disable/enable 回归；
+- [ ] 打 v0.1.0-alpha.4 tag / GitHub pre-release。
+
 ## Alpha 0.1.0-alpha.3（2026-12-19）
 
 - [x] 原生配置页 MVP：configuration ESM + plugin-manager realm + main IPC 状态源（只读）；

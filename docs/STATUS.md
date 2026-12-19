@@ -1,7 +1,7 @@
 # 状态
 
 更新：2026-12-19
-阶段：**Alpha 0.1.0-alpha.3** — 原生配置页 MVP（只读）已通过实机验证；六插件 loaded 6。
+阶段：**Alpha 0.1.0-alpha.4** — 受 token 保护的 live control channel（重载主页面 + 启停 v1 插件）已实测；六插件 loaded 6。
 
 ## 目标环境
 
@@ -37,6 +37,14 @@
 - UI 停用 → 关闭 → `uninstall-dev` → 重启：宿主正常（`bodyClass` 空、无 `betterncm`）。
 - 详见 [m1-evidence.md](m1-evidence.md)。
 
+## Alpha 0.1.0-alpha.4（2026-12-19）
+
+- **live control channel**：`plugin/control-server.mjs` 绑定 127.0.0.1 临时端口 + 随机 token（`control.json`，0600），实现 `GET /v1/health`、`POST /v1/actions/reload`、`POST /v1/actions/plugin-enabled`；deactivate 停服并删 descriptor。
+- 主管理器 provider 已切到 live：`host.mode=controlled`，`pluginToggle:true` / `reload:true`，`control.state` 提供 active/injected/tickCount；control 不可达时自动回退只读快照。
+- 实测：reload → 再次 injected + loaded 6；禁用 ncm-comment-filter → loaded 5 + disabled；启用 → loaded 6；runtimeErrors 均 0；详见 [control-channel-evidence.md](control-channel-evidence.md)。
+- alpha.4 zip：16 个文件，54,098 bytes，sha256 `1127c078647b063099f1cb263b6f8abe52ddecb133ff07d7f0c7db2df14f8568`。
+- 写操作仍仅 reload / pluginToggle；不提供配置编辑、安装/卸载、市场。
+
 ## Alpha 0.1.0-alpha.3（2026-12-19）
 
 - **原生配置页 MVP（只读）**：新增 `configuration`（`assets/configuration/index.mjs` + `config.css`）与 `plugin-manager` realm（`plugin-manager.cjs`）；页面显示环境守卫、payload、已加载插件/错误、插件列表与路径，支持刷新、5 秒轮询、打开插件目录/日志位置。
@@ -66,7 +74,7 @@
 - 托盘点选的真实鼠标路径仍未用 cua 验证（本轮通过 winhelper.popupMenu 合成同一菜单并打开 Manage）；
 - 六插件只做加载/错误回归与 RNP now-playing，其他配置/功能未逐项重测；
 - 仍有较大的 PoC 诊断 payload；CI 无真机；可选 `incompatibleWith` 提示未做；
-- 原生配置页仍是只读 MVP，暂不支持写配置/启停/安装；
+- 原生配置页仍是只读 MVP；写操作目前只在主管理器 live control 的 reload / pluginToggle，仍不支持写配置/安装；
 
 ## 下一个 gate
 

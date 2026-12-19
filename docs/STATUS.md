@@ -44,6 +44,7 @@
 - 六插件 onConfig 实测：6/6 打开 `已加载 · 配置界面已挂载`（configHtmlLen 4069/75/2138/14244/1219/1023），无 onConfig 错误。
 - 测试：control-server 测试补 open-config 与 pluginConfig capability；`npm test` 10 pass。
 - 仍不支持：配置保存（v1 的配置改动由插件在配置宿主内自行保存）、市场、v2。
+- **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.5（tag `v0.1.0-alpha.5`；zip / sha256 / manifest；zip sha256 `93259faca4e6b0eb3255e4b29d90a8010cb13e7f33ef4a2186104a6b3ebb8e79`）。
 
 ## Alpha 0.1.0-alpha.4（2026-12-19）
 

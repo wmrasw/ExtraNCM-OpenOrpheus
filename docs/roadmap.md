@@ -25,7 +25,7 @@
 - [x] control channel 增加 open-config（兼容层 onConfig 配置宿主）+ pluginConfig capability；
 - [x] 主管理器 Open Orpheus 配置页接回原 configView（列表 + 打开客户端内配置窗口）；
 - [x] 六插件 onConfig 打开回归；adapter tests 10 pass；
-- [ ] 打 v0.1.0-alpha.5 tag / GitHub pre-release。
+- [x] 打 v0.1.0-alpha.5 tag / GitHub pre-release。
 
 ## Alpha 0.1.0-alpha.4（2026-12-19）
 

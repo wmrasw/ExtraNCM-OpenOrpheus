@@ -7,6 +7,13 @@
 - 根因：coverCors 选器不含 RNP 读色的 `.n-single .cdimg img` → `getImageData` 被 cross-origin taint → `--rnp-accent-color-shade-*` 缺失 → 歌词回退深色、进度条 `.inner` 背景透明。
 - 修复：`COVER_IMAGE_SELECTOR` 加入 `.n-single .cdimg img`；`watchForReload` 在已注入 reload 分支重新 arm hijack gate（此前任何 reload/插件启停后 RNP 丢 hijack，`hijackRuleApplied:null`）。
 - 实测：修复后同首 Clumsy thoughts 的 accent `rgb(237,231,101)`（官方 `237,231,109`，同色系）；进度条恢复；reload 后 `hijackRuleApplied=1`、errorCount=0；`npm test` 21 pass。详见 [rnp-display-evidence.md](rnp-display-evidence.md)。
+### comment-filter 在 RNP hijack 下的黑名单识别（2026-12-20）
+
+- 现象：重启并启用 RNP hijack 后 `NCMCommentFilter` = `error`（`无法唯一识别网易云黑名单接口`）；`captureWebpackRequire` 正常但有 0 个 module factory 匹配 `/api/blacklist/get`。
+- 根因：hijack wrapper 替换了所有 webpack factory，`Function.prototype.toString.call(factory)` 变 wrapper 源码；comment-filter 的源码文本扫描因此找不到 `blacklist/get`。
+- 修复：`startup-hijack-template.js` 保留 `wrapped.__ooOriginal`，并安装仅对 wrapper 生效的 `Function.prototype.toString` unwrap 代理。
+- 实测：重启后 `hijackRuleApplied=1`、`__OO_HIJACK_ORIG_TOSTRING_CALLS__=4309`、matches=1、`cf.state=ready`（accountId 4940968469，blacklistSize 0）；again reload 后仍 ready、errorCount=0。`npm test` 22 pass。详见 [comment-filter-hijack-evidence.md](comment-filter-hijack-evidence.md)。
+
 - 版本仍 `0.1.0-alpha.8`；是否打 `v0.1.0-alpha.9` 待确认。
 
 ## Alpha 0.1.0-alpha.8（2026-12-20）

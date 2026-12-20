@@ -14,6 +14,25 @@
   var HIJACK_RULES = __OO_HIJACK_RULES_JSON__;
   window.__OO_HIJACK_RULES_SELECTED__ = HIJACK_RULES.length;
   for (var rh = 0; rh < HIJACK_RULES.length; rh++) { var rhk = HIJACK_RULES[rh].key || HIJACK_RULES[rh].id || ('rule-' + rh); window.__OO_HIJACK_RULE_STATS__[rhk] = { urlSeen: false, fromMatched: 0, applied: 0, error: null }; }
+  // Compatibility: hijack wraps webpack module factories; plugins such as
+  // ncm-comment-filter inspect Function.prototype.toString.call(factory) to find
+  // client APIs. Return the pre-wrap source for wrapped factories so discovery works.
+  try {
+    var __ooNativeToString = Function.prototype.toString;
+    if (!__ooNativeToString.__ooHijackUnwrap) {
+      var __ooToStringUnwrap = function () {
+        try {
+          if (this && this.__ooOriginal && typeof this.__ooOriginal === "function") {
+            window.__OO_HIJACK_ORIG_TOSTRING_CALLS__ = (window.__OO_HIJACK_ORIG_TOSTRING_CALLS__ || 0) + 1;
+            return __ooNativeToString.call(this.__ooOriginal);
+          }
+        } catch (e) {}
+        return __ooNativeToString.call(this);
+      };
+      __ooToStringUnwrap.__ooHijackUnwrap = true;
+      Function.prototype.toString = __ooToStringUnwrap;
+    }
+  } catch (e) {}
   function currentUrl() {
     try { if (document.currentScript && document.currentScript.src) return String(document.currentScript.src); } catch (e) {}
     try { var st = String((new Error()).stack || ''); var ix = st.indexOf('orpheus://'); if (ix >= 0) { var tail = st.slice(ix).split('\n')[0].split(' ')[0].split(')')[0]; var parts = tail.split(':'); if (parts.length >= 4) tail = parts.slice(0, parts.length - 2).join(':'); return tail; } } catch (e) {}
@@ -67,6 +86,7 @@
         }
         var wrapped = (function (origFn, modId) { return function () { try { window.__OO_HIJACK_MODULE_PROBE__ = (window.__OO_HIJACK_MODULE_PROBE__ || 0) + 1; window.__OO_HIJACK_MODULE_LAST__ = modId; } catch (e) {} return origFn.apply(this, arguments); }; })(orig, k);
         wrapped.__ooWrapped = true;
+        wrapped.__ooOriginal = orig;
         mods[k] = wrapped;
         window.__OO_HIJACK_MODULE_WRAPPED__ = (window.__OO_HIJACK_MODULE_WRAPPED__ || 0) + 1;
       }

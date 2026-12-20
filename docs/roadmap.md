@@ -25,6 +25,7 @@
 - [x] coverCors 选器加入 `.n-single .cdimg img`，修复 RNP 取色缺失导致的歌词颜色错误与进度条透明。
 - [x] 已注入 reload 后重新 arm hijack gate，修复 reload / 插件启停后 RNP Hijack 错误。
 - [x] 实机对照官方 `Clumsy thoughts` 验证；adapter tests 21 pass；见 [rnp-display-evidence.md](rnp-display-evidence.md)。
+- [x] RNP hijack 下 comment-filter 黑名单识别：wrapper 保留原 factory 源码并 unwrap Function.toString；`npm test` 22 pass；见 [comment-filter-hijack-evidence.md](comment-filter-hijack-evidence.md)。
 - [ ] 版本 bump / tag / GitHub pre-release（待确认）。
 
 ## Alpha 0.1.0-alpha.8（2026-12-20）

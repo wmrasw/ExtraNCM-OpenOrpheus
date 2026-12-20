@@ -41,6 +41,7 @@
 - [x] open-config 控制动作：在 Open Orpheus 内打开已有兼容层配置宿主（onConfig）；
 - [x] `restart` 控制动作：管理器可重启 Open Orpheus 并等待重新注入；
 - [x] 2026-12-20 RNP now-playing 显示修复（待发版）：coverCors 覆盖 `.n-single .cdimg img` 修复取色（歌词颜色/进度条）；reload 后重新 arm hijack，见 [docs/rnp-display-evidence.md](docs/rnp-display-evidence.md)；
+- [x] 2026-12-20 comment-filter hijack 兼容（待发版）：hijack module wrapper 保留原 factory 的 `Function.prototype.toString` 源码，恢复 `/api/blacklist/get` 识别；见 [docs/comment-filter-hijack-evidence.md](docs/comment-filter-hijack-evidence.md)；
 - [ ] 可选 `incompatibleWith` 提示；
 
 详见 [docs/STATUS.md](docs/STATUS.md)、[docs/roadmap.md](docs/roadmap.md)、[docs/scope.md](docs/scope.md)。

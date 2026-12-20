@@ -2,6 +2,7 @@
 
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
 - [rnp-display-evidence.md](rnp-display-evidence.md)：RNP 3.0.2 now-playing 歌词颜色/进度条缺失的封面 CORS 根因与修复、reload hijack 重新 arm 证据（2026-12-20）；
+- [comment-filter-hijack-evidence.md](comment-filter-hijack-evidence.md)：RNP hijack 下 comment-filter 黑名单接口识别失败（wrapper 的 Function.toString 丢原源码）与修复（2026-12-20）；
 - [release-notes-0.1.0-alpha.8.md](release-notes-0.1.0-alpha.8.md)：0.1.0-alpha.8 发布说明（v1 fs.readFile / writeFile / unzip / app.exec 补齐 + BetterMV 预览修复）；
 - [readfile-evidence.md](readfile-evidence.md)：Alpha 0.1.0-alpha.8 `betterncm.fs.readFile` 修复与 BetterMV 场景预览恢复证据；
 - [write-unzip-exec-evidence.md](write-unzip-exec-evidence.md)：Alpha 0.1.0-alpha.8 `fs.writeFile` / `fs.unzip` / `app.exec` 官方语义补全与实机证据；

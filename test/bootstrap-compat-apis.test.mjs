@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const bootstrap = readFileSync(new URL('../plugin/bootstrap-multi.js', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../plugin/main.mjs', import.meta.url), 'utf8');
+const hijackTemplate = readFileSync(new URL('../plugin/startup-hijack-template.js', import.meta.url), 'utf8');
 
 test('bootstrap exposes official-style fs.writeFile, fs.unzip, and app.exec through bridge requests', () => {
   assert.match(bootstrap, /writeFile: function \(p, c\) \{/);
@@ -43,4 +44,9 @@ test('cover CORS rewrite includes the RNP now-playing cover image', () => {
 
 test('main re-arms the manifest hijack gate after a main-page reload', () => {
   assert.match(main, /if \(hijackConfig && hijackConfig\.enabled\) hijackStarted = false;/);
+});
+
+test('hijack module wrapper preserves original source for plugin API discovery', () => {
+  assert.match(hijackTemplate, /wrapped\.__ooOriginal = orig;/);
+  assert.match(hijackTemplate, /__ooNativeToString\.call\(this\.__ooOriginal\)/);
 });

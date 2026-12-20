@@ -1,6 +1,6 @@
 # ExtraNCM OpenOrpheus 0.1.0-alpha.8（2026-12-20）
 
-发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.8
+发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.8 · 发布于 2026-12-20T12:29:16Z
 
 补齐 v1 常用 fs / app 兼容 API，并修复 BetterMV 在 OO 中场景预览空白。
 

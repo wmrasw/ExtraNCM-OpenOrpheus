@@ -9,7 +9,8 @@
 - [x] 补 v1 `betterncm.fs.readFile`（Promise<Blob>；复用现有 `mountFile` bridge 的 data URL → `atob` → `Uint8Array` → `Blob`）。修复 `ncm-better-mv` 设置页场景预览空白（修复前 132 个 img src 空、CSS `url(undefined)`；修复后 62 个 blob src、130 个 naturalWidth>0、4 张封面显示）。实机重载 loaded 5 / runtimeErrors []；adapter test 14 pass。详见 [readfile-evidence.md](readfile-evidence.md)。
 - [x] 补 `fs.writeFile` / `fs.unzip`（官方语义：Blob/ArrayBuffer、768 MiB、zip-slip、64 MiB/4096/64 MiB/256 MiB 上限）与 `app.exec`（官方 v1 语义：`child_process.exec`、`windowsHide`、`maxBuffer` 1 MiB、无 timeout、忽略 elevate）。实机通过；adapter test 19 pass。详见 [write-unzip-exec-evidence.md](write-unzip-exec-evidence.md)。
 - [ ] `app.readConfig` / `app.writeConfig` 仍未补。
-- [x] 版本号 0.1.0-alpha.8 / 重新打包 / 预发布（待回填）。
+- **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.8 （2026-12-20T12:29:16Z；zip 62,441 B sha256 `1a1df4484ecedc869595ee1413d8953f9ebbeb04c596c9db46542e53daeb200c`，manifest 2,069 B，zip.sha256 104 B）。
+- [x] 版本号 0.1.0-alpha.8 / 重新打包 / 预发布：v0.1.0-alpha.8（2026-12-20T12:29:16Z，zip 62,441 B sha256 `1a1df448…`，18 files）。
 
 阶段：**Alpha 0.1.0-alpha.8** — v1 兼容 API 补齐（`fs.readFile` / `fs.writeFile` / `fs.unzip` / `app.exec`），修复 BetterMV 场景预览；alpha.7 的原生配置页 / 打开管理器 / 卸载清理 / 排障面板 / 客户端态保持。
 

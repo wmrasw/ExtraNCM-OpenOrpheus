@@ -1,8 +1,9 @@
 # 文档索引
 
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
-- [readfile-evidence.md](readfile-evidence.md)：post-alpha.7 `betterncm.fs.readFile` 修复与 BetterMV 场景预览恢复证据；
-- [write-unzip-exec-evidence.md](write-unzip-exec-evidence.md)：post-alpha.7 `fs.writeFile` / `fs.unzip` / `app.exec` 官方语义补全与实机证据；
+- [release-notes-0.1.0-alpha.8.md](release-notes-0.1.0-alpha.8.md)：0.1.0-alpha.8 发布说明（v1 fs.readFile / writeFile / unzip / app.exec 补齐 + BetterMV 预览修复）；
+- [readfile-evidence.md](readfile-evidence.md)：Alpha 0.1.0-alpha.8 `betterncm.fs.readFile` 修复与 BetterMV 场景预览恢复证据；
+- [write-unzip-exec-evidence.md](write-unzip-exec-evidence.md)：Alpha 0.1.0-alpha.8 `fs.writeFile` / `fs.unzip` / `app.exec` 官方语义补全与实机证据；
 - [scope.md](scope.md)：alpha 范围与验收草案；
 - [install.md](install.md)：alpha zip / dev 安装、用户插件目录与版本守卫；
 - [release-notes-0.1.0-alpha.7.md](release-notes-0.1.0-alpha.7.md)：0.1.0-alpha.7 发布说明（配置页精简 + 打开管理器）；

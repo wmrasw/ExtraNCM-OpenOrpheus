@@ -1,7 +1,7 @@
 # `betterncm.fs.readFile` 兼容修复证据（post-alpha.7，未发版）
 
 > 日期：2026-12-20 20:05–20:12（Asia/Shanghai）
-> 环境：Windows x64 · Open Orpheus 0.22.3 / Electron 45.7.0 · payload 3.1.44.205670 · ExtraNCM 1.1.5 · adapter source 0.1.0-alpha.7 + patch
+> 环境：Windows x64 · Open Orpheus 0.22.3 / Electron 45.7.0 · payload 3.1.44.205670 · ExtraNCM 1.1.5 · adapter 0.1.0-alpha.8
 
 ## 问题
 

@@ -20,11 +20,12 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
-## Post-alpha.7（未发版，2026-12-20）
+## Alpha 0.1.0-alpha.8（2026-12-20）
 
 - [x] 补 `betterncm.fs.readFile` → 修复 ncm-better-mv 场景预览（见 readfile-evidence.md）。
 - [x] 补 `fs.writeFile` / `fs.unzip` / `app.exec`（按官方 v1 语义，见 write-unzip-exec-evidence.md）。
 - [ ] `app.readConfig` / `app.writeConfig` 待评估。
+- [ ] 打 v0.1.0-alpha.8 tag / GitHub pre-release。
 
 ## Alpha 0.1.0-alpha.7（2026-12-19）
 

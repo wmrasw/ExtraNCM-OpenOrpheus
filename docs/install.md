@@ -1,4 +1,4 @@
-# 安装与卸载（0.1.0-alpha.7）
+# 安装与卸载（0.1.0-alpha.8）
 
 > 当前没有 installer / 自动更新。alpha 通过 `npm run pack:alpha` 生成的 zip 分发；启用/停用仍由 **Manage Open Orpheus → Plugin Manager** 完成。
 > **Open Orpheus 只在启动时扫描插件目录**：安装或覆盖后必须完整退出并重新启动。
@@ -21,21 +21,21 @@ npm run pack:alpha
 
 产物在 `dist/`：
 
-- `extrancm-openorheus-0.1.0-alpha.7.zip`
-- `extrancm-openorheus-0.1.0-alpha.7.zip.sha256`
-- `extrancm-openorheus-0.1.0-alpha.7.manifest.json`
+- `extrancm-openorheus-0.1.0-alpha.8.zip`
+- `extrancm-openorheus-0.1.0-alpha.8.zip.sha256`
+- `extrancm-openorheus-0.1.0-alpha.8.manifest.json`
 
 可以先校 SHA-256：
 
 ```powershell
-Get-FileHash .\dist\extrancm-openorheus-0.1.0-alpha.7.zip -Algorithm SHA256
-Get-Content .\dist\extrancm-openorheus-0.1.0-alpha.7.zip.sha256
+Get-FileHash .\dist\extrancm-openorheus-0.1.0-alpha.8.zip -Algorithm SHA256
+Get-Content .\dist\extrancm-openorheus-0.1.0-alpha.8.zip.sha256
 ```
 
 安装步骤（确保 Open Orpheus 已完全退出）：
 
 ```powershell
-Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.1.0-alpha.7.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
+Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.1.0-alpha.8.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
 ```
 
 zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压后为：

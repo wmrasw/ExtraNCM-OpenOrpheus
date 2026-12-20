@@ -106,7 +106,13 @@ async function startStartupProbe(wc) {
     let source = hijackConfig.startupSource || "window.__OO_STARTUP_PROBE__ = (window.__OO_STARTUP_PROBE__ || 0) + 1; window.__OO_STARTUP_READYSTATE__ = document.readyState;";
     if (hijackConfig.manifestRules) {
       try {
-        const collected = collectManifestHijackRules(hijackConfig.clientVersion || readClientVersion());
+        let disabledForHijack = [];
+        try {
+          const disabledRaw = await wc.executeJavaScript("(function(){try{var v=JSON.parse(localStorage.getItem(\"bnm-compat.disabledPlugins.v1\")||\"[]\");return Array.isArray(v)?v.filter(function(x){return typeof x===\"string\"}):[]}catch(e){return []}})()", true);
+          if (Array.isArray(disabledRaw)) disabledForHijack = disabledRaw;
+        } catch (eDisabled) { log("hijack disabled list read failed", String(eDisabled && eDisabled.stack || eDisabled)); }
+        const collected = collectManifestHijackRules(hijackConfig.clientVersion || readClientVersion(), disabledForHijack);
+        if (disabledForHijack.length) log("hijack disabled plugins filtered", { disabled: disabledForHijack, rules: collected.rules.length, skipped: collected.skipped.length });
         hijackState.manifestRulesSelected = collected.rules.length;
         hijackState.manifestRules = collected.rules.map((r) => ({ key: r.key, id: r.id, plugin: r.plugin, versionRange: r.versionRange, urlPrefix: r.urlPrefix, type: r.type, builtin: r.builtin || null, fromLength: typeof r.from === "string" ? r.from.length : null, toLength: typeof r.to === "string" ? r.to.length : null, codeLength: typeof r.code === "string" ? r.code.length : null }));
         hijackState.manifestSkipped = collected.skipped;
@@ -447,9 +453,11 @@ function loadHijackBuiltins() {
   for (const f of candidates) { try { if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) {} }
   return {};
 }
-function collectManifestHijackRules(clientVersion) {
+function collectManifestHijackRules(clientVersion, disabledSlugs) {
   const agg = readPluginInputs(); const rules = []; const skipped = []; const builtins = loadHijackBuiltins();
+  const disabled = new Set(Array.isArray(disabledSlugs) ? disabledSlugs.map(String) : []);
   for (const plugin of agg.list) {
+    if (disabled.has(plugin.slug)) { skipped.push({ plugin: plugin.slug, reason: "plugin-disabled" }); continue; }
     const h = plugin.manifest && plugin.manifest.hijacks;
     if (!h || typeof h !== "object") continue;
     for (const [range, urlMap] of Object.entries(h)) {

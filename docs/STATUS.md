@@ -2,6 +2,13 @@
 
 更新：2026-12-20
 
+## 未发布修复：禁用 hijack 插件后 reload 仍套用规则（2026-12-20）
+
+- 现象：禁用 RNP 后 reload，`loaded` 4 但 `hijackRuleApplied=1` / RNP `redux-dispatch-hook` 仍应用（alpha.9 的 reload re-arm 牵出）。
+- 修复：`collectManifestHijackRules(clientVersion, disabledSlugs)` 跳过 disabled；`startStartupProbe` 先读 localStorage `bnm-compat.disabledPlugins.v1`。
+- 实测：disable+restart→loaded 4、selected0/applied0、skipped=`plugin-disabled`；enable→loaded5、selected2/applied1。`npm test` 23 pass。详见 [disabled-hijack-evidence.md](disabled-hijack-evidence.md)。
+- 待 bump / 发布 `0.1.0-alpha.10`。
+
 ## Alpha 0.1.0-alpha.9（2026-12-20）
 
 RNP now-playing 显示修复 + reload 后 re-hijack 修复 + comment-filter hijack 兼容。发布资产：63,053 B / 18 files / sha256 `810d0c0c…`。

@@ -50,3 +50,9 @@ test('hijack module wrapper preserves original source for plugin API discovery',
   assert.match(hijackTemplate, /wrapped\.__ooOriginal = orig;/);
   assert.match(hijackTemplate, /__ooNativeToString\.call\(this\.__ooOriginal\)/);
 });
+
+test('manifest hijack collection filters disabled plugins', () => {
+  assert.match(main, /function collectManifestHijackRules\(clientVersion, disabledSlugs\)/);
+  assert.match(main, /disabled\.has\(plugin\.slug\)/);
+  assert.match(main, /bnm-compat\.disabledPlugins\.v1/);
+});

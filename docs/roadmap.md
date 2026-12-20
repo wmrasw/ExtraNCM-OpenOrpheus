@@ -27,7 +27,7 @@
 - [x] OO 插件卸载清理：onUninstall hooks + disabled/config/storage + unpacked 目录；control `/v1/actions/uninstall-plugin`。
 - [x] baseline/keepData：localStorage 安装前基线→residueKeys；keepData 跳过 hooks/存储清理；control `/v1/actions/cleanup-storage-keys` + `pluginStorageCleanup`。
 - [x] 客户端内 UI 收口：删 BNM；configHost 单插件（官方 config-page.js 样式）；`app.showClientPanel` + manager-link.clientPanel → 官方同款「插件」排障面板。
-- [ ] 打 v0.1.0-alpha.7 tag / GitHub pre-release。
+- [x] 打 v0.1.0-alpha.7 tag / GitHub pre-release（2026-12-20T03:36:10Z，zip sha256 `ff159e62…`）。
 
 ## Alpha 0.1.0-alpha.6（2026-12-19）
 

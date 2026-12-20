@@ -170,13 +170,16 @@
         });
       };
     } catch (e) { out.fetchWrapError = String(e); }
-    // MaterialYouTheme creates a canvas, draws a cover image, then calls getImageData.
-    // Cover images use orpheus://cache/... (cross-origin for the page), which taints
-    // the canvas. The public music.126.net CDN allows CORS, so load cover candidates
-    // from the unwrapped https URL with crossOrigin=anonymous instead.
+    // MaterialYouTheme and RefinedNowPlayingNext create a canvas, draw a cover image,
+    // then call getImageData. Cover images use orpheus://cache/... (cross-origin for
+    // the page), which taints the canvas. The public music.126.net CDN allows CORS,
+    // so load cover candidates from the unwrapped https URL with crossOrigin=anonymous.
+    // RNP 3.0.2 reads `.n-single .cdimg img` (now-playing/lyrics cover) for its accent
+    // palette; without it the derived --rnp-accent-color-* vars are missing and both
+    // lyric colors and the progress bar (rgba(var(--rnp-accent-color-shade-2-rgb))) fail.
     var coverCorsState = out.coverCors = { candidates: 0, rewritten: 0, crossOriginSet: 0, loaded: 0, errors: [] };
     var coverCorsPending = [];
-    var COVER_IMAGE_SELECTOR = '#page_pc_mini_bar img, #VINYL_COVER_ELEMENT_ID img, .cover-container-rotate img, .cover-area img, .TrackInfoContainer img';
+    var COVER_IMAGE_SELECTOR = '#page_pc_mini_bar img, #VINYL_COVER_ELEMENT_ID img, .cover-container-rotate img, .cover-area img, .TrackInfoContainer img, .n-single .cdimg img';
     function coverCorsNormalize(raw) {
       var s = String(raw || '');
       if (!s) return null;

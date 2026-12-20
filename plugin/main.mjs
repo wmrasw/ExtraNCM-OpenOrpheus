@@ -664,6 +664,11 @@ function watchForReload(wc) {
     log('main page reload detected', { url: (() => { try { return wc.getURL(); } catch { return ''; } })() });
     injected = false;
     tickCount = 0;
+    // A normal page reload clears the CDP Page.addScriptToEvaluateOnNewDocument
+    // injection (the debugger is detached after startup). Re-arm the manifest
+    // hijack gate so the next tick reattaches and reloads once more; otherwise
+    // RNP's dispatch/lyrics hooks disappear after any reload or plugin toggle.
+    if (hijackConfig && hijackConfig.enabled) hijackStarted = false;
     if (!timer) timer = setInterval(tick, 500);
     setTimeout(tick, 300);
   };

@@ -32,3 +32,15 @@ test('bootstrap bytesToBase64 round-trips arbitrary bytes', () => {
   const decoded = Buffer.from(encode(bytes), 'base64');
   assert.deepEqual([...decoded], [...bytes]);
 });
+
+test('cover CORS rewrite includes the RNP now-playing cover image', () => {
+  const m = bootstrap.match(/var COVER_IMAGE_SELECTOR = '([^']+)';/);
+  assert.ok(m);
+  const selectors = m[1].split(',').map((value) => value.trim());
+  assert.ok(selectors.includes('.n-single .cdimg img'));
+  assert.ok(selectors.includes('#page_pc_mini_bar img'));
+});
+
+test('main re-arms the manifest hijack gate after a main-page reload', () => {
+  assert.match(main, /if \(hijackConfig && hijackConfig\.enabled\) hijackStarted = false;/);
+});

@@ -2,6 +2,13 @@
 
 更新：2026-12-20
 
+## 未发布修复：RNP now-playing 显示（2026-12-20）
+
+- 根因：coverCors 选器不含 RNP 读色的 `.n-single .cdimg img` → `getImageData` 被 cross-origin taint → `--rnp-accent-color-shade-*` 缺失 → 歌词回退深色、进度条 `.inner` 背景透明。
+- 修复：`COVER_IMAGE_SELECTOR` 加入 `.n-single .cdimg img`；`watchForReload` 在已注入 reload 分支重新 arm hijack gate（此前任何 reload/插件启停后 RNP 丢 hijack，`hijackRuleApplied:null`）。
+- 实测：修复后同首 Clumsy thoughts 的 accent `rgb(237,231,101)`（官方 `237,231,109`，同色系）；进度条恢复；reload 后 `hijackRuleApplied=1`、errorCount=0；`npm test` 21 pass。详见 [rnp-display-evidence.md](rnp-display-evidence.md)。
+- 版本仍 `0.1.0-alpha.8`；是否打 `v0.1.0-alpha.9` 待确认。
+
 ## Alpha 0.1.0-alpha.8（2026-12-20）
 
 兼容层 v1 fs/app API 补齐；BetterMV 场景预览恢复。发布资产：62,441 B / 18 files / sha256 `1a1df448…`。

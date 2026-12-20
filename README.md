@@ -40,6 +40,7 @@
 - [x] token 保护的 loopback control channel：`/v1/health`、重载主页面、启用/停用 v1 插件；见 [control-channel-evidence.md](docs/control-channel-evidence.md)；
 - [x] open-config 控制动作：在 Open Orpheus 内打开已有兼容层配置宿主（onConfig）；
 - [x] `restart` 控制动作：管理器可重启 Open Orpheus 并等待重新注入；
+- [x] 2026-12-20 RNP now-playing 显示修复（待发版）：coverCors 覆盖 `.n-single .cdimg img` 修复取色（歌词颜色/进度条）；reload 后重新 arm hijack，见 [docs/rnp-display-evidence.md](docs/rnp-display-evidence.md)；
 - [ ] 可选 `incompatibleWith` 提示；
 
 详见 [docs/STATUS.md](docs/STATUS.md)、[docs/roadmap.md](docs/roadmap.md)、[docs/scope.md](docs/scope.md)。
@@ -49,8 +50,8 @@
 - Hijack 依赖 startup reload + `webpackJsonp.push` accessor + 当前 payload，版本变化可能失效；
 - 没有安装器、manifest 市场、更新机制、dry-run/回滚、完整 v1 hijacks 规则；Open Orpheus 只在启动时扫描插件，装/更新后需完整重启；
 - `wrap-export` 未做；RNP core 规则无匹配；`onProcessLyrics` 未触发；1057px 宽下 RNP 版面裁切；
-- 已知旧错：TinyNCM `skin.ls.css` 404；MaterialYou 跨域 `getImageData` 已通过封面 CORS 适配修复（2026-12-19）；
-- 启用时先 reload 已加载主页面、再等 preload bridge 就绪后注入；停用时清 listener/timer 并 reload 主页面（已实测）；封面 CORS 适配已处理 MaterialYou getImageData；
+- 已知旧错：TinyNCM `skin.ls.css` 404；MaterialYou / RNP 跨域 `getImageData` 已通过封面 CORS 适配修复（2026-12-19；2026-12-20 扩到 RNP `.n-single .cdimg img`，修复歌词颜色与进度条）；
+- 启用时先 reload 已加载主页面、再等 preload bridge 就绪后注入；停用时清 listener/timer 并 reload 主页面（已实测）；封面 CORS 适配已处理 MaterialYou + RNP getImageData；已注入后的 reload 会重新走 hijack 启动 reload（2026-12-20）；
 - Control channel 支持 reload / pluginToggle / open-config（打开兼容层配置宿主）/ restart（重启 Open Orpheus）；仍不支持配置编辑保存、市场；control 不可达时回退只读快照。本地 `.plugin` 检查/安装/卸载由主管理器直接管理插件目录，不在控制通道内。
 - 无官方关系：与 NetEase、Open Orpheus、BetterNCM/chromatic 均无隶属或背书。
 

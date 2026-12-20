@@ -20,6 +20,13 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## 待发布 — RNP now-playing 显示修复（2026-12-20）
+
+- [x] coverCors 选器加入 `.n-single .cdimg img`，修复 RNP 取色缺失导致的歌词颜色错误与进度条透明。
+- [x] 已注入 reload 后重新 arm hijack gate，修复 reload / 插件启停后 RNP Hijack 错误。
+- [x] 实机对照官方 `Clumsy thoughts` 验证；adapter tests 21 pass；见 [rnp-display-evidence.md](rnp-display-evidence.md)。
+- [ ] 版本 bump / tag / GitHub pre-release（待确认）。
+
 ## Alpha 0.1.0-alpha.8（2026-12-20）
 
 - [x] 补 `betterncm.fs.readFile` → 修复 ncm-better-mv 场景预览（见 readfile-evidence.md）。

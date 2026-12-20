@@ -2,19 +2,18 @@
 
 更新：2026-12-20
 
-## 未发布修复：RNP now-playing 显示（2026-12-20）
+## Alpha 0.1.0-alpha.9（2026-12-20）
 
-- 根因：coverCors 选器不含 RNP 读色的 `.n-single .cdimg img` → `getImageData` 被 cross-origin taint → `--rnp-accent-color-shade-*` 缺失 → 歌词回退深色、进度条 `.inner` 背景透明。
-- 修复：`COVER_IMAGE_SELECTOR` 加入 `.n-single .cdimg img`；`watchForReload` 在已注入 reload 分支重新 arm hijack gate（此前任何 reload/插件启停后 RNP 丢 hijack，`hijackRuleApplied:null`）。
-- 实测：修复后同首 Clumsy thoughts 的 accent `rgb(237,231,101)`（官方 `237,231,109`，同色系）；进度条恢复；reload 后 `hijackRuleApplied=1`、errorCount=0；`npm test` 21 pass。详见 [rnp-display-evidence.md](rnp-display-evidence.md)。
-### comment-filter 在 RNP hijack 下的黑名单识别（2026-12-20）
+RNP now-playing 显示修复 + reload 后 re-hijack 修复 + comment-filter hijack 兼容。发布资产：63,053 B / 18 files / sha256 `810d0c0c…`。
 
-- 现象：重启并启用 RNP hijack 后 `NCMCommentFilter` = `error`（`无法唯一识别网易云黑名单接口`）；`captureWebpackRequire` 正常但有 0 个 module factory 匹配 `/api/blacklist/get`。
-- 根因：hijack wrapper 替换了所有 webpack factory，`Function.prototype.toString.call(factory)` 变 wrapper 源码；comment-filter 的源码文本扫描因此找不到 `blacklist/get`。
-- 修复：`startup-hijack-template.js` 保留 `wrapped.__ooOriginal`，并安装仅对 wrapper 生效的 `Function.prototype.toString` unwrap 代理。
-- 实测：重启后 `hijackRuleApplied=1`、`__OO_HIJACK_ORIG_TOSTRING_CALLS__=4309`、matches=1、`cf.state=ready`（accountId 4940968469，blacklistSize 0）；again reload 后仍 ready、errorCount=0。`npm test` 22 pass。详见 [comment-filter-hijack-evidence.md](comment-filter-hijack-evidence.md)。
+- [x] RNP 歌词颜色/进度条：coverCors 选器加入 `.n-single .cdimg img`，canvas 取色恢复（同曲 OO accent `rgb(237,231,101)`，官方 `237,231,109`）；详见 [rnp-display-evidence.md](rnp-display-evidence.md)。
+- [x] reload 后重新 arm manifest hijack gate，修复 reload/插件启停后 RNP 再次 Hijack 错误；reload 后 `hijackRuleApplied=1`。
+- [x] comment-filter 在 RNP hijack 下黑名单接口识别：hijack wrapper 保留原 factory 的 `Function.prototype.toString` 源码；重启/ reload 后 `cf.state=ready`；详见 [comment-filter-hijack-evidence.md](comment-filter-hijack-evidence.md)。
+- [x] `npm test` 22 pass；`npm run check` / `check:links` 通过。
+- **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.9 （zip 63,053 B sha256 `810d0c0c8598f3069fa3fc025e1d19bc4204e61a26297c7d80556f4ff1ddb8e8`，18 files）。
+- [x] 版本号 0.1.0-alpha.9 / 重新打包 / 预发布。
 
-- 版本仍 `0.1.0-alpha.8`；是否打 `v0.1.0-alpha.9` 待确认。
+阶段：**Alpha 0.1.0-alpha.9** — RNP now-playing 显示/ reload hijack 修复与 comment-filter hijack 兼容；继承 alpha.8 的 v1 fs/app API 补齐、alpha.7 的配置页/管理器/卸载清理。
 
 ## Alpha 0.1.0-alpha.8（2026-12-20）
 
@@ -26,7 +25,7 @@
 - **已发布 GitHub pre-release**：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.8 （2026-12-20T12:29:16Z；zip 62,441 B sha256 `1a1df4484ecedc869595ee1413d8953f9ebbeb04c596c9db46542e53daeb200c`，manifest 2,069 B，zip.sha256 104 B）。
 - [x] 版本号 0.1.0-alpha.8 / 重新打包 / 预发布：v0.1.0-alpha.8（2026-12-20T12:29:16Z，zip 62,441 B sha256 `1a1df448…`，18 files）。
 
-阶段：**Alpha 0.1.0-alpha.8** — v1 兼容 API 补齐（`fs.readFile` / `fs.writeFile` / `fs.unzip` / `app.exec`），修复 BetterMV 场景预览；alpha.7 的原生配置页 / 打开管理器 / 卸载清理 / 排障面板 / 客户端态保持。
+
 
 ## 目标环境
 

@@ -1,6 +1,6 @@
 # RNP 3.0.2 now-playing 显示修复证据（2026-12-20）
 
-> 环境：Windows x64 · Open Orpheus 0.22.3 / Electron 45.7.0 · payload 3.1.44.205670 · ExtraNCM 1.1.5 · adapter 0.1.0-alpha.8 源码 + 本修复。
+> 环境：Windows x64 · Open Orpheus 0.22.3 / Electron 45.7.0 · payload 3.1.44.205670 · ExtraNCM 1.1.5 · adapter 0.1.0-alpha.9。
 
 ## 现象（对照官方客户端）
 
@@ -32,4 +32,4 @@
 ## 备注
 
 - 第一次修复后重启注入时见过 1 条 `ResizeObserver loop completed with undelivered notifications.` runtimeError；随后 reload 与打开 RNP 页均 errorCount=0、runtimeErrors=[]。未判定来源，暂记录不掩盖。
-- 尚未 bump version / 打 tag；发布前需要确认。
+- 已随 `0.1.0-alpha.9` 打包发布（含本修复）。

@@ -1,6 +1,6 @@
 # comment-filter 在 RNP hijack 下黑名单接口识别失败（2026-12-20）
 
-> 环境：Windows x64 · Open Orpheus 0.22.3 / Electron 45.7.0 · payload 3.1.44.205670 · adapter 0.1.0-alpha.8 源码 + 8c8ffd4 / 本修复。
+> 环境：Windows x64 · Open Orpheus 0.22.3 / Electron 45.7.0 · payload 3.1.44.205670 · adapter 0.1.0-alpha.9。
 
 ## 现象
 

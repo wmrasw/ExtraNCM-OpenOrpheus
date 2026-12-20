@@ -376,6 +376,7 @@
       getVersion: function () { return input.clientVersion || null; },
       getSucceededHijacks: function () { try { var st = window.__OO_HIJACK_RULE_STATS__ || {}; return Object.keys(st).filter(function (k) { return st[k] && st[k].applied > 0; }); } catch (e) { return []; } },
       openFileDialog: function (filter, initialDir) { return bridgeRequest('openFileDialog', [filter == null ? '' : String(filter), initialDir == null ? '' : String(initialDir)]); },
+      exec: function (cmd, elevate, showWindow) { return bridgeRequest('exec', [String(cmd || ''), !!elevate, !!showWindow]).then(function (r) { return r === true || !!r; }).catch(function () { return false; }); },
       reloadPlugins: function () { return true; }
     };
     var utils = {
@@ -416,12 +417,33 @@
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new Blob([bytes]);
     }
+    function bytesToBase64(bytes) {
+      var out = '';
+      var step = 0x8000;
+      for (var i = 0; i < bytes.length; i += step) out += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      return btoa(out);
+    }
+    function writeBytes(p, bytes) {
+      return bridgeRequest('writeFileBase64', [String(p), bytesToBase64(bytes)]).then(function () { return true; });
+    }
     var fileSystem = {
       exists: function (p) { return bridgeRequest('exists', [String(p)]); },
       mkdir: function (p) { return bridgeRequest('mkdir', [String(p)]); },
       writeFileText: function (p, t) { return bridgeRequest('writeFileText', [String(p), t == null ? '' : String(t)]); },
+      writeFile: function (p, c) {
+        if (typeof c === 'string') return bridgeRequest('writeFileText', [String(p), c]).then(function () { return true; });
+        try {
+          var isBlob = (typeof Blob !== 'undefined' && c instanceof Blob);
+          var isBuffer = (typeof ArrayBuffer !== 'undefined' && (c instanceof ArrayBuffer || ArrayBuffer.isView(c)));
+          if (isBlob) return c.arrayBuffer().then(function (buf) { return writeBytes(p, new Uint8Array(buf)); });
+          if (isBuffer) return writeBytes(p, c instanceof ArrayBuffer ? new Uint8Array(c) : new Uint8Array(c.buffer, c.byteOffset, c.byteLength));
+          if (c && typeof c.arrayBuffer === 'function') return c.arrayBuffer().then(function (buf) { return writeBytes(p, new Uint8Array(buf)); });
+        } catch (e) {}
+        return Promise.resolve(false);
+      },
       readFileText: function (p) { return bridgeRequest('readFileText', [String(p)]); },
       readFile: function (p) { return bridgeRequest('mountFile', [String(p)]).then(dataUrlToBlob); },
+      unzip: function (zip, dest) { return bridgeRequest('unzip', [String(zip), dest || (String(zip) + '_extracted/')]); },
       readDir: function (p) { return bridgeRequest('readDir', [String(p)]); },
       remove: function (p) { return bridgeRequest('remove', [String(p)]); },
       rename: function (p, d) { return bridgeRequest('rename', [String(p), String(d)]); },

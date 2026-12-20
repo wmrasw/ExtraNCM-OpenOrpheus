@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
+import { exec as childProcessExec } from 'node:child_process';
+import { readZipEntries, unzipToDirectory } from './zip-utils.mjs';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
@@ -155,38 +156,6 @@ async function startHijackProbe(wc) {
   } catch (e) { noteHijackError('start: ' + String(e && e.stack || e)); hijackBlocking = false; }
 }
 
-
-function readZipEntries(buf) {
-  let eocd = -1;
-  for (let i = buf.length - 22; i >= 0 && i >= buf.length - 22 - 65535; i--) {
-    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
-  }
-  if (eocd < 0) throw new Error('ZIP EOCD not found');
-  const count = buf.readUInt16LE(eocd + 10);
-  let off = buf.readUInt32LE(eocd + 16);
-  const out = {};
-  for (let n = 0; n < count; n++) {
-    if (buf.readUInt32LE(off) !== 0x02014b50) throw new Error('bad ZIP central header at ' + off);
-    const method = buf.readUInt16LE(off + 10);
-    const csize = buf.readUInt32LE(off + 20);
-    const nlen = buf.readUInt16LE(off + 28);
-    const elen = buf.readUInt16LE(off + 30);
-    const clen = buf.readUInt16LE(off + 32);
-    const lho = buf.readUInt32LE(off + 42);
-    const name = buf.toString('utf8', off + 46, off + 46 + nlen);
-    const lnlen = buf.readUInt16LE(lho + 26);
-    const lelen = buf.readUInt16LE(lho + 28);
-    const start = lho + 30 + lnlen + lelen;
-    const comp = buf.subarray(start, start + csize);
-    let data;
-    if (method === 0) data = comp;
-    else if (method === 8) data = zlib.inflateRawSync(comp);
-    else throw new Error('unsupported ZIP method ' + method + ' for ' + name);
-    out[name] = data;
-    off += 46 + nlen + elen + clen;
-  }
-  return out;
-}
 
 function readPluginInput(zipPath, index) {
   const entries = readZipEntries(fs.readFileSync(zipPath));
@@ -578,7 +547,7 @@ async function handleBridge(_event, payload) {
   if (op === 'openManager') { return await openExtraNcmManager({ hintFile: path.join(HERE, MANAGER_HINT_FILE) }); }
   if (op === 'exists') return fs.existsSync(bridgePath(args[0]));
   if (op === 'mkdir') { await fs.promises.mkdir(bridgePath(args[0]), { recursive: true }); return true; }
-  if (op === 'writeFileText') { await fs.promises.writeFile(bridgePath(args[0]), args[1] == null ? '' : String(args[1]), 'utf8'); return true; }
+  if (op === 'writeFileText') { const target = bridgePath(args[0]); await fs.promises.mkdir(path.dirname(target), { recursive: true }); await fs.promises.writeFile(target, args[1] == null ? '' : String(args[1]), 'utf8'); return true; }
   if (op === 'readFileText') return fs.promises.readFile(bridgePath(args[0]), 'utf8');
   if (op === 'readDir') {
     const dir = bridgePath(args[0]);
@@ -588,6 +557,32 @@ async function handleBridge(_event, payload) {
     return out;
   }
   if (op === 'remove') { await fs.promises.rm(bridgePath(args[0]), { recursive: true, force: true }); return true; }
+  if (op === 'writeFileBase64') {
+    const target = bridgePath(args[0]);
+    const b64 = typeof args[1] === 'string' ? args[1] : '';
+    const buf = Buffer.from(b64, 'base64');
+    if (buf.length > 768 * 1024 * 1024) throw new Error('file too large');
+    await fs.promises.mkdir(path.dirname(target), { recursive: true });
+    const tmp = target + '.tmp-' + process.pid + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    try { await fs.promises.writeFile(tmp, buf); await fs.promises.rename(tmp, target); }
+    catch (e) { try { await fs.promises.rm(tmp, { force: true }); } catch {} throw e; }
+    return { ok: true, bytes: buf.length };
+  }
+  if (op === 'unzip') { unzipToDirectory(fs.readFileSync(bridgePath(args[0])), bridgePath(args[1])); return true; }
+  if (op === 'exec') {
+    const command = String(args[0] == null ? '' : args[0]);
+    const showWindow = args[2] === true;
+    return await new Promise(function (resolve) {
+      try {
+        const child = childProcessExec(command, { windowsHide: !showWindow, maxBuffer: 1024 * 1024 }, function () {});
+        try { if (child.stdout) child.stdout.resume(); } catch (e) {}
+        try { if (child.stderr) child.stderr.resume(); } catch (e) {}
+        child.once('error', function () { resolve(false); });
+        child.once('spawn', function () { resolve(true); });
+        setTimeout(function () { resolve(true); }, 150);
+      } catch (e) { resolve(false); }
+    });
+  }
   if (op === 'rename') { await fs.promises.rename(bridgePath(args[0]), bridgePath(args[1])); return true; }
   if (op === 'mountFile') {
     const p = bridgePath(args[0]);
@@ -617,7 +612,7 @@ function handleSyncBridge(event, payload) {
     if (op === 'exists') event.returnValue = { ok: true, value: fs.existsSync(bridgePath(args[0])) };
     else if (op === 'readFileText') { const t = fs.readFileSync(bridgePath(args[0]), 'utf8'); log('bridge sync', { op, length: t.length }); event.returnValue = { ok: true, value: t }; }
     else if (op === 'readDir') { event.returnValue = { ok: true, value: fs.readdirSync(bridgePath(args[0]), { withFileTypes: true }).map((e) => { let st = null; try { st = fs.statSync(path.join(bridgePath(args[0]), e.name)); } catch {} return { name: e.name, dir: e.isDirectory(), mtimeMs: st ? st.mtimeMs : null, size: st ? st.size : null }; }) }; }
-    else if (op === 'writeFileText') { fs.writeFileSync(bridgePath(args[0]), args[1] == null ? '' : String(args[1]), 'utf8'); event.returnValue = { ok: true, value: true }; }
+    else if (op === 'writeFileText') { const target = bridgePath(args[0]); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, args[1] == null ? '' : String(args[1]), 'utf8'); event.returnValue = { ok: true, value: true }; }
     else if (op === 'mkdir') { fs.mkdirSync(bridgePath(args[0]), { recursive: true }); event.returnValue = { ok: true, value: true }; }
     else if (op === 'remove') { fs.rmSync(bridgePath(args[0]), { recursive: true, force: true }); event.returnValue = { ok: true, value: true }; }
     else if (op === 'rename') { fs.renameSync(bridgePath(args[0]), bridgePath(args[1])); event.returnValue = { ok: true, value: true }; }

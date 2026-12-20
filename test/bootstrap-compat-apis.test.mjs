@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const bootstrap = readFileSync(new URL('../plugin/bootstrap-multi.js', import.meta.url), 'utf8');
+const main = readFileSync(new URL('../plugin/main.mjs', import.meta.url), 'utf8');
+
+test('bootstrap exposes official-style fs.writeFile, fs.unzip, and app.exec through bridge requests', () => {
+  assert.match(bootstrap, /writeFile: function \(p, c\) \{/);
+  assert.match(bootstrap, /bridgeRequest\('writeFileBase64'/);
+  assert.match(bootstrap, /unzip: function \(zip, dest\) \{ return bridgeRequest\('unzip', \[String\(zip\), dest \|\| \(String\(zip\) \+ '_extracted\/'\)\]\); \}/);
+  assert.match(bootstrap, /exec: function \(cmd, elevate, showWindow\) \{/);
+  assert.match(bootstrap, /bridgeRequest\('exec'/);
+});
+
+test('adapter bridge implements writeFileBase64/unzip/exec with official limits and exec options', () => {
+  assert.match(main, /op === 'writeFileBase64'/);
+  assert.match(main, /buf\.length > 768 \* 1024 \* 1024/);
+  assert.match(main, /op === 'unzip'/);
+  assert.match(main, /op === 'exec'/);
+  assert.match(main, /windowsHide: !showWindow/);
+  assert.match(main, /maxBuffer: 1024 \* 1024/);
+  assert.match(main, /child\.once\('spawn'/);
+  assert.match(main, /op === 'writeFileText'\).*mkdir\(path\.dirname\(target\), \{ recursive: true \}\)/);
+});
+
+test('bootstrap bytesToBase64 round-trips arbitrary bytes', () => {
+  const m = bootstrap.match(/(function bytesToBase64\(bytes\) \{[\s\S]*?\n    \})/);
+  assert.ok(m);
+  const encode = new Function(m[1] + '; return bytesToBase64;')();
+  const bytes = new Uint8Array([0, 1, 2, 127, 128, 250, 255]);
+  const decoded = Buffer.from(encode(bytes), 'base64');
+  assert.deepEqual([...decoded], [...bytes]);
+});

@@ -30,4 +30,4 @@
 ## 状态
 
 - 源码已改并测试；**尚未 bump 版本、尚未打新 tag / 发新 zip**。本机已临时替换已安装兼容层目录的 `bootstrap-multi.js`。
-- 仍待处理：`fs.writeFile` / `fs.unzip`（对齐包/模型二进制读写）与 `app.exec`（Python 对齐、OBS）仍是 undefined；`app.readConfig/writeConfig` 也未实现（AdvancedPlayBar 有 localStorage fallback，未失败）。
+- 后续已补 `fs.writeFile` / `fs.unzip` / `app.exec`，见 [write-unzip-exec-evidence.md](write-unzip-exec-evidence.md)；`app.readConfig/writeConfig` 仍未实现。

@@ -23,7 +23,8 @@
 ## Post-alpha.7（未发版，2026-12-20）
 
 - [x] 补 `betterncm.fs.readFile` → 修复 ncm-better-mv 场景预览（见 readfile-evidence.md）。
-- [ ] 评估 `fs.writeFile` / `fs.unzip` / `app.exec` 缺口。
+- [x] 补 `fs.writeFile` / `fs.unzip` / `app.exec`（按官方 v1 语义，见 write-unzip-exec-evidence.md）。
+- [ ] `app.readConfig` / `app.writeConfig` 待评估。
 
 ## Alpha 0.1.0-alpha.7（2026-12-19）
 

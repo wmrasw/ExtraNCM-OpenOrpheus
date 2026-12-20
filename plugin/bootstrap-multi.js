@@ -407,11 +407,21 @@
       if (!out.bridgePresent) return Promise.reject(new Error('__bnmCompatBridge is not available'));
       return Promise.resolve(bridgeApi.request(op, args || []));
     }
+    function dataUrlToBlob(dataUrl) {
+      var s = String(dataUrl || '');
+      var comma = s.indexOf(',');
+      if (comma < 0) throw new Error('readFile: invalid file data URL');
+      var bin = atob(s.slice(comma + 1));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes]);
+    }
     var fileSystem = {
       exists: function (p) { return bridgeRequest('exists', [String(p)]); },
       mkdir: function (p) { return bridgeRequest('mkdir', [String(p)]); },
       writeFileText: function (p, t) { return bridgeRequest('writeFileText', [String(p), t == null ? '' : String(t)]); },
       readFileText: function (p) { return bridgeRequest('readFileText', [String(p)]); },
+      readFile: function (p) { return bridgeRequest('mountFile', [String(p)]).then(dataUrlToBlob); },
       readDir: function (p) { return bridgeRequest('readDir', [String(p)]); },
       remove: function (p) { return bridgeRequest('remove', [String(p)]); },
       rename: function (p, d) { return bridgeRequest('rename', [String(p), String(d)]); },

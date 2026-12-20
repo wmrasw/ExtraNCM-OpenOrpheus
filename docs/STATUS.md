@@ -1,6 +1,13 @@
 # 状态
 
-更新：2026-12-19
+更新：2026-12-20
+
+## Post-alpha.7（未发版）
+
+- [x] 补 v1 `betterncm.fs.readFile`（Promise<Blob>；复用现有 `mountFile` bridge 的 data URL → `atob` → `Uint8Array` → `Blob`）。修复 `ncm-better-mv` 设置页场景预览空白（修复前 132 个 img src 空、CSS `url(undefined)`；修复后 62 个 blob src、130 个 naturalWidth>0、4 张封面显示）。实机重载 loaded 5 / runtimeErrors []；adapter test 14 pass。详见 [readfile-evidence.md](readfile-evidence.md)。
+- [ ] 评估/实现 `fs.writeFile` / `fs.unzip`；`app.exec` 是否支持需单独决策。
+- [ ] 发独立 alpha 版本前再评估版本号/打包（当前仍是 0.1.0-alpha.7 源码 + 未发版补丁）。
+
 阶段：**Alpha 0.1.0-alpha.7** — 原生配置页精简并新增 `打开管理器`（manager-link 提示 → host `/api/manager/open`）；OO 插件卸载增加 onUninstall + 管理状态清理（含 keepData、baseline 残留、清理 action）；alpha.6 的 restart 等能力保留。
 
 ## 目标环境

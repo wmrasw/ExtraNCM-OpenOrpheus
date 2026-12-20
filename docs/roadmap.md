@@ -20,6 +20,11 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## Post-alpha.7（未发版，2026-12-20）
+
+- [x] 补 `betterncm.fs.readFile` → 修复 ncm-better-mv 场景预览（见 readfile-evidence.md）。
+- [ ] 评估 `fs.writeFile` / `fs.unzip` / `app.exec` 缺口。
+
 ## Alpha 0.1.0-alpha.7（2026-12-19）
 
 - [x] 原生配置页去掉 kicker/BNM 句/MVP footer，新增「打开管理器」。

@@ -2,6 +2,12 @@
 
 更新：2026-12-21
 
+## 未发布新增：多页面 injects（subApp / 其它 /pub/*.html）支持（2026-12-21）
+
+- 新增 `plugin/page-injects.mjs`：官方顺序匹配 `injects`（含 `subApp` 别名）；`main.mjs` extra page 3s `webContents.getAllWebContents()` 扫描与 page-specific bootstrap 注入，`plugin.target` = main/subApp/path；main reload 的 pageEpoch 触发 extra page reload/重注入；未匹配只记一次 no-match；deactivate 清 timer。
+- 真机：WindowHelper 测试 route 打开 subApp → daily-recommend-history-30 注入成功（pageTarget=subApp、plugin.target=subApp、runtimeErrors=0）；main reload 后 epoch 变化自动 reload/重注入；卸载 daily 后 reload 清空且不再注入；loaded5/error0 基线恢复。
+- `npm test` 35 pass；`npm run check` / `check:links` 通过。详见 [page-injects-evidence.md](page-injects-evidence.md)。待 bump `0.1.0-alpha.11`。
+
 ## Alpha 0.1.0-alpha.10（2026-12-21）
 
 禁用 hijack 插件过滤 + BetterMV 二进制 CORS fetch + app.readConfig/writeConfig 三项收口。

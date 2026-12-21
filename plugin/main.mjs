@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { exec as childProcessExec } from 'node:child_process';
 import { readZipEntries, unzipToDirectory } from './zip-utils.mjs';
+import { pageInfo, isExtraPageUrl, injectFilesForPage } from './page-injects.mjs';
 import { createAppConfigStore } from './app-config.mjs';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, webContents } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
 import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
 import { buildConfigStatus } from './config-status.mjs';
@@ -20,6 +21,11 @@ const LOG_FILE = path.join(HERE, 'alpha.log');
 const RESULTS_FILE = path.join(HERE, 'alpha-results.json');
 const GUARD_FILE = path.join(HERE, 'alpha-guard.json');
 let timer = null;
+let extraTimer = null;
+let extraBusy = new Set();
+let extraScanning = false;
+let extraNoMatch = new Set();
+let pageEpoch = 0;
 let injected = false;
 let tickCount = 0;
 let watchedWc = null;
@@ -168,6 +174,13 @@ async function startHijackProbe(wc) {
 }
 
 
+function transformPluginCode(code) {
+  code = code.split('(0, import_react3.createElement)').join('window.React.createElement');
+  code = code.split('import_react2.default.createElement').join('window.React.createElement');
+  code = code.split('import_react.default.createContext').join('window.React.createContext');
+  return code;
+}
+
 function readPluginInput(zipPath, index) {
   const entries = readZipEntries(fs.readFileSync(zipPath));
   if (!entries['manifest.json']) throw new Error('manifest.json missing');
@@ -179,10 +192,7 @@ function readPluginInput(zipPath, index) {
   const norm = (x) => String(x).replace(/^\.\//, '').replace(/\\/g, '/');
   if (!entries[file]) { const n = norm(file); const k = Object.keys(entries).find((x) => norm(x) === n); if (k) file = k; }
   if (!entries[file]) throw new Error('inject file missing from zip: ' + file);
-  let code = entries[file].toString('utf8');
-  code = code.split('(0, import_react3.createElement)').join('window.React.createElement');
-  code = code.split('import_react2.default.createElement').join('window.React.createElement');
-  code = code.split('import_react.default.createContext').join('window.React.createContext');
+  let code = transformPluginCode(entries[file].toString('utf8'));
   const fallbackSlug = path.basename(zipPath).replace(/\.plugin$/i, '').replace(/^\d+[-_]/, '').replace(/-\d[\w.-]*$/, '') || manifest.name;
   const slug = String(manifest.slug || fallbackSlug || manifest.name || ('plugin-' + index));
   return { index, zipPath, zipName: path.basename(zipPath), slug, name: manifest.name || slug, version: manifest.version, manifest, code, file, entries };
@@ -518,12 +528,32 @@ function sortPluginInputs(list) {
   return { order: result, cyclic, missing: Array.from(missing), warnings, scanned: items.map((p) => p.slug), sorted: result.map((p) => p.slug) };
 }
 
-function readBootstrap() {
+function readBootstrap(pageUrl) {
   const loaded = readPluginInputs();
   if (!loaded.list.length) throw new Error('no valid BetterNCM v1 .plugin in ' + loaded.directory + ': ' + JSON.stringify(loaded.errors));
   const bootstrap = fs.readFileSync(path.join(HERE, 'bootstrap-multi.js'), 'utf8');
   const orderInfo = sortPluginInputs(loaded.list);
-  const sortedPlugins = orderInfo.order;
+  let sortedPlugins = orderInfo.order;
+  const page = pageInfo(pageUrl || 'orpheus://orpheus/pub/app.html');
+  const isExtraPage = !!pageUrl;
+  const pageErrors = [];
+  if (isExtraPage) {
+    // Official parity: inject exactly the scripts whose manifest.injects entry matches this page (subApp etc.).
+    const matched = [];
+    for (const plugin of sortedPlugins) {
+      const files = injectFilesForPage(plugin.manifest, page.href);
+      if (!files.length) continue;
+      const codes = [];
+      for (const file of files) {
+        try { codes.push(transformPluginCode(fs.readFileSync(path.join(plugin.pluginPath, file), 'utf8'))); }
+        catch (e) { pageErrors.push({ slug: plugin.slug, file: file, error: String(e && e.message || e) }); }
+      }
+      if (!codes.length) continue;
+      matched.push(Object.assign({}, plugin, { code: codes.join('\n;\n'), file: files[0], pageFiles: files }));
+    }
+    if (!matched.length) { log('page injects: no plugin entry for extra page', { pageUrl: page.href, pageTarget: page.target, errors: pageErrors }); return null; }
+    sortedPlugins = matched;
+  }
   const first = sortedPlugins[0];
   let configHostCss = '';
   try { configHostCss = fs.readFileSync(path.join(HERE, 'config-host.css'), 'utf8'); } catch (e) { log('config-host.css read error', String(e)); }
@@ -536,15 +566,18 @@ function readBootstrap() {
     pluginPath: first.pluginPath,
     pluginDirectory: loaded.directory,
     plugins: sortedPlugins,
-    loadErrors: loaded.errors,
+    loadErrors: isExtraPage ? loaded.errors.concat(pageErrors) : loaded.errors,
     loadOrderInfo: { scanned: orderInfo.scanned, sorted: orderInfo.sorted, cyclic: orderInfo.cyclic, missing: orderInfo.missing, warnings: orderInfo.warnings },
     configHostCss: configHostCss,
     adapterVersion: String(adapterMeta.version || ''),
     managerVersion: String(managerHint && managerHint.managerVersion || ''),
     managerHostUrl: managerHostUrl,
     showClientPanel: !!(managerHint && managerHint.clientPanel === true),
+    pagePath: page.pathname,
+    pageTarget: page.target,
+    epoch: pageEpoch,
   };
-  log('plugin inputs', { directory: loaded.directory, count: sortedPlugins.length, plugins: sortedPlugins.map((p) => ({ slug: p.slug, version: p.version, zip: p.zipName })), scanned: orderInfo.scanned, sorted: orderInfo.sorted, errors: loaded.errors, orderWarnings: orderInfo.warnings });
+  log(isExtraPage ? 'extra page plugin inputs' : 'plugin inputs', { directory: loaded.directory, pageTarget: page.target, count: sortedPlugins.length, plugins: sortedPlugins.map((p) => ({ slug: p.slug, version: p.version, zip: p.zipName })), scanned: orderInfo.scanned, sorted: orderInfo.sorted, errors: input.loadErrors, orderWarnings: orderInfo.warnings });
   return bootstrap.split('__EXTRANCM_OPENORPHEUS_INPUT__').join(JSON.stringify(input));
 }
 
@@ -696,6 +729,59 @@ function findMainWebContents() {
   return null;
 }
 
+function startExtraPageWatch() {
+  if (extraTimer) return;
+  extraTimer = setInterval(function () {
+    if (!active || !injected || extraScanning) return;
+    extraScanning = true;
+    scanExtraPages().catch(function (e) { log('extra page scan error', String(e && e.stack || e)); }).finally(function () { extraScanning = false; });
+  }, 3000);
+  log('extra page watch started');
+}
+
+async function scanExtraPages() {
+  if (!active || !injected) return;
+  let mainWc = null; try { mainWc = findMainWebContents(); } catch {}
+  if (!mainWc || mainWc.isDestroyed()) return;
+  let all = [];
+  try { all = webContents.getAllWebContents(); } catch (e) { log('extra page enumerate error', String(e && e.stack || e)); return; }
+  for (const wc of all) {
+    if (!wc || wc.isDestroyed() || wc.id === mainWc.id) continue;
+    let url = '';
+    try { url = wc.getURL(); } catch { continue; }
+    if (!isExtraPageUrl(url)) continue;
+    if (extraBusy.has(wc.id)) continue;
+    try {
+      let prior = null;
+      try { prior = await wc.executeJavaScript("(function(){var r=window.__EXTRANCM_OPENORPHEUS_RESULTS__;return r?{pagePath:r.pagePath||'',epoch:r.epoch==null?null:r.epoch}:null})()", true); } catch (e) {}
+      if (prior && prior.pagePath) {
+        if (prior.epoch === pageEpoch) continue;
+        log('extra page epoch changed; reloading', { wcId: wc.id, oldEpoch: prior.epoch, pageEpoch: pageEpoch });
+        try { wc.reload(); } catch (e) { log('extra page reload error', String(e && e.stack || e)); }
+        continue;
+      }
+      let loading = true; try { loading = wc.isLoading(); } catch {}
+      if (loading) continue;
+      const noMatchKey = wc.id + '|' + pageEpoch + '|' + url;
+      if (extraNoMatch.has(noMatchKey)) continue;
+      let script = null;
+      try { script = readBootstrap(url); } catch (e) { log('extra page bootstrap error', { wcId: wc.id, url: url.slice(0, 300), error: String(e && e.stack || e) }); continue; }
+      if (!script) { extraNoMatch.add(noMatchKey); continue; }
+      extraBusy.add(wc.id);
+      const run = ++injectionRun;
+      log('extra injection start', { run, wcId: wc.id, url: url.slice(0, 300), scriptLength: script.length });
+      try {
+        const returned = await wc.executeJavaScript(script, true);
+        let results = returned;
+        if (typeof returned === 'string') { try { results = JSON.parse(returned); } catch {} }
+        try { fs.writeFileSync(path.join(HERE, 'alpha-results-extra-' + wc.id + '.json'), JSON.stringify(results, null, 2), 'utf8'); } catch {}
+        log('extra injection resolved', { run, wcId: wc.id, pageTarget: results && results.pageTarget, pluginCount: results && results.pluginCount, loadedPlugins: results && results.loadedPluginsAfter, runtimeErrors: results && Array.isArray(results.runtimeErrors) ? results.runtimeErrors.length : null, fatal: results && results.fatal });
+      } catch (e) { log('extra injection error', { run, wcId: wc.id, error: String(e && e.stack || e) }); }
+      finally { extraBusy.delete(wc.id); }
+    } catch (e) { log('extra page inspect error', { wcId: wc.id, url: url.slice(0, 300), error: String(e && e.stack || e) }); }
+  }
+}
+
 function watchForReload(wc) {
   if (watchedWc === wc) return;
   if (watchedWc && reloadListener) { try { watchedWc.removeListener('did-finish-load', reloadListener); } catch {} }
@@ -712,6 +798,8 @@ function watchForReload(wc) {
       return;
     }
     log('main page reload detected', { url: (() => { try { return wc.getURL(); } catch { return ''; } })() });
+    pageEpoch = Date.now();
+    extraNoMatch.clear();
     injected = false;
     tickCount = 0;
     // A normal page reload clears the CDP Page.addScriptToEvaluateOnNewDocument
@@ -774,6 +862,7 @@ async function tick() {
       if (Array.isArray(results.pluginResults)) log('multi summary', { pluginCount: results.pluginCount, loadedPlugins: results.loadedPluginsAfter, loadOrder: results.multiLoadOrder, runtimeErrors: results.runtimeErrors, fatal: results.fatal });
       log('summary', { onLoadCalled: results.onLoadCalled, onConfigInvoked: results.onConfigInvoked, ncmCallOk: results.ncmCallOk, callRaw: results.callRaw, call: results.call, configHtml: results.configHtml, sourceError: results.sourceError, fatal: results.fatal });
     }
+    startExtraPageWatch();
     setTimeout(() => { try { Promise.resolve(wc.capturePage()).then((img) => { const png = img.toPNG(); const out = path.join(HERE, 'alpha-screen.png'); fs.writeFileSync(out, png); log('screenshot saved', { bytes: png.length, size: img.getSize() }); }).catch((e) => log('screenshot error', String(e && e.stack || e))); } catch (e) { log('screenshot call error', String(e)); } }, 2500);
   }).catch((e) => { log('injection error', String(e && e.stack || e)); });
 }
@@ -788,6 +877,11 @@ export async function activate(runtime) {
   }
   active = true;
   activatedAt = Date.now();
+  pageEpoch = Date.now();
+  if (extraTimer) { clearInterval(extraTimer); extraTimer = null; }
+  extraBusy.clear();
+  extraScanning = false;
+  extraNoMatch.clear();
   registerConfigBridge();
   await startControlBridge();
   injected = false;
@@ -818,6 +912,10 @@ export async function deactivate() {
   unregisterConfigBridge();
   await stopControlBridge();
   if (timer) { clearInterval(timer); timer = null; }
+  if (extraTimer) { clearInterval(extraTimer); extraTimer = null; }
+  extraBusy.clear();
+  extraScanning = false;
+  extraNoMatch.clear();
   if (hijackNoPauseTimer) { clearTimeout(hijackNoPauseTimer); hijackNoPauseTimer = null; }
   const wc = watchedWc;
   if (watchedWc && reloadListener) { try { watchedWc.removeListener('did-finish-load', reloadListener); } catch {} }

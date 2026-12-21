@@ -20,6 +20,10 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## 未发布（0.1.0-alpha.11 候选）
+
+- [x] 多页面 injects（subApp / 其它 `/pub/*.html`）：`page-injects.mjs`、3s `webContents` 发现、page-specific bootstrap、`plugin.target`、pageEpoch reload/重注入；实测见 [page-injects-evidence.md](page-injects-evidence.md)。
+
 ## Alpha 0.1.0-alpha.10（2026-12-21）
 
 - [x] disabled hijack 过滤：`collectManifestHijackRules` 跳过禁用插件，启动探针先读 disabled 列表（见 disabled-hijack-evidence.md）。

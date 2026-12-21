@@ -3,6 +3,12 @@
   var input = __EXTRANCM_OPENORPHEUS_INPUT__;
   var out = window.__EXTRANCM_OPENORPHEUS_RESULTS__ = window.__EXTRANCM_OPENORPHEUS_RESULTS__ || { steps: [] };
   out.runtimeErrors = out.runtimeErrors || [];
+  var pagePathLoc = ''; try { pagePathLoc = String(location.pathname || ''); } catch (e) {}
+  var pageTarget = pagePathLoc.indexOf('/pub/subApp.html') >= 0 ? 'subApp' : (pagePathLoc.indexOf('/pub/app.html') >= 0 ? 'main' : pagePathLoc);
+  out.pagePath = pagePathLoc;
+  out.pageTarget = pageTarget;
+  out.epoch = input.epoch == null ? null : input.epoch;
+
   try { window.addEventListener('error', function (e) { try { out.runtimeErrorDetails = out.runtimeErrorDetails || []; out.runtimeErrorDetails.push({ t: Date.now(), message: String(e.message || '').slice(0, 300), stack: String(e.error && e.error.stack || '').slice(0, 1200), filename: String(e.filename || '').slice(0, 200), lineno: e.lineno || null, colno: e.colno || null }); } catch (_) {} }); } catch (_) {}
   try { window.addEventListener('error', function (e) { try { out.runtimeErrors.push(String(e.message || e.error || e)); } catch (_) {} }); window.addEventListener('unhandledrejection', function (e) { try { out.runtimeErrors.push('unhandledrejection: ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason)); } catch (_) {} }); } catch (_) {}
   try { document.addEventListener('securitypolicyviolation', function (e) { try { out.spv = out.spv || []; out.spv.push({ blockedURI: String(e.blockedURI || '').slice(0, 300), violatedDirective: e.violatedDirective, effectiveDirective: e.effectiveDirective, sourceFile: String(e.sourceFile || '').slice(0, 200), lineNumber: e.lineNumber }); } catch (_) {} }); } catch (_) {}
@@ -680,6 +686,7 @@
       var hooks = { load: [], allLoaded: [], unload: [], uninstall: [], config: null, configChanged: [] };
       var plugin = new EventTarget();
       plugin.slug = slug;
+      plugin.target = pageTarget;
       plugin.name = pinput.name || slug;
       plugin.version = pinput.version;
       plugin.apiVersion = 1;

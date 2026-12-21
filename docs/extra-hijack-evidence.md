@@ -1,6 +1,6 @@
 # extra page startup hijack（subApp）实测
 
-日期：2026-12-21；环境：ExtraNCM 1.1.7 + adapter 0.1.0-alpha.11（未发布补丁）+ Open Orpheus 0.22.3 / payload 3.1.44.205670。
+日期：2026-12-21；环境：ExtraNCM 1.1.7 + adapter 0.1.0-alpha.12 候选+ Open Orpheus 0.22.3 / payload 3.1.44.205670。
 
 ## 官方对照
 

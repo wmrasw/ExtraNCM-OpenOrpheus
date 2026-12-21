@@ -2,12 +2,19 @@
 
 更新：2026-12-21
 
-## 未发布新增：extra page startup hijack（2026-12-21）
+## Alpha 0.1.0-alpha.12（2026-12-21）
 
-- 官方对照：`attachExtraTarget()` 在给 extra target 装 runtime 前也会 `installHijack(c)`。
-- 实现：`buildExtraHijackSource(wc)` + `installExtraStartupHijack(wc,url)`（debugger.attach → Page.enable → addScriptToEvaluateOnNewDocument → reload → did-finish-load 后 detach，`extraHijackBusy` 防重入）；`scanExtraPages` 以 `__OO_STARTUP_PROBE__` 判断尚未 hijack，等待生效后才额外 bootstrap；pageEpoch 变更也重装 hijack + 重注入。
-- 实测：subApp `startup=1, rulesSel=2, ruleApplied=1`（RNP redux rule applied1，core 0）与 daily-recommend-history-30 loaded1/runtimeErrors0 同时成立；main reload 后 epoch 变化自动重新 hijack + 重注入；卸载 daily 后重新 hijack 再 no-match；关窗 loaded5 恢复。详见 [extra-hijack-evidence.md](extra-hijack-evidence.md)。
-- `npm test` 36 pass；`npm run check` / `check:links` 通过。待 bump `0.1.0-alpha.12`。
+extra page startup hijack（subApp / 其它 `/pub/*.html`）：按官方 `attachExtraTarget → installHijack` 补齐；继承 alpha.11 的多页面 injects。
+
+- [x] 官方对照：`attachExtraTarget()` 在给 extra target 装 runtime 前也会 `installHijack(c)`。
+- [x] 实现：`buildExtraHijackSource(wc)` + `installExtraStartupHijack(wc,url)`（debugger.attach → Page.enable → addScriptToEvaluateOnNewDocument → reload → did-finish-load 后 detach，`extraHijackBusy` 防重入）；`scanExtraPages` 以 `__OO_STARTUP_PROBE__` 判断尚未 hijack，等待生效后才额外 bootstrap；pageEpoch 变更也重装 hijack + 重注入。
+- [x] 实测：subApp `startup=1, rulesSel=2, ruleApplied=1`（RNP redux rule applied1，core 0）与 daily-recommend-history-30 loaded1/runtimeErrors0 同时成立；main reload 后 epoch 变化自动重新 hijack + 重注入；卸载 daily 后重新 hijack 再 no-match；关窗 loaded5 恢复。详见 [extra-hijack-evidence.md](extra-hijack-evidence.md)。
+- [x] `npm test` 36 pass；`npm run check` / `check:links` 通过。
+- [x] 版本号 0.1.0-alpha.12 / 重新打包：68,555 B / 20 files / sha256 `71fb7162…`。
+- [ ] 待发布：tag / GitHub pre-release（发布后回填）。
+- [x] 本机升级 smoke：alpha.11→alpha.12 zip 覆盖并重启 OO → adapter 0.1.0-alpha.12、loaded5/error0、hijack applied1、comment-filter ready、pendingHijackRestart=[]（主仓 1.1.7）。
+
+阶段：**Alpha 0.1.0-alpha.12** — extra page startup hijack（subApp）；继承 alpha.11 的 multi-page injects。
 
 ## Alpha 0.1.0-alpha.11（2026-12-21）
 

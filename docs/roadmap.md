@@ -20,9 +20,12 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
-## 未发布（0.1.0-alpha.12 候选）
+## Alpha 0.1.0-alpha.12（2026-12-21）
 
 - [x] extra page startup hijack：按官方 `attachExtraTarget → installHijack` 为 subApp/额外 page 装 startup hijack，pageEpoch 变更同步重装；实测 [extra-hijack-evidence.md](extra-hijack-evidence.md)。
+- [x] 版本 bump / 重新打包 alpha.12：68,555 B / 20 files / sha256 `71fb7162…`。
+- [x] 本机升级 smoke：alpha.11→alpha.12 zip 覆盖并重启 OO → loaded5/error0、hijack1、comment-filter ready。
+- [ ] tag / GitHub pre-release 待执行。
 
 ## Alpha 0.1.0-alpha.11（2026-12-21）
 

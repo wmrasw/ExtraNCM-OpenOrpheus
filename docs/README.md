@@ -3,6 +3,7 @@
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
 - [app-config-evidence.md](app-config-evidence.md)：`app.readConfig` / `app.writeConfig` 官方语义、<userData>/config.json 存储、AdvancedPlayBar 读写集成验证（2026-12-21）；
 - [bettermv-aligner-evidence.md](bettermv-aligner-evidence.md)：BetterMV 1.2.0 490 MB 对齐包的二进制 CORS fetch 修复与插件模型合并缺陷（2026-12-21）；
+- [release-notes-0.1.0-alpha.11.md](release-notes-0.1.0-alpha.11.md)：0.1.0-alpha.11 发布说明（subApp / 多页面 injects）
 - [page-injects-evidence.md](page-injects-evidence.md)：多页面 injects（subApp）支持与实测
 - [release-notes-0.1.0-alpha.10.md](release-notes-0.1.0-alpha.10.md)：0.1.0-alpha.10 发布说明（disabled hijack 过滤、BetterMV 二进制 fetch、app.readConfig/writeConfig）
 - [release-notes-0.1.0-alpha.9.md](release-notes-0.1.0-alpha.9.md)：0.1.0-alpha.9 发布说明（RNP 取色/进度条、reload hijack re-arm、comment-filter hijack 兼容）；

@@ -20,9 +20,12 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
-## 未发布（0.1.0-alpha.11 候选）
+## Alpha 0.1.0-alpha.11（2026-12-21）
 
 - [x] 多页面 injects（subApp / 其它 `/pub/*.html`）：`page-injects.mjs`、3s `webContents` 发现、page-specific bootstrap、`plugin.target`、pageEpoch reload/重注入；实测见 [page-injects-evidence.md](page-injects-evidence.md)。
+- [x] 版本 bump / 重新打包 alpha.11：67,815 B / 20 files / sha256 `6540609804…`。
+- [x] 本机升级 smoke：alpha.10→alpha.11 zip 覆盖并重启 OO → loaded5/error0、hijack1、comment-filter ready。
+- [ ] tag / GitHub pre-release 待执行。
 
 ## Alpha 0.1.0-alpha.10（2026-12-21）
 

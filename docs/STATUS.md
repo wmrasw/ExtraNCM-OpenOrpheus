@@ -2,11 +2,18 @@
 
 更新：2026-12-21
 
-## 未发布新增：多页面 injects（subApp / 其它 /pub/*.html）支持（2026-12-21）
+## Alpha 0.1.0-alpha.11（2026-12-21）
 
-- 新增 `plugin/page-injects.mjs`：官方顺序匹配 `injects`（含 `subApp` 别名）；`main.mjs` extra page 3s `webContents.getAllWebContents()` 扫描与 page-specific bootstrap 注入，`plugin.target` = main/subApp/path；main reload 的 pageEpoch 触发 extra page reload/重注入；未匹配只记一次 no-match；deactivate 清 timer。
-- 真机：WindowHelper 测试 route 打开 subApp → daily-recommend-history-30 注入成功（pageTarget=subApp、plugin.target=subApp、runtimeErrors=0）；main reload 后 epoch 变化自动 reload/重注入；卸载 daily 后 reload 清空且不再注入；loaded5/error0 基线恢复。
-- `npm test` 35 pass；`npm run check` / `check:links` 通过。详见 [page-injects-evidence.md](page-injects-evidence.md)。待 bump `0.1.0-alpha.11`。
+多页面 injects（subApp / 其它 `/pub/*.html`）支持；继承 alpha.10 的 disabled hijack 过滤、BetterMV 二进制 CORS fetch、app.readConfig/writeConfig。
+
+- [x] 新增 `plugin/page-injects.mjs`：官方顺序匹配 `injects`（含 `subApp` 别名）；`main.mjs` extra page 3s `webContents.getAllWebContents()` 扫描与 page-specific bootstrap 注入，`plugin.target` = main/subApp/path；main reload 的 pageEpoch 触发 extra page reload/重注入；未匹配只记一次 no-match；deactivate 清 timer。
+- [x] 真机：WindowHelper 测试 route 打开 subApp → daily-recommend-history-30 注入成功（pageTarget=subApp、plugin.target=subApp、runtimeErrors=0）；main reload 后 epoch 变化自动 reload/重注入；卸载 daily 后 reload 清空且不再注入；loaded5/error0 基线恢复。
+- [x] `npm test` 35 pass；`npm run check` / `check:links` 通过。详见 [page-injects-evidence.md](page-injects-evidence.md)。
+- [x] 版本号 0.1.0-alpha.11 / 重新打包：67,815 B / 20 files / sha256 `6540609804…`。
+- [ ] 待发布：tag / GitHub pre-release（发布后回填）。
+- [x] 本机升级 smoke：alpha.10→alpha.11 zip 覆盖并重启 OO → adapter 0.1.0-alpha.11、injected=true、loaded5/error0、hijack applied1、comment-filter ready、pendingHijackRestart=[]（主仓 1.1.7）。
+
+阶段：**Alpha 0.1.0-alpha.11** — 多页面 `manifest.injects`（subApp / 其它 `/pub/*.html`）支持；继承 alpha.10 的 disabled hijack 过滤、BetterMV 二进制 CORS fetch、app.readConfig/writeConfig。
 
 ## Alpha 0.1.0-alpha.10（2026-12-21）
 

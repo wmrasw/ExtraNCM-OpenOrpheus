@@ -1,6 +1,6 @@
 # 多页面 injects（subApp）支持与实测
 
-日期：2026-12-21；环境：ExtraNCM 1.1.7 + adapter 0.1.0-alpha.10（未发布补丁）+ Open Orpheus 0.22.3 / payload 3.1.44.205670。
+日期：2026-12-21；环境：ExtraNCM 1.1.7 + adapter 0.1.0-alpha.10（0.1.0-alpha.11 候选）+ Open Orpheus 0.22.3 / payload 3.1.44.205670。
 
 ## 问题
 
@@ -32,4 +32,4 @@
 
 - extra page 暂未单独套 startup hijack（hijack 仍只在主页面）；只做 manifest.injects 脚本的多页面注入。
 - 未走真实 login / pet-desktop 业务入口，仅用 WindowHelper 的测试 route 验证注入管线。
-- 未 bump 版本：仍是 0.1.0-alpha.10 未发布补丁；待 alpha.11 候选。
+- 已 bump 为 0.1.0-alpha.11 候选并打包（20 files / 67,815 B / sha256 `6540609804…`），待发布。

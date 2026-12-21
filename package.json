@@ -1,6 +1,6 @@
 {
   "name": "extrancm-openorpheus",
-  "version": "0.1.0-alpha.9",
+  "version": "0.1.0-alpha.10",
   "private": true,
   "description": "Open Orpheus adapter for ExtraNCM (alpha)",
   "license": "Apache-2.0",

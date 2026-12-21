@@ -2,27 +2,18 @@
 
 更新：2026-12-21
 
-## 未发布新增：app.readConfig / app.writeConfig（2026-12-21）
+## Alpha 0.1.0-alpha.10（2026-12-21）
 
-- 官方语义：host `dataDir/config.json` 对象；`readConfig(key, def)` own-key 否则 def（undefined→null）；`writeConfig(key, value)` 合并且返回 true。
-- 实现：新 `plugin/app-config.mjs`（原子写）+ main `appConfigRead/appConfigWrite` bridge（`<userData>/config.json`）+ bootstrap `betterncm.app.readConfig/writeConfig`；pack 列表已加入。
-- 真机：write/read 混合对象、缺省/假值/null 全部一致；reload 持久；AdvancedPlayBar 毛玻璃 5→12 后写 config，清 localStorage 再 reload 仍从 readConfig 读回 12；已恢复 baseline。
-- `npm test` 30 pass。待 bump / 发布 `0.1.0-alpha.10`。详见 [app-config-evidence.md](app-config-evidence.md)。
+禁用 hijack 插件过滤 + BetterMV 二进制 CORS fetch + app.readConfig/writeConfig 三项收口。
 
-## 未发布修复：BetterMV 490 MB 对齐包二进制 CORS fetch（2026-12-21）
+- [x] 禁用 hijack 插件后 reload 仍套用规则 → `collectManifestHijackRules(clientVersion, disabledSlugs)` 跳过 disabled，启动探针先读 `bnm-compat.disabledPlugins.v1`；实测 disable+restart → loaded 4 / selected0 / applied0 / skipped=`plugin-disabled`，enable → loaded5 / selected2 / applied1。`npm test` 23 pass。详见 [disabled-hijack-evidence.md](disabled-hijack-evidence.md)。
+- [x] BetterMV 490 MB 对齐包二进制 CORS fetch：新增 `netFetch`（Node fetch → bodyBase64），GET fallback 先 HEAD 看 content-type，二进制走 netFetch；实测 464/464 MB、installed.json v2、6 个模型 size+sha256 全匹配、loaded 6、对齐包已安装、重新检测通过；`npm test` 25 pass。详见 [bettermv-aligner-evidence.md](bettermv-aligner-evidence.md)。
+- [x] `app.readConfig` / `app.writeConfig`：host `dataDir/config.json` 对象；`readConfig(key, def)` own-key 否则 def（undefined→null）；`writeConfig(key, value)` 合并且返回 true。真机 mixed types、持久化、AdvancedPlayBar 5→12 清 localStorage 后读回 12 验证并恢复 baseline。`npm test` 30 pass。详见 [app-config-evidence.md](app-config-evidence.md)。
+- [x] `npm run check`、`npm run check:links` 通过（发布前复跑）。
+- [x] 版本号 0.1.0-alpha.10 / 重新打包：65,364 B / 19 files / sha256 `4b028590…`。
+- [ ] tag / GitHub pre-release 待执行。
 
-- 现象：BetterMV 1.2.0 点「下载（约 490 MB）」→「下载不完整，请重试」。根因：OO `network.fetch` 把响应当 UTF-8 文本（2048B range 探针 blobLen 1928 / U+FFFD），bootstrap `new Response(String(blob))` 字节数不符；官方直接 fetch 不受影响，属 OO 兼容缺口。
-- 修复：main 新增 `netFetch`（Node fetch → bodyBase64），bootstrap 对 GET fallback 先 HEAD 看 content-type，二进制走 netFetch；channel GET content-length 不匹配也回退。`bridge ok` 日志改为 `summarizeBridgeResult`（避免 650 MB alpha.log）。
-- 实测：修后 464/464 MB，installed.json v2，6 个模型 size+sha256 全匹配；loaded 6、对齐包 已安装、重新检测通过；adapter `npm test` 25 pass。
-- 另见插件侧缺陷（未修）：word 对齐 job 的 model 字段绕过 align.py `model_path()`，mms_fa.onnx 未合并 → NoSuchFile；手动合并后 word 对齐成功（6189 ms）。同一插件源码官方也适用，不加兼容层。
-- 待 bump / 发布 `0.1.0-alpha.10`。详见 [bettermv-aligner-evidence.md](bettermv-aligner-evidence.md)。
-
-## 未发布修复：禁用 hijack 插件后 reload 仍套用规则（2026-12-20）
-
-- 现象：禁用 RNP 后 reload，`loaded` 4 但 `hijackRuleApplied=1` / RNP `redux-dispatch-hook` 仍应用（alpha.9 的 reload re-arm 牵出）。
-- 修复：`collectManifestHijackRules(clientVersion, disabledSlugs)` 跳过 disabled；`startStartupProbe` 先读 localStorage `bnm-compat.disabledPlugins.v1`。
-- 实测：disable+restart→loaded 4、selected0/applied0、skipped=`plugin-disabled`；enable→loaded5、selected2/applied1。`npm test` 23 pass。详见 [disabled-hijack-evidence.md](disabled-hijack-evidence.md)。
-- 待 bump / 发布 `0.1.0-alpha.10`。
+阶段：**Alpha 0.1.0-alpha.10** — disabled hijack 过滤、BetterMV 二进制 CORS fetch、app.readConfig/writeConfig；继承 alpha.9 的 RNP 显示/reload hijack 与 comment-filter hijack 兼容。
 
 ## Alpha 0.1.0-alpha.9（2026-12-20）
 

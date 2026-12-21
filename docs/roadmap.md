@@ -20,6 +20,13 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## Alpha 0.1.0-alpha.10（2026-12-21）
+
+- [x] disabled hijack 过滤：`collectManifestHijackRules` 跳过禁用插件，启动探针先读 disabled 列表（见 disabled-hijack-evidence.md）。
+- [x] BetterMV 490 MB 对齐包二进制 CORS fetch：新增 `netFetch`；464/464 MB、模型 size+sha256 全匹配（见 bettermv-aligner-evidence.md）。
+- [x] `app.readConfig` / `app.writeConfig` 官方 host `config.json` 语义与 `<userData>/config.json` 实现、AdvancedPlayBar 集成验证（2026-12-21，见 app-config-evidence.md）。
+- [x] `npm test` 30 pass / `npm run check` / `npm run check:links`；版本 0.1.0-alpha.10 已打包，待发布。
+
 ## Alpha 0.1.0-alpha.9（2026-12-20）
 
 - [x] coverCors 选器加入 `.n-single .cdimg img`，修复 RNP 取色缺失导致的歌词颜色错误与进度条透明。
@@ -32,7 +39,6 @@
 
 - [x] 补 `betterncm.fs.readFile` → 修复 ncm-better-mv 场景预览（见 readfile-evidence.md）。
 - [x] 补 `fs.writeFile` / `fs.unzip` / `app.exec`（按官方 v1 语义，见 write-unzip-exec-evidence.md）。
-- [x] `app.readConfig` / `app.writeConfig` 官方 host `config.json` 语义与 `<userData>/config.json` 实现、AdvancedPlayBar 集成验证（2026-12-21，见 app-config-evidence.md）。
 - [x] 打 v0.1.0-alpha.8 tag / GitHub pre-release（2026-12-20T12:29:16Z，zip sha256 `1a1df448…`）。
 
 ## Alpha 0.1.0-alpha.7（2026-12-19）

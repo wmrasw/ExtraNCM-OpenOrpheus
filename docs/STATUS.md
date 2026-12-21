@@ -12,6 +12,7 @@
 - [x] `npm run check`、`npm run check:links` 通过（发布前复跑）。
 - [x] 版本号 0.1.0-alpha.10 / 重新打包：65,364 B / 19 files / sha256 `4b028590…`。
 - [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.10（zip 65,364 B / 19 files，sha256 `4b028590…`，发布于 2026-12-21T05:48:26Z）。
+- [x] 本机升级 smoke：alpha.9→alpha.10 zip 覆盖并重启 OO → adapter 0.1.0-alpha.10、state.injected=true、loaded5/error0、hijack selected2/applied1、comment-filter ready、pendingHijackRestart=[]（主仓 1.1.7）。
 
 阶段：**Alpha 0.1.0-alpha.10** — disabled hijack 过滤、BetterMV 二进制 CORS fetch、app.readConfig/writeConfig；继承 alpha.9 的 RNP 显示/reload hijack 与 comment-filter hijack 兼容。
 

@@ -27,6 +27,7 @@
 
 - 适配器：`npm test` **30 pass**；`npm run check`、`npm run check:links` 通过。
 - 本机升级：解压 alpha.10 zip 覆盖 `%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorpheus`，**完整重启 Open Orpheus**；配置页应显示 adapter `0.1.0-alpha.10`。
+- 本机升级验证（2026-12-21）：alpha.9 → alpha.10 zip 覆盖并重启 OO；adapter `0.1.0-alpha.10`、`state.injected=true`、loaded5/error0、hijack applied1、comment-filter ready、`pendingHijackRestart=[]`（主仓 1.1.7）。
 - 首次安装带 `hijacks` 的插件仍需完整重启 OO（hijack config 只在 activate 时读取）；主管理器会显示重启提示。
 
 ## 仍未包含

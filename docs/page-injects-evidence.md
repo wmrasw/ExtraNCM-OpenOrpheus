@@ -32,4 +32,4 @@
 
 - extra page 暂未单独套 startup hijack（hijack 仍只在主页面）；只做 manifest.injects 脚本的多页面注入。
 - 未走真实 login / pet-desktop 业务入口，仅用 WindowHelper 的测试 route 验证注入管线。
-- 已 bump 为 0.1.0-alpha.11 候选并打包（20 files / 67,815 B / sha256 `6540609804…`），待发布。
+- 已发布 0.1.0-alpha.11（2026-12-21T12:07:27Z，tag `v0.1.0-alpha.11` → `2ccaf7a`；zip 20 files / 67,815 B / sha256 `6540609804…`）。

@@ -10,7 +10,7 @@
 - [x] 真机：WindowHelper 测试 route 打开 subApp → daily-recommend-history-30 注入成功（pageTarget=subApp、plugin.target=subApp、runtimeErrors=0）；main reload 后 epoch 变化自动 reload/重注入；卸载 daily 后 reload 清空且不再注入；loaded5/error0 基线恢复。
 - [x] `npm test` 35 pass；`npm run check` / `check:links` 通过。详见 [page-injects-evidence.md](page-injects-evidence.md)。
 - [x] 版本号 0.1.0-alpha.11 / 重新打包：67,815 B / 20 files / sha256 `6540609804…`。
-- [ ] 待发布：tag / GitHub pre-release（发布后回填）。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.11（zip 67,815 B / 20 files，sha256 `6540609804…`，发布于 2026-12-21T12:07:27Z）。
 - [x] 本机升级 smoke：alpha.10→alpha.11 zip 覆盖并重启 OO → adapter 0.1.0-alpha.11、injected=true、loaded5/error0、hijack applied1、comment-filter ready、pendingHijackRestart=[]（主仓 1.1.7）。
 
 阶段：**Alpha 0.1.0-alpha.11** — 多页面 `manifest.injects`（subApp / 其它 `/pub/*.html`）支持；继承 alpha.10 的 disabled hijack 过滤、BetterMV 二进制 CORS fetch、app.readConfig/writeConfig。

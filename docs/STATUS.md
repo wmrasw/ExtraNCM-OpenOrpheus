@@ -1,6 +1,14 @@
 # 状态
 
-更新：2026-12-20
+更新：2026-12-21
+
+## 未发布修复：BetterMV 490 MB 对齐包二进制 CORS fetch（2026-12-21）
+
+- 现象：BetterMV 1.2.0 点「下载（约 490 MB）」→「下载不完整，请重试」。根因：OO `network.fetch` 把响应当 UTF-8 文本（2048B range 探针 blobLen 1928 / U+FFFD），bootstrap `new Response(String(blob))` 字节数不符；官方直接 fetch 不受影响，属 OO 兼容缺口。
+- 修复：main 新增 `netFetch`（Node fetch → bodyBase64），bootstrap 对 GET fallback 先 HEAD 看 content-type，二进制走 netFetch；channel GET content-length 不匹配也回退。`bridge ok` 日志改为 `summarizeBridgeResult`（避免 650 MB alpha.log）。
+- 实测：修后 464/464 MB，installed.json v2，6 个模型 size+sha256 全匹配；loaded 6、对齐包 已安装、重新检测通过；adapter `npm test` 25 pass。
+- 另见插件侧缺陷（未修）：word 对齐 job 的 model 字段绕过 align.py `model_path()`，mms_fa.onnx 未合并 → NoSuchFile；手动合并后 word 对齐成功（6189 ms）。同一插件源码官方也适用，不加兼容层。
+- 待 bump / 发布 `0.1.0-alpha.10`。详见 [bettermv-aligner-evidence.md](bettermv-aligner-evidence.md)。
 
 ## 未发布修复：禁用 hijack 插件后 reload 仍套用规则（2026-12-20）
 

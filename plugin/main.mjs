@@ -552,6 +552,21 @@ async function handleBridge(_event, payload) {
   const op = payload && typeof payload.op === 'string' ? payload.op : '';
   const args = payload && Array.isArray(payload.args) ? payload.args : [];
   bridgeCallCount++;
+  if (op === 'netFetch') {
+    const target = String(args[0] || '');
+    if (!/^https?:\/\//i.test(target)) throw new Error('invalid url');
+    const spec = args[1] && typeof args[1] === 'object' ? args[1] : {};
+    const method = String(spec.method || 'GET').toUpperCase();
+    const headers = {};
+    if (spec.headers && typeof spec.headers === 'object') for (const [k, v] of Object.entries(spec.headers)) { if (v != null) headers[String(k)] = String(v); }
+    const init = { method, headers, redirect: 'follow' };
+    if (spec.body != null && method !== 'GET' && method !== 'HEAD') init.body = typeof spec.body === 'string' ? spec.body : String(spec.body);
+    const res = await fetch(target, init);
+    const buf = Buffer.from(await res.arrayBuffer());
+    const outHeaders = {};
+    try { res.headers.forEach((v, k) => { outHeaders[k] = v; }); } catch {}
+    return { ok: res.ok, status: res.status, headers: outHeaders, size: buf.length, bodyBase64: buf.toString('base64'), url: res.url || target };
+  }
   if (op === 'openManager') { return await openExtraNcmManager({ hintFile: path.join(HERE, MANAGER_HINT_FILE) }); }
   if (op === 'exists') return fs.existsSync(bridgePath(args[0]));
   if (op === 'mkdir') { await fs.promises.mkdir(bridgePath(args[0]), { recursive: true }); return true; }
@@ -629,10 +644,23 @@ function handleSyncBridge(event, payload) {
   } catch (e) { log('bridge sync error', { op: payload && payload.op, error: String(e && e.stack || e) }); event.returnValue = { ok: false, error: String(e && e.message || e) }; }
 }
 
+function summarizeBridgeResult(result) {
+  if (typeof result === 'string') return result.slice(0, 160);
+  if (result && typeof result === 'object' && typeof result.bodyBase64 === 'string') {
+    const { bodyBase64, ...rest } = result;
+    return { ...rest, bodyBase64Length: bodyBase64.length };
+  }
+  try {
+    const json = JSON.stringify(result);
+    if (typeof json === 'string' && json.length > 2000) return json.slice(0, 2000) + '…';
+  } catch {}
+  return result;
+}
+
 function registerBridge() {
   if (bridgeRegistered) return;
   ipcMain.handle(BRIDGE_CHANNEL, async (event, payload) => {
-    try { const result = await handleBridge(event, payload); log('bridge ok', { op: payload && payload.op, result: typeof result === 'string' ? result.slice(0, 160) : result }); return result; }
+    try { const result = await handleBridge(event, payload); log('bridge ok', { op: payload && payload.op, result: summarizeBridgeResult(result) }); return result; }
     catch (e) { log('bridge error', { op: payload && payload.op, error: String(e && e.stack || e) }); throw e; }
   });
   syncBridgeListener = (event, payload) => handleSyncBridge(event, payload);

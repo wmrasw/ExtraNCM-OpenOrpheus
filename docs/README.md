@@ -1,6 +1,7 @@
 # 文档索引
 
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
+- [bettermv-aligner-evidence.md](bettermv-aligner-evidence.md)：BetterMV 1.2.0 490 MB 对齐包的二进制 CORS fetch 修复与插件模型合并缺陷（2026-12-21）；
 - [release-notes-0.1.0-alpha.9.md](release-notes-0.1.0-alpha.9.md)：0.1.0-alpha.9 发布说明（RNP 取色/进度条、reload hijack re-arm、comment-filter hijack 兼容）；
 - [rnp-display-evidence.md](rnp-display-evidence.md)：RNP 3.0.2 now-playing 歌词颜色/进度条缺失的封面 CORS 根因与修复、reload hijack 重新 arm 证据（2026-12-20）；
 - [comment-filter-hijack-evidence.md](comment-filter-hijack-evidence.md)：RNP hijack 下 comment-filter 黑名单接口识别失败（wrapper 的 Function.toString 丢原源码）与修复（2026-12-20）；

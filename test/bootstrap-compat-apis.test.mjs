@@ -56,3 +56,18 @@ test('manifest hijack collection filters disabled plugins', () => {
   assert.match(main, /disabled\.has\(plugin\.slug\)/);
   assert.match(main, /bnm-compat\.disabledPlugins\.v1/);
 });
+
+test('CORS fetch fallback uses binary-safe netFetch bridge for binary content', () => {
+  assert.match(bootstrap, /function isBinaryContentType\(ct\)/);
+  assert.match(bootstrap, /bridgeRequest\('netFetch'/);
+  assert.match(bootstrap, /bridgeNetFetchHeadHits/);
+  assert.match(bootstrap, /bridgeNetFetchLengthMismatch/);
+  assert.match(main, /op === 'netFetch'/);
+  assert.match(main, /bodyBase64: buf\.toString\('base64'\)/);
+});
+
+test('bridge logging summarizes bodyBase64 so netFetch cannot balloon alpha.log', () => {
+  assert.match(main, /function summarizeBridgeResult/);
+  assert.match(main, /bodyBase64Length: bodyBase64\.length/);
+  assert.match(main, /result: summarizeBridgeResult\(result\)/);
+});

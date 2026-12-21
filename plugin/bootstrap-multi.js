@@ -105,6 +105,31 @@
         } catch (e) { done = true; clearTimeout(timer); reject(e); }
       });
     }
+    function headerLookup(headers, wanted) {
+      if (!headers) return '';
+      var want = String(wanted).toLowerCase();
+      for (var k in headers) if (Object.prototype.hasOwnProperty.call(headers, k) && String(k).toLowerCase() === want) return String(headers[k]);
+      return '';
+    }
+    function isBinaryContentType(ct) {
+      var x = String(ct || '').toLowerCase().split(';')[0].trim();
+      return /^application\/(octet-stream|zip|x-zip|gzip|pdf)$|^(image|audio|video|font)\//.test(x);
+    }
+    function responseFromBridge(res) {
+      var status = Number(res && res.status) || 0; if (!status) throw new TypeError('Failed to fetch');
+      var hd = new Headers();
+      if (res.headers && typeof res.headers === 'object') Object.keys(res.headers).forEach(function (k) { if (/^(content-length|content-encoding|transfer-encoding)$/i.test(k)) return; try { hd.set(String(k), String(res.headers[k])); } catch (e) {} });
+      var bin = atob(String(res.bodyBase64 || ''));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Response(bytes, { status: status, headers: hd });
+    }
+    function bridgeNetFetch(parsed, method, hs, body) {
+      out.bridgeNetFetchCalls = (out.bridgeNetFetchCalls || 0) + 1;
+      var o = { method: method, headers: hs };
+      if (body != null && method !== 'GET' && method !== 'HEAD') o.body = byteStringOrString(body);
+      return bridgeRequest('netFetch', [parsed.href, o]).then(responseFromBridge);
+    }
     function proxyFetchViaNetwork(input, init) {
       out.proxyStart = (out.proxyStart || 0) + 1;
       var u = typeof input === 'string' ? input : (input && input.url) || String(input);
@@ -120,16 +145,41 @@
       if (body != null && typeof body !== 'string') { try { body = JSON.stringify(body); } catch (e) {} }
       var req = { url: parsed.href, method: method, headers: hs, retryCount: 0 };
       if (body != null && method !== 'GET' && method !== 'HEAD') req.body = byteStringOrString(body);
-      var promise = networkFetchViaChannel(req).then(function (r) {
+      function fromChannel(r) {
         var status = Number(r.status) || 0; if (!status) throw new TypeError('Failed to fetch');
+        var blob = String(r.blob == null ? '' : r.blob);
+        var expected = Number(headerLookup(r.headers, 'content-length')) || 0;
+        if (out.bridgePresent && expected > 0) {
+          var actual = 0;
+          try { actual = new TextEncoder().encode(blob).byteLength; } catch (e) { actual = blob.length; }
+          if (actual !== expected) {
+            out.bridgeNetFetchLengthMismatch = (out.bridgeNetFetchLengthMismatch || 0) + 1;
+            return bridgeNetFetch(parsed, method, hs, body);
+          }
+        }
         var hd = new Headers();
         if (r.headers && typeof r.headers === 'object') Object.keys(r.headers).forEach(function (k) { if (/^(content-length|content-encoding|transfer-encoding)$/i.test(k)) return; try { hd.set(String(k), String(r.headers[k])); } catch (e) {} });
-        if (!hd.has('content-type') && r.blob && /^\s*[\[{]/.test(r.blob)) { try { hd.set('content-type', 'application/json'); } catch (e) {} }
-        return new Response(String(r.blob == null ? '' : r.blob), { status: status, headers: hd });
-      });
+        if (!hd.has('content-type') && blob && /^\s*[\[{]/.test(blob)) { try { hd.set('content-type', 'application/json'); } catch (e) {} }
+        return new Response(blob, { status: status, headers: hd });
+      }
+      var promise;
+      if (method === 'GET' && out.bridgePresent) {
+        promise = networkFetchViaChannel({ url: parsed.href, method: 'HEAD', headers: hs, retryCount: 0 }).then(function (hr) {
+          if (isBinaryContentType(headerLookup(hr.headers, 'content-type'))) {
+            out.bridgeNetFetchHeadHits = (out.bridgeNetFetchHeadHits || 0) + 1;
+            return bridgeNetFetch(parsed, method, hs, body);
+          }
+          return null;
+        }).catch(function () { return null; }).then(function (bridged) {
+          return bridged || networkFetchViaChannel(req).then(fromChannel);
+        });
+      } else {
+        promise = networkFetchViaChannel(req).then(fromChannel);
+      }
       if (init && init.signal) { var sig = init.signal; promise = Promise.race([promise, new Promise(function (_, reject) { if (sig.aborted) reject(new DOMException('The user aborted a request.', 'AbortError')); else sig.addEventListener('abort', function () { reject(new DOMException('The user aborted a request.', 'AbortError')); }, { once: true }); })]); }
       return promise;
     }
+
     function byteStringOrString(v) { return typeof v === 'string' ? v : String(v); }
     function hostNetFetch(url, opts) {
       opts = opts || {};

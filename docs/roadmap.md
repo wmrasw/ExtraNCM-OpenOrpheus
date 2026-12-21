@@ -32,7 +32,7 @@
 
 - [x] 补 `betterncm.fs.readFile` → 修复 ncm-better-mv 场景预览（见 readfile-evidence.md）。
 - [x] 补 `fs.writeFile` / `fs.unzip` / `app.exec`（按官方 v1 语义，见 write-unzip-exec-evidence.md）。
-- [ ] `app.readConfig` / `app.writeConfig` 待评估。
+- [x] `app.readConfig` / `app.writeConfig` 官方 host `config.json` 语义与 `<userData>/config.json` 实现、AdvancedPlayBar 集成验证（2026-12-21，见 app-config-evidence.md）。
 - [x] 打 v0.1.0-alpha.8 tag / GitHub pre-release（2026-12-20T12:29:16Z，zip sha256 `1a1df448…`）。
 
 ## Alpha 0.1.0-alpha.7（2026-12-19）

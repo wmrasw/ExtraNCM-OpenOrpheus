@@ -425,6 +425,8 @@
     };
     var app = {
       getDataPath: function () { return Promise.resolve(input.dataPath || ''); },
+      readConfig: function (key, def) { return bridgeRequest('appConfigRead', [String(key == null ? '' : key), def === undefined ? null : def]); },
+      writeConfig: function (key, value) { return bridgeRequest('appConfigWrite', [String(key == null ? '' : key), value]).then(function (r) { return r === true; }); },
       getNCMVersion: ncm.getNCMVersion,
       getVersion: function () { return input.clientVersion || null; },
       getSucceededHijacks: function () { try { var st = window.__OO_HIJACK_RULE_STATS__ || {}; return Object.keys(st).filter(function (k) { return st[k] && st[k].applied > 0; }); } catch (e) { return []; } },

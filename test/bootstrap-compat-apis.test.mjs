@@ -71,3 +71,13 @@ test('bridge logging summarizes bodyBase64 so netFetch cannot balloon alpha.log'
   assert.match(main, /bodyBase64Length: bodyBase64\.length/);
   assert.match(main, /result: summarizeBridgeResult\(result\)/);
 });
+
+test('app.readConfig/writeConfig bridge ops and defaults match official host config semantics', () => {
+  assert.match(bootstrap, /readConfig: function \(key, def\)/);
+  assert.match(bootstrap, /bridgeRequest\('appConfigRead'/);
+  assert.match(bootstrap, /bridgeRequest\('appConfigWrite'/);
+  assert.match(bootstrap, /def === undefined \? null : def/);
+  assert.match(main, /op === 'appConfigRead'/);
+  assert.match(main, /op === 'appConfigWrite'/);
+  assert.match(main, /app\.getPath\('userData'\), APP_CONFIG_FILE_NAME/);
+});

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { exec as childProcessExec } from 'node:child_process';
 import { readZipEntries, unzipToDirectory } from './zip-utils.mjs';
+import { createAppConfigStore } from './app-config.mjs';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
@@ -11,6 +12,10 @@ import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE } from './extra-ncm-link.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+// app.readConfig/writeConfig → <userData>/config.json (same relative location as official host config.json).
+const APP_CONFIG_FILE_NAME = 'config.json';
+let appConfigStore = null;
+function getAppConfigStore() { if (!appConfigStore) appConfigStore = createAppConfigStore(path.join(app.getPath('userData'), APP_CONFIG_FILE_NAME)); return appConfigStore; }
 const LOG_FILE = path.join(HERE, 'alpha.log');
 const RESULTS_FILE = path.join(HERE, 'alpha-results.json');
 const GUARD_FILE = path.join(HERE, 'alpha-guard.json');
@@ -566,6 +571,15 @@ async function handleBridge(_event, payload) {
     const outHeaders = {};
     try { res.headers.forEach((v, k) => { outHeaders[k] = v; }); } catch {}
     return { ok: res.ok, status: res.status, headers: outHeaders, size: buf.length, bodyBase64: buf.toString('base64'), url: res.url || target };
+  }
+  if (op === 'appConfigRead') {
+    const key = args[0] == null ? '' : String(args[0]);
+    return getAppConfigStore().read(key, args[1]);
+  }
+  if (op === 'appConfigWrite') {
+    const key = args[0] == null ? '' : String(args[0]);
+    getAppConfigStore().write(key, args[1]);
+    return true;
   }
   if (op === 'openManager') { return await openExtraNcmManager({ hintFile: path.join(HERE, MANAGER_HINT_FILE) }); }
   if (op === 'exists') return fs.existsSync(bridgePath(args[0]));

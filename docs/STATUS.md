@@ -2,6 +2,13 @@
 
 更新：2026-12-21
 
+## 未发布新增：app.readConfig / app.writeConfig（2026-12-21）
+
+- 官方语义：host `dataDir/config.json` 对象；`readConfig(key, def)` own-key 否则 def（undefined→null）；`writeConfig(key, value)` 合并且返回 true。
+- 实现：新 `plugin/app-config.mjs`（原子写）+ main `appConfigRead/appConfigWrite` bridge（`<userData>/config.json`）+ bootstrap `betterncm.app.readConfig/writeConfig`；pack 列表已加入。
+- 真机：write/read 混合对象、缺省/假值/null 全部一致；reload 持久；AdvancedPlayBar 毛玻璃 5→12 后写 config，清 localStorage 再 reload 仍从 readConfig 读回 12；已恢复 baseline。
+- `npm test` 30 pass。待 bump / 发布 `0.1.0-alpha.10`。详见 [app-config-evidence.md](app-config-evidence.md)。
+
 ## 未发布修复：BetterMV 490 MB 对齐包二进制 CORS fetch（2026-12-21）
 
 - 现象：BetterMV 1.2.0 点「下载（约 490 MB）」→「下载不完整，请重试」。根因：OO `network.fetch` 把响应当 UTF-8 文本（2048B range 探针 blobLen 1928 / U+FFFD），bootstrap `new Response(String(blob))` 字节数不符；官方直接 fetch 不受影响，属 OO 兼容缺口。

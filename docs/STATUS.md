@@ -11,7 +11,7 @@
 - [x] `app.readConfig` / `app.writeConfig`：host `dataDir/config.json` 对象；`readConfig(key, def)` own-key 否则 def（undefined→null）；`writeConfig(key, value)` 合并且返回 true。真机 mixed types、持久化、AdvancedPlayBar 5→12 清 localStorage 后读回 12 验证并恢复 baseline。`npm test` 30 pass。详见 [app-config-evidence.md](app-config-evidence.md)。
 - [x] `npm run check`、`npm run check:links` 通过（发布前复跑）。
 - [x] 版本号 0.1.0-alpha.10 / 重新打包：65,364 B / 19 files / sha256 `4b028590…`。
-- [ ] tag / GitHub pre-release 待执行。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.10（zip 65,364 B / 19 files，sha256 `4b028590…`，发布于 2026-12-21T05:48:26Z）。
 
 阶段：**Alpha 0.1.0-alpha.10** — disabled hijack 过滤、BetterMV 二进制 CORS fetch、app.readConfig/writeConfig；继承 alpha.9 的 RNP 显示/reload hijack 与 comment-filter hijack 兼容。
 

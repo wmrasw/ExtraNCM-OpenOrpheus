@@ -25,7 +25,7 @@
 - [x] disabled hijack 过滤：`collectManifestHijackRules` 跳过禁用插件，启动探针先读 disabled 列表（见 disabled-hijack-evidence.md）。
 - [x] BetterMV 490 MB 对齐包二进制 CORS fetch：新增 `netFetch`；464/464 MB、模型 size+sha256 全匹配（见 bettermv-aligner-evidence.md）。
 - [x] `app.readConfig` / `app.writeConfig` 官方 host `config.json` 语义与 `<userData>/config.json` 实现、AdvancedPlayBar 集成验证（2026-12-21，见 app-config-evidence.md）。
-- [x] `npm test` 30 pass / `npm run check` / `npm run check:links`；版本 0.1.0-alpha.10 已打包，待发布。
+- [x] 版本 bump / tag / GitHub pre-release（v0.1.0-alpha.10，zip sha256 `4b028590…`）。
 
 ## Alpha 0.1.0-alpha.9（2026-12-20）
 

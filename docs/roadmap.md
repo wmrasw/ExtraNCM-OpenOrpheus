@@ -25,7 +25,7 @@
 - [x] extra page startup hijack：按官方 `attachExtraTarget → installHijack` 为 subApp/额外 page 装 startup hijack，pageEpoch 变更同步重装；实测 [extra-hijack-evidence.md](extra-hijack-evidence.md)。
 - [x] 版本 bump / 重新打包 alpha.12：68,555 B / 20 files / sha256 `71fb7162…`。
 - [x] 本机升级 smoke：alpha.11→alpha.12 zip 覆盖并重启 OO → loaded5/error0、hijack1、comment-filter ready。
-- [ ] tag / GitHub pre-release 待执行。
+- [x] tag / GitHub pre-release（v0.1.0-alpha.12，zip sha256 `71fb7162…`，2026-12-21T14:40:55Z）。
 
 ## Alpha 0.1.0-alpha.11（2026-12-21）
 

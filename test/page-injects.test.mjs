@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pageInfo, isExtraPageUrl, normalizeInjects, injectFilesForPage } from '../plugin/page-injects.mjs';
+import { pageInfo, isExtraPageUrl, isPetDesktopPageUrl, normalizeInjects, injectFilesForPage } from '../plugin/page-injects.mjs';
 
 const dailyManifest = { injects: { Main: [{ file: 'main.js' }], '/pub/subApp.html': [{ file: 'main.js' }] } };
 
@@ -59,4 +59,16 @@ test('extra page startup hijack wiring mirrors official per-target installHijack
   assert.match(main, /extra page hijack script added/);
   assert.match(main, /__OO_STARTUP_PROBE__/);
   assert.match(main, /if \(hijackEnabled && await installExtraStartupHijack/);
+});
+
+
+test('pet-desktop window is excluded from extra-page inject/hijack scanning', () => {
+  const pet = 'orpheus://orpheus/pub/subApp.html?route=pet-desktop&uuid=TT2KU1&main=YYK880&width=260&height=379&x=200&y=200&path=';
+  assert.equal(isPetDesktopPageUrl(pet), true);
+  assert.equal(isPetDesktopPageUrl('orpheus://orpheus/pub/subApp.html?path=phone&route=pet-desktop'), true);
+  assert.equal(isPetDesktopPageUrl('orpheus://orpheus/pub/subApp.html?route=login&path=phone'), false);
+  assert.equal(isPetDesktopPageUrl('orpheus://orpheus/pub/app.html?route=pet-desktop'), false);
+  const main = readFileSync(new URL('../plugin/main.mjs', import.meta.url), 'utf8');
+  assert.match(main, /isPetDesktopPageUrl/);
+  assert.match(main, /if \(isPetDesktopPageUrl\(url\)\) continue;/);
 });

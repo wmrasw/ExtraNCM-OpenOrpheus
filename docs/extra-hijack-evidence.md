@@ -28,3 +28,8 @@
 
 - 未走真实 login / pet-desktop 业务入口（WindowHelper 测试 route）。
 - extra page 的 hijack 状态是 page-local；管理器主快照仍只显示主页 hijack 统计（与官方主状态一致）。
+
+
+## 例外：pet-desktop（2026-12-21，主仓第24轮）
+
+`route=pet-desktop` 的 modalReady/runtime-input 是一次性握手，extra hijack 的 reload 会打断它（rendererFailed missing-input → 宠物渲染失败）；`scanExtraPages()` 现直接跳过该 route。其它 `/pub/*.html` 不变。

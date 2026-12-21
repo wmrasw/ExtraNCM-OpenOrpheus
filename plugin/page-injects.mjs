@@ -22,6 +22,19 @@ export function isExtraPageUrl(rawUrl) {
   return !pageInfo(href).isMain;
 }
 
+// pet-desktop has a one-shot modalReady/runtime-input handshake: the extra-page hijack path
+// reloads it (after Page.addScriptToEvaluateOnNewDocument) and the reload re-emits modalReady
+// after pendingInputs was consumed -> rendererFailed missing-input -> 宠物渲染失败. Treat this
+// internal window as out-of-scope for subApp injects/hijack so it behaves like stock ExtraNCM.
+export function isPetDesktopPageUrl(rawUrl) {
+  const href = String(rawUrl || '');
+  if (href.indexOf('orpheus://') !== 0) return false;
+  try {
+    const u = new URL(href);
+    return /\/pub\/subApp\.html$/i.test(u.pathname) && u.searchParams.get('route') === 'pet-desktop';
+  } catch (e) { return false; }
+}
+
 function cleanFile(value) {
   if (typeof value !== 'string') return '';
   let file = value.trim().replace(/\\/g, '/').replace(/^\.\//, '');

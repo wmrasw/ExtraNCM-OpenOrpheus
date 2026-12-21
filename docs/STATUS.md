@@ -2,6 +2,12 @@
 
 更新：2026-12-21
 
+## 未发布：pet-desktop extra hijack exclusion（2026-12-21）
+
+- 问题：ExtraNCM/OO 的 extra-target hijack 会对 `route=pet-desktop` 窗口做 hijack 后 reload；该窗口 `modalReady`/runtime-input 为一次性握手，reload 后 `pendingInputs` 已空 → `rendererFailed missing-input` → 「宠物渲染失败」。官方 1.1.8 同复现。
+- 修复：`plugin/page-injects.mjs` 新增 `isPetDesktopPageUrl()`；`plugin/main.mjs` 的 `scanExtraPages()` 在 URL 过滤后跳过 pet-desktop（不 attach/startup hijack/reload）；其它 `/pub/*.html` 保持。
+- 验证：`npm test` 37 pass；安装补丁并重启 OO，小欧 pet window 存活/可见并正常渲染（`petWindowCreated=true`, `visibility=visible`, 无 toast）。证据见主仓兼容记录第 24 轮与 `runtime/oo-compat/screens/pet-desktop-fixed.png`。未 bump 版本。
+
 ## Alpha 0.1.0-alpha.12（2026-12-21）
 
 extra page startup hijack（subApp / 其它 `/pub/*.html`）：按官方 `attachExtraTarget → installHijack` 补齐；继承 alpha.11 的多页面 injects。

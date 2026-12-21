@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { exec as childProcessExec } from 'node:child_process';
 import { readZipEntries, unzipToDirectory } from './zip-utils.mjs';
-import { pageInfo, isExtraPageUrl, injectFilesForPage } from './page-injects.mjs';
+import { pageInfo, isExtraPageUrl, isPetDesktopPageUrl, injectFilesForPage } from './page-injects.mjs';
 import { createAppConfigStore } from './app-config.mjs';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, ipcMain, dialog, shell, webContents } from 'electron';
@@ -793,6 +793,7 @@ async function scanExtraPages() {
     let url = '';
     try { url = wc.getURL(); } catch { continue; }
     if (!isExtraPageUrl(url)) continue;
+    if (isPetDesktopPageUrl(url)) continue; // pet-desktop loads a one-shot modalReady handshake; extra hijack reload breaks it
     if (extraBusy.has(wc.id) || extraHijackBusy.has(wc.id)) continue;
     try {
       let prior = null;

@@ -2,6 +2,13 @@
 
 更新：2026-12-21
 
+## 未发布新增：extra page startup hijack（2026-12-21）
+
+- 官方对照：`attachExtraTarget()` 在给 extra target 装 runtime 前也会 `installHijack(c)`。
+- 实现：`buildExtraHijackSource(wc)` + `installExtraStartupHijack(wc,url)`（debugger.attach → Page.enable → addScriptToEvaluateOnNewDocument → reload → did-finish-load 后 detach，`extraHijackBusy` 防重入）；`scanExtraPages` 以 `__OO_STARTUP_PROBE__` 判断尚未 hijack，等待生效后才额外 bootstrap；pageEpoch 变更也重装 hijack + 重注入。
+- 实测：subApp `startup=1, rulesSel=2, ruleApplied=1`（RNP redux rule applied1，core 0）与 daily-recommend-history-30 loaded1/runtimeErrors0 同时成立；main reload 后 epoch 变化自动重新 hijack + 重注入；卸载 daily 后重新 hijack 再 no-match；关窗 loaded5 恢复。详见 [extra-hijack-evidence.md](extra-hijack-evidence.md)。
+- `npm test` 36 pass；`npm run check` / `check:links` 通过。待 bump `0.1.0-alpha.12`。
+
 ## Alpha 0.1.0-alpha.11（2026-12-21）
 
 多页面 injects（subApp / 其它 `/pub/*.html`）支持；继承 alpha.10 的 disabled hijack 过滤、BetterMV 二进制 CORS fetch、app.readConfig/writeConfig。

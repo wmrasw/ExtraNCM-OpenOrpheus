@@ -25,6 +25,7 @@ let extraTimer = null;
 let extraBusy = new Set();
 let extraScanning = false;
 let extraNoMatch = new Set();
+let extraHijackBusy = new Set();
 let pageEpoch = 0;
 let injected = false;
 let tickCount = 0;
@@ -739,6 +740,48 @@ function startExtraPageWatch() {
   log('extra page watch started');
 }
 
+async function buildExtraHijackSource(wc) {
+  let source = hijackConfig.startupSource || "window.__OO_STARTUP_PROBE__ = (window.__OO_STARTUP_PROBE__ || 0) + 1; window.__OO_STARTUP_READYSTATE__ = document.readyState;";
+  let disabledForHijack = [];
+  try {
+    const disabledRaw = await wc.executeJavaScript("(function(){try{var v=JSON.parse(localStorage.getItem(\"bnm-compat.disabledPlugins.v1\")||\"[]\");return Array.isArray(v)?v.filter(function(x){return typeof x===\"string\"}):[]}catch(e){return []}})()", true);
+    if (Array.isArray(disabledRaw)) disabledForHijack = disabledRaw;
+  } catch (e) { log('extra hijack disabled list read failed', String(e && e.stack || e)); }
+  const collected = collectManifestHijackRules(hijackConfig.clientVersion || readClientVersion(), disabledForHijack);
+  if (source.indexOf('__OO_HIJACK_RULES_JSON__') >= 0) source = source.split('__OO_HIJACK_RULES_JSON__').join(JSON.stringify(collected.rules));
+  return { source, collected, disabledForHijack };
+}
+
+async function installExtraStartupHijack(wc, url) {
+  if (!hijackConfig || !hijackConfig.enabled || hijackConfig.mode !== 'startup') return false;
+  if (extraHijackBusy.has(wc.id)) return false;
+  extraHijackBusy.add(wc.id);
+  try {
+    const built = await buildExtraHijackSource(wc);
+    wc.debugger.attach('1.3');
+    await hijackSend(wc, 'Page.enable', {}, 5000);
+    const added = await hijackSend(wc, 'Page.addScriptToEvaluateOnNewDocument', { source: built.source }, 5000);
+    log('extra page hijack script added', { wcId: wc.id, url: String(url || '').slice(0, 300), rules: built.collected.rules.length, skipped: built.collected.skipped.length, identifier: added && added.identifier || null, sourceLength: built.source.length });
+    let released = false;
+    const release = function () {
+      if (released) return; released = true;
+      try { if (wc.debugger.isAttached()) wc.debugger.detach(); } catch (e) {}
+      extraHijackBusy.delete(wc.id);
+      log('extra page hijack detached', { wcId: wc.id });
+    };
+    try { wc.once('did-finish-load', function () { setTimeout(release, 500); }); } catch (e) {}
+    setTimeout(release, 8000);
+    wc.reload();
+    log('extra page hijack reload', { wcId: wc.id, rules: built.collected.rules.length });
+    return true;
+  } catch (e) {
+    log('extra page hijack start error', { wcId: wc.id, url: String(url || '').slice(0, 300), error: String(e && e.stack || e) });
+    try { if (wc.debugger.isAttached()) wc.debugger.detach(); } catch (e2) {}
+    extraHijackBusy.delete(wc.id);
+    return false;
+  }
+}
+
 async function scanExtraPages() {
   if (!active || !injected) return;
   let mainWc = null; try { mainWc = findMainWebContents(); } catch {}
@@ -750,18 +793,25 @@ async function scanExtraPages() {
     let url = '';
     try { url = wc.getURL(); } catch { continue; }
     if (!isExtraPageUrl(url)) continue;
-    if (extraBusy.has(wc.id)) continue;
+    if (extraBusy.has(wc.id) || extraHijackBusy.has(wc.id)) continue;
     try {
       let prior = null;
       try { prior = await wc.executeJavaScript("(function(){var r=window.__EXTRANCM_OPENORPHEUS_RESULTS__;return r?{pagePath:r.pagePath||'',epoch:r.epoch==null?null:r.epoch}:null})()", true); } catch (e) {}
+      const hijackEnabled = !!(hijackConfig && hijackConfig.enabled && hijackConfig.mode === 'startup');
       if (prior && prior.pagePath) {
         if (prior.epoch === pageEpoch) continue;
         log('extra page epoch changed; reloading', { wcId: wc.id, oldEpoch: prior.epoch, pageEpoch: pageEpoch });
+        if (hijackEnabled && await installExtraStartupHijack(wc, url)) continue;
         try { wc.reload(); } catch (e) { log('extra page reload error', String(e && e.stack || e)); }
         continue;
       }
       let loading = true; try { loading = wc.isLoading(); } catch {}
       if (loading) continue;
+      if (hijackEnabled) {
+        let startupApplied = false;
+        try { startupApplied = !!(await wc.executeJavaScript("!!window.__OO_STARTUP_PROBE__", true)); } catch (e) {}
+        if (!startupApplied) { await installExtraStartupHijack(wc, url); continue; }
+      }
       const noMatchKey = wc.id + '|' + pageEpoch + '|' + url;
       if (extraNoMatch.has(noMatchKey)) continue;
       let script = null;
@@ -882,6 +932,7 @@ export async function activate(runtime) {
   extraBusy.clear();
   extraScanning = false;
   extraNoMatch.clear();
+  extraHijackBusy.clear();
   registerConfigBridge();
   await startControlBridge();
   injected = false;
@@ -916,6 +967,7 @@ export async function deactivate() {
   extraBusy.clear();
   extraScanning = false;
   extraNoMatch.clear();
+  extraHijackBusy.clear();
   if (hijackNoPauseTimer) { clearTimeout(hijackNoPauseTimer); hijackNoPauseTimer = null; }
   const wc = watchedWc;
   if (watchedWc && reloadListener) { try { watchedWc.removeListener('did-finish-load', reloadListener); } catch {} }

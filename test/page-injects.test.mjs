@@ -51,3 +51,12 @@ test('multi-page wiring: main gets page-aware bootstrap and extra webContents ar
   assert.match(main, /extra page epoch changed/);
   assert.match(pack, /'page-injects\.mjs'/);
 });
+
+test('extra page startup hijack wiring mirrors official per-target installHijack', () => {
+  const main = readFileSync(new URL('../plugin/main.mjs', import.meta.url), 'utf8');
+  assert.match(main, /async function installExtraStartupHijack/);
+  assert.match(main, /Page\.addScriptToEvaluateOnNewDocument/);
+  assert.match(main, /extra page hijack script added/);
+  assert.match(main, /__OO_STARTUP_PROBE__/);
+  assert.match(main, /if \(hijackEnabled && await installExtraStartupHijack/);
+});

@@ -11,6 +11,7 @@ import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
 import { buildConfigStatus } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE } from './extra-ncm-link.mjs';
+import { normalizeBootMaskSettings } from './boot-mask-config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // app.readConfig/writeConfig → <userData>/config.json (same relative location as official host config.json).
@@ -67,8 +68,16 @@ function readHijackConfig() {
     log('hijack config', { mode: 'startup', manifestRules: true, rules: collected.rules.length, skipped: collected.skipped.length, pluginErrors: collected.pluginErrors.length });
   } catch (e) { hijackConfig = null; log('hijack config error', String(e && e.stack || e)); }
 }
+function readBootMaskSettings() {
+  try {
+    const base = process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || '', 'AppData', 'Local');
+    const configPath = path.join(base, 'ExtraNCM', 'config.json');
+    const cfg = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    return normalizeBootMaskSettings(cfg && cfg['app.bootMask']);
+  } catch (e) { return normalizeBootMaskSettings(null); }
+}
 function readBootMaskSource() {
-  try { return fs.readFileSync(path.join(HERE, 'boot-mask.js'), 'utf8'); }
+  try { return 'window.__OO_BOOT_MASK_SETTINGS__ = ' + JSON.stringify(readBootMaskSettings()) + ';\n' + fs.readFileSync(path.join(HERE, 'boot-mask.js'), 'utf8'); }
   catch (e) { log('boot mask source read error', String(e && e.stack || e)); return ''; }
 }
 function hideBootMask(wc) {

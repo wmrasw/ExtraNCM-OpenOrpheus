@@ -20,6 +20,11 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## 未发布：boot-mask 设置（2026-12-22）
+
+- [x] `app.bootMask` 支持 enabled / 背景 / 文字 / 转圈色 / 背景图片 URL / fontFamily；OO 读取 host config 并在 pre-document source 中传入；实机 custom / disabled / reset。
+- [x] `npm test` 39 pass；未 bump 版本。
+
 ## Alpha 0.1.0-alpha.14（2026-12-22）
 
 - [x] OO main boot mask：首帧前深色遮罩 + 插件加载进度（`正在加载插件 n/N…`）；startup pre-document 注入、成功/失败/20s 兜底释放；实机 reload 1.275s 看到遮罩，3.411s 后隐藏。

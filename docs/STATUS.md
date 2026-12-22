@@ -2,6 +2,13 @@
 
 更新：2026-12-22
 
+## 未发布：boot-mask 设置（2026-12-22）
+
+- OO boot mask 读取 ExtraNCM 的 `app.bootMask`（`%LOCALAPPDATA%/ExtraNCM/config.json`）：`enabled`、`backgroundColor`、`textColor`、`spinnerColor`、`backgroundImage`、`fontFamily`；以 `window.__OO_BOOT_MASK_SETTINGS__` 随 pre-document source 注入。
+- 新增 `plugin/boot-mask-config.mjs`（归一化/默认值），并加入 `scripts/pack.mjs` RUNTIME_FILES。
+- 实机：自定义配色/data 图/字体 → 计算样式正确、history 0/5→5/5、hidden；`enabled=false` → 不创建遮罩；恢复默认 → visible→hidden，loaded5。
+- `npm test` 39 pass；`npm run check` / `check:links` 通过。未 bump 版本。
+
 ## Alpha 0.1.0-alpha.14（2026-12-22）
 
 OO main 页面启动遮罩：首帧前深色加载遮罩 + `正在加载插件 n/N…`，随 startup hijack pre-document 注入；成功/失败/20s 兜底释放。

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BOOT_MASK_DEFAULTS, normalizeBootMaskSettings } from '../plugin/boot-mask-config.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const main = readFileSync(join(root, 'plugin', 'main.mjs'), 'utf8');
@@ -20,4 +21,20 @@ test('OO main boot mask is pre-document, progress-driven, and safely released', 
   assert.ok(bootstrap.includes('bootMaskProgress(0)'));
   assert.ok((bootstrap.match(/bootMaskProgress\(pi \+ 1\)/g) || []).length >= 3);
   assert.ok(pack.includes("'boot-mask.js'"));
+  assert.ok(main.includes('__OO_BOOT_MASK_SETTINGS__'));
+  assert.ok(main.includes("app.bootMask"));
+  assert.ok(bootMask.includes('__OO_BOOT_MASK_SETTINGS__'));
+  assert.ok(bootMask.includes('opts.backgroundColor'));
+  assert.ok(bootMask.includes('opts.backgroundImage'));
+  assert.ok(bootMask.includes('opts.fontFamily'));
+  assert.ok(pack.includes("'boot-mask-config.mjs'"));
+});
+
+test('OO boot mask settings normalize safely from app.bootMask', () => {
+  assert.deepEqual(normalizeBootMaskSettings(null), { ...BOOT_MASK_DEFAULTS });
+  const good = { enabled: false, backgroundColor: '#112233', textColor: '#aabbcc', spinnerColor: '#ff8800', backgroundImage: 'https://example.com/bg.png', fontFamily: 'Microsoft YaHei' };
+  assert.deepEqual(normalizeBootMaskSettings(good), good);
+  assert.equal(normalizeBootMaskSettings({ backgroundColor: 'red', backgroundImage: 'javascript:alert(1)', fontFamily: 'x;color:red' }).backgroundColor, BOOT_MASK_DEFAULTS.backgroundColor);
+  assert.equal(normalizeBootMaskSettings({ backgroundImage: 'javascript:alert(1)' }).backgroundImage, '');
+  assert.equal(normalizeBootMaskSettings({ fontFamily: 'x;color:red' }).fontFamily, '');
 });

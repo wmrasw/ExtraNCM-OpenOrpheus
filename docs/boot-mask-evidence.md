@@ -5,3 +5,10 @@
 - 打包：`scripts/pack.mjs` RUNTIME_FILES 加入 `boot-mask.js`。
 - 实机：重启 OO 后 loaded5，mask hidden；强制 reload：1.275s 看到 `正在加载插件…`（visible），历史记录 0/5→1/5→2/5→3/5→4/5→5/5，3.411s 后 `hideReason=done` 并移除 DOM；之后 loaded5。截图 `runtime/oo-compat/screens/oo-boot-mask.png`。
 - 测试：`npm run check` 通过；`npm test` 38 pass；新增 `test/boot-mask.test.mjs`。未 bump 版本 / 未重新打包。
+
+
+## 后续（未发布，2026-12-22）：app.bootMask 设置
+
+- OO `plugin/main.mjs` 从 `%LOCALAPPDATA%/ExtraNCM/config.json` 读 `app.bootMask`，以 `window.__OO_BOOT_MASK_SETTINGS__` 注入；`plugin/boot-mask-config.mjs` 归一化。
+- 实机：自定义背景 #123456 / 文字 #ffffff / 转圈 #ff8800 / data 图 / Microsoft YaHei → 计算样式一致，history 0/5→5/5，3.4s 后 hidden；`enabled=false` 不创建遮罩（shownAt 0）；恢复默认后 visible→hidden、loaded5。详见主仓 [boot-mask-settings-evidence.md](../../NextNCM/docs/boot-mask-settings-evidence.md) 与 `runtime/bootmask-settings-smoke-oo.json`。
+- `npm test` 39 pass；未 bump 版本。

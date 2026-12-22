@@ -17,7 +17,7 @@ OO main 启动遮罩接入 ExtraNCM 管理器的 `app.bootMask` 外观设置。
 - `npm test` 39 pass；`npm run check` / `check:links` 通过。
 - OO 实机：custom 150% + bottom-right → 文案/spinner 中轴对齐（cy=607），spinner 在文字右侧，n/N 0/5→5/5，hidden 后 loaded5；背景模糊 blur(14px) + 压暗 rgba(0,0,0,0.35)。
 - 官方 + OO 实机：showSpinner=false 无转圈/无 img，n/N 继续更新；恢复默认后 spinner 恢复。
-- 本机升级 smoke：待验证后回填。
+- 本机升级 smoke（主仓 1.1.11 candidate）：clean alpha.14 zip → loaded5 基线，覆盖 alpha.15 zip 并重启 OO → adapter 0.1.0-alpha.15、loaded5/injected=true；默认 boot mask history 0/5→5/5 hidden。
 
 ## 资产
 

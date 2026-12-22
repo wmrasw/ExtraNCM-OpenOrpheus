@@ -12,6 +12,7 @@
 - 第四轮：bottom-right 用 content 包装并 align-items:center（文本/动画中轴对齐）；新增 backgroundBlur（blur14px）与 backgroundDim（35% 黑）开关；官方+OO 实机通过。
 - 第五轮：backgroundBlur/backgroundDim 仅在 backgroundImage 有效时启用；adapter normalize 无图强制 false，runtime dim 条件也要求 backgroundImage。
 - `npm test` 39 pass；`npm run check` / `check:links` 通过。
+- 本机升级 smoke（主仓 1.1.11 candidate）：clean alpha.14 zip → loaded5 基线，覆盖 alpha.15 zip 重启 → loaded5/injected=true、adapter 0.1.0-alpha.15、默认 boot mask history 0/5→5/5 hidden。
 - [x] 版本号 0.1.0-alpha.15 / 重新打包：73,684 B / 22 files / sha256 `4e95fd75…`。
 
 ## Alpha 0.1.0-alpha.14（2026-12-22）

@@ -20,6 +20,10 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## 未发布（boot mask，alpha.14 候选）
+
+- [x] OO main boot mask：首帧前深色遮罩 + 插件加载进度（`正在加载插件 n/N…`）；startup pre-document 注入、成功/失败/20s 兜底释放；实机 reload 1.275s 看到遮罩，3.411s 后隐藏。
+
 ## Alpha 0.1.0-alpha.13（2026-12-22）
 
 - [x] 版本 0.1.0-alpha.13 重新打包：68,955 B / 20 files / sha256 `188f19f7…`。

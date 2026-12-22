@@ -67,6 +67,13 @@ function readHijackConfig() {
     log('hijack config', { mode: 'startup', manifestRules: true, rules: collected.rules.length, skipped: collected.skipped.length, pluginErrors: collected.pluginErrors.length });
   } catch (e) { hijackConfig = null; log('hijack config error', String(e && e.stack || e)); }
 }
+function readBootMaskSource() {
+  try { return fs.readFileSync(path.join(HERE, 'boot-mask.js'), 'utf8'); }
+  catch (e) { log('boot mask source read error', String(e && e.stack || e)); return ''; }
+}
+function hideBootMask(wc) {
+  try { Promise.resolve(wc.executeJavaScript("window.__OO_BOOT_MASK__ && window.__OO_BOOT_MASK__.hide(); true", true)).catch(function () {}); } catch (e) {}
+}
 function hijackSend(wc, method, params, ms) {
   return Promise.race([
     wc.debugger.sendCommand(method, params),
@@ -133,6 +140,7 @@ async function startStartupProbe(wc) {
         hijackState.manifestRulesInjected = true; writeHijackState(); log("manifest hijack rules selected", hijackState.manifestRules);
       } catch (eCollect) { noteHijackError("collect manifest rules: " + String(eCollect && eCollect.stack || eCollect)); }
     }
+    source += '\n' + readBootMaskSource();
     const res = await hijackSend(wc, 'Page.addScriptToEvaluateOnNewDocument', { source: source }, 5000);
     hijackState.addScriptResult = res ? JSON.parse(JSON.stringify(res)) : null; hijackState.sourceLength = source.length; writeHijackState(); log('startup script added', hijackState.addScriptResult);
     hijackState.reloadAt = Date.now(); writeHijackState();
@@ -899,6 +907,10 @@ async function tick() {
   if (timer) { clearInterval(timer); timer = null; }
   const run = ++injectionRun;
   log('inject start', { run, url: wc.getURL(), scriptLength: script.length });
+  try {
+    const bootMaskSource = readBootMaskSource();
+    if (bootMaskSource) await wc.executeJavaScript(bootMaskSource, true);
+  } catch (e) { log('boot mask show error', String(e && e.stack || e)); }
   Promise.resolve().then(() => wc.executeJavaScript(script, true)).then((returned) => {
     let results = returned;
     if (typeof returned === 'string') { try { results = JSON.parse(returned); } catch {} }
@@ -915,7 +927,8 @@ async function tick() {
     }
     startExtraPageWatch();
     setTimeout(() => { try { Promise.resolve(wc.capturePage()).then((img) => { const png = img.toPNG(); const out = path.join(HERE, 'alpha-screen.png'); fs.writeFileSync(out, png); log('screenshot saved', { bytes: png.length, size: img.getSize() }); }).catch((e) => log('screenshot error', String(e && e.stack || e))); } catch (e) { log('screenshot call error', String(e)); } }, 2500);
-  }).catch((e) => { log('injection error', String(e && e.stack || e)); });
+    hideBootMask(wc);
+  }).catch((e) => { log('injection error', String(e && e.stack || e)); hideBootMask(wc); });
 }
 
 export async function activate(runtime) {

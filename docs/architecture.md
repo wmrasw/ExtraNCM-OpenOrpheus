@@ -16,6 +16,7 @@
 - `plugin/adapter-paths.mjs`：用户插件目录/解包目录（默认 `<Open Orpheus data>/extrancm-openorheus/`，支持 `OPEN_ORPHEUS_CUSTOM_DATA_DIR`）；
 - `plugin/hijack-builtins.json`：manifest hijack 的 builtin 规则数据；
 - `plugin/startup-hijack-template.js`：通过 `Page.addScriptToEvaluateOnNewDocument` 在页面脚本前运行的 hijack；
+- `plugin/boot-mask.js`：OO main 页面启动遮罩（`window.__OO_BOOT_MASK__`），随 startup hijack pre-document 源一起注入，bootstrap 按插件进度更新并在注入后释放；
 - 历史 PoC 记录/证据：主仓库 `docs/archive/open-orpheus-bnm-compat-2026-12/`。
 
 ## Hijack 机制（PoC 结论）

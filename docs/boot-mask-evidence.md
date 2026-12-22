@@ -1,0 +1,7 @@
+# OO main boot mask 证据（2026-12-22）
+
+- 目标：给 OO main 页面补官方同款加载遮罩；首帧前深色遮罩，加载期间显示 `正在加载插件 n/N…`，完成后淡出。
+- 实现：`plugin/boot-mask.js`（独立 IIFE，`window.__OO_BOOT_MASK__`，20s 兜底）；`plugin/main.mjs` 把其追加到 startup hijack 的 `Page.addScriptToEvaluateOnNewDocument` source，并在 bootstrap 前幂等补装、注入成功/失败后 `hideBootMask(wc)`；`plugin/bootstrap-multi.js` 按插件评估进度调用 `progress(done,total)`。
+- 打包：`scripts/pack.mjs` RUNTIME_FILES 加入 `boot-mask.js`。
+- 实机：重启 OO 后 loaded5，mask hidden；强制 reload：1.275s 看到 `正在加载插件…`（visible），历史记录 0/5→1/5→2/5→3/5→4/5→5/5，3.411s 后 `hideReason=done` 并移除 DOM；之后 loaded5。截图 `runtime/oo-compat/screens/oo-boot-mask.png`。
+- 测试：`npm run check` 通过；`npm test` 38 pass；新增 `test/boot-mask.test.mjs`。未 bump 版本 / 未重新打包。

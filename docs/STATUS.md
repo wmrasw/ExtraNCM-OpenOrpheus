@@ -2,6 +2,14 @@
 
 更新：2026-12-22
 
+## 未发布：OO main boot mask（2026-12-22）
+
+- [x] 新增 `plugin/boot-mask.js`：OO main 页面在首帧前显示深色加载遮罩；`bootstrap-multi.js` 按插件评估进度更新 `正在加载插件 n/N…`；main 注入成功/失败后 `hideBootMask(wc)`，20s 兜底。
+- [x] 经 startup hijack 的 `Page.addScriptToEvaluateOnNewDocument` 注入；无 startup hijack 时在 bootstrap 前幂等补装；extra page / pet-desktop 不显示。
+- [x] 实机：强制 reload 约 1.275s 见 visible；history 0/5→5/5；3.411s 后 `hideReason=done` 并移除 DOM；之后 loaded5。截图 `runtime/oo-compat/screens/oo-boot-mask.png`，详见 [boot-mask-evidence.md](boot-mask-evidence.md)。
+- [x] `npm test` 38 pass / `npm run check` 通过；`scripts/pack.mjs` RUNTIME_FILES 已加 `boot-mask.js`。
+- [ ] 未 bump 版本 / 未重新打包。
+
 ## Alpha 0.1.0-alpha.13（2026-12-22）
 
 - 问题：ExtraNCM/OO 的 extra-target hijack 会对 `route=pet-desktop` 窗口做 hijack 后 reload；该窗口 `modalReady`/runtime-input 为一次性握手，reload 后 `pendingInputs` 已空 → `rendererFailed missing-input` → 「宠物渲染失败」。官方 1.1.8 同复现。

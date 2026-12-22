@@ -592,6 +592,9 @@
     } catch (e) { out.mountFileTestError = String(e && e.stack || e); }
     var pluginInputs = Array.isArray(input.plugins) ? input.plugins : (input.slug ? [input] : []);
     out.pluginCount = pluginInputs.length;
+    var bootMask = window.__OO_BOOT_MASK__ || null;
+    function bootMaskProgress(done) { try { if (bootMask) bootMask.progress(done, pluginInputs.length); } catch (e) {} }
+    bootMaskProgress(0);
     out.preloadErrors = input.loadErrors || [];
     out.loadOrderInfo = input.loadOrderInfo || null;
     var loadedPlugins = window.loadedPlugins = window.loadedPlugins || Object.create(null);
@@ -723,8 +726,8 @@
     for (var pi = 0; pi < pluginInputs.length; pi++) {
       var pinput = pluginInputs[pi];
       var pslug = String(pinput.slug || ('plugin-' + pi));
-      if (disabledNow.indexOf(pslug) >= 0) { summaries.push({ index: pi, slug: pslug, name: pinput.name || pslug, version: pinput.version, skipped: 'disabled' }); continue; }
-      if (Object.prototype.hasOwnProperty.call(loadedPlugins, pslug)) { summaries.push({ index: pi, slug: pslug, name: pinput.name || pslug, version: pinput.version, skipped: 'duplicate-slug' }); continue; }
+      if (disabledNow.indexOf(pslug) >= 0) { summaries.push({ index: pi, slug: pslug, name: pinput.name || pslug, version: pinput.version, skipped: 'disabled' }); bootMaskProgress(pi + 1); continue; }
+      if (Object.prototype.hasOwnProperty.call(loadedPlugins, pslug)) { summaries.push({ index: pi, slug: pslug, name: pinput.name || pslug, version: pinput.version, skipped: 'duplicate-slug' }); bootMaskProgress(pi + 1); continue; }
       var rec = makePluginRecord(pinput, pi); rec.tracker = createCleanupTracker(pslug);
       records.push(rec); summaries.push(rec.summary); compat.records[pslug] = rec;
       try {
@@ -739,6 +742,7 @@
         if (rec.summary.loadedPluginsRegistered) compat.loadOrder.push(pslug);
         mark('source-evaluated', { slug: pslug });
       } catch (e) { rec.summary.sourceError = String(e && e.stack || e); }
+      bootMaskProgress(pi + 1);
     }
 
     var loadPromises = [];

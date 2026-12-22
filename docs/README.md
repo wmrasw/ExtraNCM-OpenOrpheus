@@ -8,6 +8,7 @@
 - [release-notes-0.1.0-alpha.12.md](release-notes-0.1.0-alpha.12.md)：0.1.0-alpha.12 发布说明（extra page startup hijack）
 - [extra-hijack-evidence.md](extra-hijack-evidence.md)：extra page startup hijack（subApp）实测
 - [page-injects-evidence.md](page-injects-evidence.md)：多页面 injects（subApp）支持与实测
+- [boot-mask-evidence.md](boot-mask-evidence.md)：OO main 启动遮罩（pre-document + 插件进度 + 安全释放）实测
 - [release-notes-0.1.0-alpha.10.md](release-notes-0.1.0-alpha.10.md)：0.1.0-alpha.10 发布说明（disabled hijack 过滤、BetterMV 二进制 fetch、app.readConfig/writeConfig）
 - [release-notes-0.1.0-alpha.9.md](release-notes-0.1.0-alpha.9.md)：0.1.0-alpha.9 发布说明（RNP 取色/进度条、reload hijack re-arm、comment-filter hijack 兼容）；
 - [rnp-display-evidence.md](rnp-display-evidence.md)：RNP 3.0.2 now-playing 歌词颜色/进度条缺失的封面 CORS 根因与修复、reload hijack 重新 arm 证据（2026-12-20）；

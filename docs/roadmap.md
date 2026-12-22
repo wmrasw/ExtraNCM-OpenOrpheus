@@ -29,6 +29,7 @@
 - [x] 第五轮：模糊/压暗需背景图 gate；normalize + UI disabled + 清空自动关。
 - [x] `npm test` 39 pass。
 - [x] 版本 0.1.0-alpha.15 重新打包：73,684 B / 22 files / sha256 `4e95fd75…`。
+- [x] tag / GitHub pre-release（v0.1.0-alpha.15 → `7b8f4b1`，zip sha256 `4e95fd75…`，2026-12-22T12:48:28Z）。
 
 ## Alpha 0.1.0-alpha.14（2026-12-22）
 

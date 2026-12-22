@@ -14,6 +14,7 @@
 - `npm test` 39 pass；`npm run check` / `check:links` 通过。
 - 本机升级 smoke（主仓 1.1.11 candidate）：clean alpha.14 zip → loaded5 基线，覆盖 alpha.15 zip 重启 → loaded5/injected=true、adapter 0.1.0-alpha.15、默认 boot mask history 0/5→5/5 hidden。
 - [x] 版本号 0.1.0-alpha.15 / 重新打包：73,684 B / 22 files / sha256 `4e95fd75…`。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.15（tag `v0.1.0-alpha.15` → `7b8f4b1`；zip 73,684 B / 22 files，sha256 `4e95fd75…`，发布于 2026-12-22T12:48:28Z）。
 
 ## Alpha 0.1.0-alpha.14（2026-12-22）
 

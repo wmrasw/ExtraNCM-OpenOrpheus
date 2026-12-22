@@ -1,6 +1,6 @@
 # ExtraNCM OpenOrpheus 0.1.0-alpha.15（2026-12-22）
 
-发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.15
+发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.15 （2026-12-22T12:48:28Z，tag `v0.1.0-alpha.15` → `7b8f4b1`）
 
 OO main 启动遮罩接入 ExtraNCM 管理器的 `app.bootMask` 外观设置。
 

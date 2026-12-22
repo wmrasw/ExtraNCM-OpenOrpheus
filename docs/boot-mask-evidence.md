@@ -28,3 +28,10 @@
 - 开关名「加载动画」；右下角改用 `flex-direction:row-reverse; justify-content:flex-start; align-items:flex-end`，文案在左、加载动画在最右并底对齐；新增 `scalePercent` 50–200%（默认100）缩放动画与文字。
 - OO 150% + bottom-right：fontSize 19.5px、spinner rect x987,w42（右边 1029 = innerWidth1057-28），text x841,w131，底边对齐；scroll 0/5→5/5、hidden、loaded5。截图 `runtime/oo-compat/screens/bootmask-v4-bottomright-150.png`。官方 150% 捕获 `正在加载插件 2/2…`。
 - 恢复默认 → scale 100、position center；config 验证通过。
+
+## 第四轮（未发布，2026-12-22）
+
+- bottom-right 用 content 行包裹（row-reverse）+ align-items:center 让文本与动画中轴对齐；mask justify/align flex-end。
+- 新增 `backgroundBlur`（背景层 blur(14px)+scale(1.08)）与 `backgroundDim`（rgba(0,0,0,0.35)）开关。
+- OO 150% 实机：spinner cy=607、text cy=607，bg filter=blur(14px), transform=matrix(1.08…), dim rgba(0,0,0,0.35)；截图 `runtime/oo-compat/screens/bootmask-v5-blur-dim-centered.png`。官方 cy=705 相同、content ai=center。
+- 恢复默认后 backgroundBlur=false, backgroundDim=false, position=center, scalePercent=100。

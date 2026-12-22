@@ -15,7 +15,7 @@
 
 - 适配器：`npm test` **37 pass**；`npm run check`、`check:links` 通过。
 - 实机 OO（补丁后重启）：持久化的小欧窗口自动恢复（uuid=GR2BYH），日志走完 PetRenderer mount → rendererReady → show window，无 extra hijack/reload、无「宠物渲染失败」toast；`petWindowCreated=true`、`visibility=visible`，截图可见小欧本体。
-- 本机升级 smoke：待验证后回填。
+- 本机升级 smoke（2026-12-22）：恢复 clean alpha.12 zip 作基线（loaded5）→ 覆盖 alpha.13 zip 并重启 OO → `adapter=0.1.0-alpha.13`、loaded5/error0、hijack applied1、pendingHijackRestart=[]；小欧 pet window 自动恢复存活、无「宠物渲染失败」toast。
 
 ## 资产
 

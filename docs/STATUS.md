@@ -10,7 +10,7 @@
 
 - [x] 版本号 0.1.0-alpha.13 / 重新打包：68,955 B / 20 files / sha256 `188f19f7…`。
 - [ ] 待发布：tag / GitHub pre-release。
-- [ ] 本机升级 smoke：待验证后回填。
+- [x] 本机升级 smoke：恢复 clean alpha.12 zip → loaded5，覆盖 alpha.13 zip 并重启 OO → adapter 0.1.0-alpha.13、loaded5/error0、hijack applied1、pendingHijackRestart=[]；小欧 pet window 自动恢复存活、无错误 toast（主仓 1.1.9）。
 
 ## Alpha 0.1.0-alpha.12（2026-12-21）
 

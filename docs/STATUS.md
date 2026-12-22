@@ -4,10 +4,11 @@
 
 ## 未发布：boot-mask 设置（2026-12-22）
 
-- OO boot mask 读取 ExtraNCM 的 `app.bootMask`（`%LOCALAPPDATA%/ExtraNCM/config.json`）：`enabled`、`backgroundColor`、`textColor`、`spinnerColor`、`backgroundImage`、`spinnerImage`、`fontFamily`、`showSpinner`、`position`；本地图片路径由 adapter 读成 data URL 后以 `window.__OO_BOOT_MASK_SETTINGS__` 随 pre-document source 注入。
+- OO boot mask 读取 ExtraNCM 的 `app.bootMask`（`%LOCALAPPDATA%/ExtraNCM/config.json`）：`enabled`、`backgroundColor`、`textColor`、`spinnerColor`、`backgroundImage`、`spinnerImage`、`fontFamily`、`showSpinner`、`position`、`scalePercent`；本地图片路径由 adapter 读成 data URL 后以 `window.__OO_BOOT_MASK_SETTINGS__` 随 pre-document source 注入。
 - 新增 `plugin/boot-mask-config.mjs`（归一化/默认值），并加入 `scripts/pack.mjs` RUNTIME_FILES。
 - 实机：自定义配色/data 图/字体 → 计算样式正确、history 0/5→5/5、hidden；`enabled=false` → 不创建遮罩；恢复默认 → visible→hidden，loaded5。
 - 扩展（第二轮）：本地 PNG/GIF 路径 + `showSpinner:false`（只隐藏转圈/动图，n/N 文案继续显示）；本地背景/GIF/bottom-right 先前实机通过；恢复默认后居中转圈与 n/N 恢复。
+- 第三轮：`加载动画` 文案；bottom-right 改 row-reverse，文案左、spinner 右并底对齐；`scalePercent` 50–200%（150% → fontSize19.5, spinner42×42, gap15；spinner rect 在文本右侧）。
 - `npm test` 39 pass；`npm run check` / `check:links` 通过。未 bump 版本。
 
 ## Alpha 0.1.0-alpha.14（2026-12-22）

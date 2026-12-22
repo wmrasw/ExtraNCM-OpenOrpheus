@@ -30,17 +30,22 @@ test('OO main boot mask is pre-document, progress-driven, and safely released', 
   assert.ok(bootMask.includes('opts.spinnerImage'));
   assert.ok(bootMask.includes("opts.position === 'bottom-right'"));
   assert.ok(bootMask.includes('opts.showSpinner !== false'));
+  assert.ok(bootMask.includes('opts.scalePercent'));
+  assert.ok(bootMask.includes('row-reverse'));
   assert.ok(!bootMask.includes('showProgress'));
   assert.ok(pack.includes("'boot-mask-config.mjs'"));
 });
 
 test('OO boot mask settings normalize safely from app.bootMask', () => {
   assert.deepEqual(normalizeBootMaskSettings(null), { ...BOOT_MASK_DEFAULTS });
-  const good = { enabled: false, backgroundColor: '#112233', textColor: '#aabbcc', spinnerColor: '#ff8800', backgroundImage: 'https://example.com/bg.png', spinnerImage: 'https://example.com/loading.gif', fontFamily: 'Microsoft YaHei', showSpinner: false, position: 'bottom-right' };
+  const good = { enabled: false, backgroundColor: '#112233', textColor: '#aabbcc', spinnerColor: '#ff8800', backgroundImage: 'https://example.com/bg.png', spinnerImage: 'https://example.com/loading.gif', fontFamily: 'Microsoft YaHei', showSpinner: false, position: 'bottom-right', scalePercent: 125 };
   assert.deepEqual(normalizeBootMaskSettings(good), good);
   const local = { ...good, backgroundImage: 'C:/Images/bg.png', spinnerImage: 'C:/Images/loading.gif' };
   assert.deepEqual(normalizeBootMaskSettings(local), local);
   assert.equal(isLocalBootMaskImagePath('C:/Images/bg.png'), true);
+  assert.equal(normalizeBootMaskSettings({ scalePercent: 500 }).scalePercent, 200);
+  assert.equal(normalizeBootMaskSettings({ scalePercent: 1 }).scalePercent, 50);
+  assert.equal(normalizeBootMaskSettings({ scalePercent: 'abc' }).scalePercent, 100);
   assert.equal(normalizeBootMaskSettings({ backgroundImage: 'C:/Images/bg.exe' }).backgroundImage, '');
   assert.equal(normalizeBootMaskSettings({ position: 'left' }).position, 'center');
   assert.equal(resolveBootMaskImages(local).backgroundImage.startsWith('data:image/'), false);

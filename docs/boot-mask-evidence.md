@@ -22,3 +22,9 @@
 - 恢复默认后 config `showSpinner:true, position:center, spinnerImage:""`；OO 重载 children=`STYLE,DIV,DIV`（转圈恢复）并 hidden、loaded5。
 - 截图 `runtime/oo-compat/screens/bootmask-settings-v2-preview.jpg`；证据 `runtime/bootmask-v3-smoke-oo.json` / `bootmask-v3-smoke-official.json`。
 - 测试：adapter 39 pass。
+
+## 第三轮（未发布，2026-12-22）
+
+- 开关名「加载动画」；右下角改用 `flex-direction:row-reverse; justify-content:flex-start; align-items:flex-end`，文案在左、加载动画在最右并底对齐；新增 `scalePercent` 50–200%（默认100）缩放动画与文字。
+- OO 150% + bottom-right：fontSize 19.5px、spinner rect x987,w42（右边 1029 = innerWidth1057-28），text x841,w131，底边对齐；scroll 0/5→5/5、hidden、loaded5。截图 `runtime/oo-compat/screens/bootmask-v4-bottomright-150.png`。官方 150% 捕获 `正在加载插件 2/2…`。
+- 恢复默认 → scale 100、position center；config 验证通过。

@@ -24,6 +24,7 @@
 
 - [x] 版本 0.1.0-alpha.13 重新打包：68,955 B / 20 files / sha256 `188f19f7…`。
 - [x] 本机升级 smoke：clean alpha.12 → alpha.13 覆盖并重启 → loaded5/error0、hijack1、小欧 pet window 自动恢复存活。
+- [x] tag / GitHub pre-release（v0.1.0-alpha.13 → `6ed64ac`，zip sha256 `188f19f7…`，2026-12-22T03:39:23Z）。
 
 - [x] pet-desktop extra hijack exclusion：`scanExtraPages()` 对 `route=pet-desktop` 直接跳过，避免 hijack reload 打断一次性 modalReady/runtime-input 握手；官方 1.1.8 同复现，主仓同步修 `isExtraTarget()`。
 

@@ -1,6 +1,6 @@
 # ExtraNCM OpenOrpheus 0.1.0-alpha.13（2026-12-22）
 
-发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.13
+发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.13 （2026-12-22T03:39:23Z）
 
 修复 pet-desktop 窗口被 extra-page hijack reload 打断的问题：`route=pet-desktop` 不再进入 subApp extra hijack/注入扫描，点击「唤醒」后「宠物渲染失败」不再出现。
 

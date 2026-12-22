@@ -6,10 +6,10 @@
 
 - 问题：ExtraNCM/OO 的 extra-target hijack 会对 `route=pet-desktop` 窗口做 hijack 后 reload；该窗口 `modalReady`/runtime-input 为一次性握手，reload 后 `pendingInputs` 已空 → `rendererFailed missing-input` → 「宠物渲染失败」。官方 1.1.8 同复现。
 - 修复：`plugin/page-injects.mjs` 新增 `isPetDesktopPageUrl()`；`plugin/main.mjs` 的 `scanExtraPages()` 在 URL 过滤后跳过 pet-desktop（不 attach/startup hijack/reload）；其它 `/pub/*.html` 保持。
-- 验证：`npm test` 37 pass；安装补丁并重启 OO，小欧 pet window 存活/可见并正常渲染（`petWindowCreated=true`, `visibility=visible`, 无 toast）。证据见主仓兼容记录第 24 轮与 `runtime/oo-compat/screens/pet-desktop-fixed.png`。待发布。
+- 验证：`npm test` 37 pass；安装补丁并重启 OO，小欧 pet window 存活/可见并正常渲染（`petWindowCreated=true`, `visibility=visible`, 无 toast）。证据见主仓兼容记录第 24 轮与 `runtime/oo-compat/screens/pet-desktop-fixed.png`。已发布。
 
 - [x] 版本号 0.1.0-alpha.13 / 重新打包：68,955 B / 20 files / sha256 `188f19f7…`。
-- [ ] 待发布：tag / GitHub pre-release。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.13（tag `v0.1.0-alpha.13` → `6ed64ac`；zip 68,955 B / 20 files，sha256 `188f19f7…`，发布于 2026-12-22T03:39:23Z）。
 - [x] 本机升级 smoke：恢复 clean alpha.12 zip → loaded5，覆盖 alpha.13 zip 并重启 OO → adapter 0.1.0-alpha.13、loaded5/error0、hijack applied1、pendingHijackRestart=[]；小欧 pet window 自动恢复存活、无错误 toast（主仓 1.1.9）。
 
 ## Alpha 0.1.0-alpha.12（2026-12-21）

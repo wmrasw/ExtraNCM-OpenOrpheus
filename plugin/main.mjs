@@ -11,7 +11,7 @@ import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
 import { buildConfigStatus } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE } from './extra-ncm-link.mjs';
-import { normalizeBootMaskSettings } from './boot-mask-config.mjs';
+import { normalizeBootMaskSettings, resolveBootMaskImages } from './boot-mask-config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // app.readConfig/writeConfig → <userData>/config.json (same relative location as official host config.json).
@@ -73,7 +73,7 @@ function readBootMaskSettings() {
     const base = process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || '', 'AppData', 'Local');
     const configPath = path.join(base, 'ExtraNCM', 'config.json');
     const cfg = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-    return normalizeBootMaskSettings(cfg && cfg['app.bootMask']);
+    return resolveBootMaskImages(normalizeBootMaskSettings(cfg && cfg['app.bootMask']));
   } catch (e) { return normalizeBootMaskSettings(null); }
 }
 function readBootMaskSource() {

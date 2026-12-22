@@ -12,3 +12,12 @@
 - OO `plugin/main.mjs` 从 `%LOCALAPPDATA%/ExtraNCM/config.json` 读 `app.bootMask`，以 `window.__OO_BOOT_MASK_SETTINGS__` 注入；`plugin/boot-mask-config.mjs` 归一化。
 - 实机：自定义背景 #123456 / 文字 #ffffff / 转圈 #ff8800 / data 图 / Microsoft YaHei → 计算样式一致，history 0/5→5/5，3.4s 后 hidden；`enabled=false` 不创建遮罩（shownAt 0）；恢复默认后 visible→hidden、loaded5。详见主仓 `docs/boot-mask-settings-evidence.md` 与 `runtime/bootmask-settings-smoke-oo.json`。
 - `npm test` 39 pass；未 bump 版本。
+
+
+## 第二轮（未发布，2026-12-22）
+
+- `app.bootMask` 新增 `spinnerImage`、`showProgress`、`position`；`backgroundImage`/`spinnerImage` 支持本地绝对路径（≤8MB，转 data URL）。
+- OO 实机：bg.png + loading.gif + showProgress=false + bottom-right → `justify-content:flex-end` / `align-items:flex-end` / `padding:0 28px 26px` / `<img>` data GIF / 文案 `正在加载插件…`（无 n/N）；1.2s visible、3.4s hidden、loaded5。官方实机同样捕获到底部右对齐、GIF img 与 data 背景。
+- 恢复默认后 config 为 `showProgress:true, position:center, spinnerImage:""`；OO 重载恢复 n/N 居中转圈并 hidden、loaded5。
+- 截图 `runtime/oo-compat/screens/bootmask-settings-v2-preview.jpg`；证据 `runtime/bootmask-v2-smoke-oo.json` / `bootmask-v2-smoke-official.json`。
+- 测试：adapter 39 pass。

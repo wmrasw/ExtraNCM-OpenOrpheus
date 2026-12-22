@@ -29,13 +29,14 @@ test('OO main boot mask is pre-document, progress-driven, and safely released', 
   assert.ok(bootMask.includes('opts.fontFamily'));
   assert.ok(bootMask.includes('opts.spinnerImage'));
   assert.ok(bootMask.includes("opts.position === 'bottom-right'"));
-  assert.ok(bootMask.includes('showProgress === false'));
+  assert.ok(bootMask.includes('opts.showSpinner !== false'));
+  assert.ok(!bootMask.includes('showProgress'));
   assert.ok(pack.includes("'boot-mask-config.mjs'"));
 });
 
 test('OO boot mask settings normalize safely from app.bootMask', () => {
   assert.deepEqual(normalizeBootMaskSettings(null), { ...BOOT_MASK_DEFAULTS });
-  const good = { enabled: false, backgroundColor: '#112233', textColor: '#aabbcc', spinnerColor: '#ff8800', backgroundImage: 'https://example.com/bg.png', spinnerImage: 'https://example.com/loading.gif', fontFamily: 'Microsoft YaHei', showProgress: false, position: 'bottom-right' };
+  const good = { enabled: false, backgroundColor: '#112233', textColor: '#aabbcc', spinnerColor: '#ff8800', backgroundImage: 'https://example.com/bg.png', spinnerImage: 'https://example.com/loading.gif', fontFamily: 'Microsoft YaHei', showSpinner: false, position: 'bottom-right' };
   assert.deepEqual(normalizeBootMaskSettings(good), good);
   const local = { ...good, backgroundImage: 'C:/Images/bg.png', spinnerImage: 'C:/Images/loading.gif' };
   assert.deepEqual(normalizeBootMaskSettings(local), local);

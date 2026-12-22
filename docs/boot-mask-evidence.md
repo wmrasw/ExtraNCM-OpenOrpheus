@@ -16,8 +16,9 @@
 
 ## 第二轮（未发布，2026-12-22）
 
-- `app.bootMask` 新增 `spinnerImage`、`showProgress`、`position`；`backgroundImage`/`spinnerImage` 支持本地绝对路径（≤8MB，转 data URL）。
-- OO 实机：bg.png + loading.gif + showProgress=false + bottom-right → `justify-content:flex-end` / `align-items:flex-end` / `padding:0 28px 26px` / `<img>` data GIF / 文案 `正在加载插件…`（无 n/N）；1.2s visible、3.4s hidden、loaded5。官方实机同样捕获到底部右对齐、GIF img 与 data 背景。
-- 恢复默认后 config 为 `showProgress:true, position:center, spinnerImage:""`；OO 重载恢复 n/N 居中转圈并 hidden、loaded5。
-- 截图 `runtime/oo-compat/screens/bootmask-settings-v2-preview.jpg`；证据 `runtime/bootmask-v2-smoke-oo.json` / `bootmask-v2-smoke-official.json`。
+- `app.bootMask` 新增 `spinnerImage`、`showSpinner`、`position`；`backgroundImage`/`spinnerImage` 支持本地绝对路径（≤8MB，转 data URL）。
+- 初版误把「显示加载进度条」做成 n/N 文案开关（`showProgress`）；已按用户澄清改为 `showSpinner`：false 只隐藏转圈/动图，n/N 文案继续更新。
+- OO 实机（`showSpinner:false` + spinnerImage 本地 GIF）：mask children=`STYLE,DIV`，无 img，history 0/5→5/5；1.2s visible、3.4s hidden、loaded5。官方实机（同设置）：children=`STYLE,DIV`，随后文本 `正在加载插件 0/2…`。
+- 恢复默认后 config `showSpinner:true, position:center, spinnerImage:""`；OO 重载 children=`STYLE,DIV,DIV`（转圈恢复）并 hidden、loaded5。
+- 截图 `runtime/oo-compat/screens/bootmask-settings-v2-preview.jpg`；证据 `runtime/bootmask-v3-smoke-oo.json` / `bootmask-v3-smoke-official.json`。
 - 测试：adapter 39 pass。

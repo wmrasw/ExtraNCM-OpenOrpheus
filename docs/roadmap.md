@@ -23,7 +23,7 @@
 ## 未发布：boot-mask 设置（2026-12-22）
 
 - [x] `app.bootMask` 支持 enabled / 背景 / 文字 / 转圈色 / 背景图片 / fontFamily；OO 读取 host config 并在 pre-document source 中传入；实机 custom / disabled / reset。
-- [x] 扩展：本地图片路径 / GIF spinner / showProgress 关闭 / bottom-right；官方与 OO 实机通过。
+- [x] 扩展：本地图片路径 / GIF spinner / showSpinner 关闭（n/N 保留）/ bottom-right；官方与 OO 实机通过。
 - [x] `npm test` 39 pass；未 bump 版本。
 
 ## Alpha 0.1.0-alpha.14（2026-12-22）

@@ -20,14 +20,15 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
-## 未发布：boot-mask 设置（2026-12-22）
+## Alpha 0.1.0-alpha.15（2026-12-22）
 
 - [x] `app.bootMask` 支持 enabled / 背景 / 文字 / 转圈色 / 背景图片 / fontFamily；OO 读取 host config 并在 pre-document source 中传入；实机 custom / disabled / reset。
 - [x] 扩展：本地图片路径 / GIF spinner / showSpinner 关闭（n/N 保留）/ bottom-right；官方与 OO 实机通过。
 - [x] 第三轮：加载动画文案、bottom-right 文案左+动画右、scalePercent 50–200%；官方与 OO 150% 实机通过。
 - [x] 第四轮：bottom-right 居中对齐 + 背景模糊 / 压暗开关；官方与 OO 实机通过。
 - [x] 第五轮：模糊/压暗需背景图 gate；normalize + UI disabled + 清空自动关。
-- [x] `npm test` 39 pass；未 bump 版本。
+- [x] `npm test` 39 pass。
+- [x] 版本 0.1.0-alpha.15 重新打包：73,684 B / 22 files / sha256 `4e95fd75…`。
 
 ## Alpha 0.1.0-alpha.14（2026-12-22）
 

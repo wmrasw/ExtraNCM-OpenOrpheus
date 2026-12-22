@@ -20,7 +20,7 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
-## 未发布（0.1.0-alpha.13 候选）
+## Alpha 0.1.0-alpha.13（2026-12-22）
 
 - [x] pet-desktop extra hijack exclusion：`scanExtraPages()` 对 `route=pet-desktop` 直接跳过，避免 hijack reload 打断一次性 modalReady/runtime-input 握手；官方 1.1.8 同复现，主仓同步修 `isExtraTarget()`。
 

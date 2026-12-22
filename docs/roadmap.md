@@ -26,6 +26,7 @@
 - [x] 扩展：本地图片路径 / GIF spinner / showSpinner 关闭（n/N 保留）/ bottom-right；官方与 OO 实机通过。
 - [x] 第三轮：加载动画文案、bottom-right 文案左+动画右、scalePercent 50–200%；官方与 OO 150% 实机通过。
 - [x] 第四轮：bottom-right 居中对齐 + 背景模糊 / 压暗开关；官方与 OO 实机通过。
+- [x] 第五轮：模糊/压暗需背景图 gate；normalize + UI disabled + 清空自动关。
 - [x] `npm test` 39 pass；未 bump 版本。
 
 ## Alpha 0.1.0-alpha.14（2026-12-22）

@@ -35,3 +35,8 @@
 - 新增 `backgroundBlur`（背景层 blur(14px)+scale(1.08)）与 `backgroundDim`（rgba(0,0,0,0.35)）开关。
 - OO 150% 实机：spinner cy=607、text cy=607，bg filter=blur(14px), transform=matrix(1.08…), dim rgba(0,0,0,0.35)；截图 `runtime/oo-compat/screens/bootmask-v5-blur-dim-centered.png`。官方 cy=705 相同、content ai=center。
 - 恢复默认后 backgroundBlur=false, backgroundDim=false, position=center, scalePercent=100。
+
+## 第五轮（未发布，2026-12-22）
+
+- `backgroundBlur` / `backgroundDim` 仅在有效 `backgroundImage` 时可为 true；adapter normalize 强制 gate，runtime dim layer 也检查 backgroundImage。
+- 主仓 UI 实机：无背景图 → 两 switch disabled；输入背景路径 → 启用；清空背景 → 自动 checked=false + disabled（未保存）。主仓/ adapter tests 247 / 39 pass。

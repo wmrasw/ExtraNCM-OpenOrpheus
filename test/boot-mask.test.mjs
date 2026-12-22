@@ -50,8 +50,10 @@ test('OO boot mask settings normalize safely from app.bootMask', () => {
   assert.equal(normalizeBootMaskSettings({ scalePercent: 500 }).scalePercent, 200);
   assert.equal(normalizeBootMaskSettings({ scalePercent: 1 }).scalePercent, 50);
   assert.equal(normalizeBootMaskSettings({ scalePercent: 'abc' }).scalePercent, 100);
-  assert.equal(normalizeBootMaskSettings({ backgroundBlur: true, backgroundDim: true }).backgroundBlur, true);
+  assert.equal(normalizeBootMaskSettings({ backgroundBlur: true, backgroundDim: true }).backgroundBlur, false);
   assert.equal(normalizeBootMaskSettings({ backgroundBlur: 1 }).backgroundBlur, false);
+  assert.equal(normalizeBootMaskSettings({ backgroundImage: 'https://example.com/bg.png', backgroundBlur: true, backgroundDim: true }).backgroundBlur, true);
+  assert.equal(normalizeBootMaskSettings({ backgroundImage: 'https://example.com/bg.png', backgroundBlur: true, backgroundDim: true }).backgroundDim, true);
   assert.equal(normalizeBootMaskSettings({ backgroundImage: 'C:/Images/bg.exe' }).backgroundImage, '');
   assert.equal(normalizeBootMaskSettings({ position: 'left' }).position, 'center');
   assert.equal(resolveBootMaskImages(local).backgroundImage.startsWith('data:image/'), false);

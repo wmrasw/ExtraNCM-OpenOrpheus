@@ -10,6 +10,7 @@
 - 扩展（第二轮）：本地 PNG/GIF 路径 + `showSpinner:false`（只隐藏转圈/动图，n/N 文案继续显示）；本地背景/GIF/bottom-right 先前实机通过；恢复默认后居中转圈与 n/N 恢复。
 - 第三轮：`加载动画` 文案；bottom-right 改 row-reverse，文案左、spinner 右；`scalePercent` 50–200%（150% → fontSize19.5, spinner42×42, gap15）。
 - 第四轮：bottom-right 用 content 包装并 align-items:center（文本/动画中轴对齐）；新增 backgroundBlur（blur14px）与 backgroundDim（35% 黑）开关；官方+OO 实机通过。
+- 第五轮：backgroundBlur/backgroundDim 仅在 backgroundImage 有效时启用；adapter normalize 无图强制 false，runtime dim 条件也要求 backgroundImage。
 - `npm test` 39 pass；`npm run check` / `check:links` 通过。未 bump 版本。
 
 ## Alpha 0.1.0-alpha.14（2026-12-22）

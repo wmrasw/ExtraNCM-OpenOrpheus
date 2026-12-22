@@ -20,9 +20,12 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
-## 未发布（boot mask，alpha.14 候选）
+## Alpha 0.1.0-alpha.14（2026-12-22）
 
 - [x] OO main boot mask：首帧前深色遮罩 + 插件加载进度（`正在加载插件 n/N…`）；startup pre-document 注入、成功/失败/20s 兜底释放；实机 reload 1.275s 看到遮罩，3.411s 后隐藏。
+- [x] 版本 0.1.0-alpha.14 重新打包：71,102 B / 21 files / sha256 `b935fd59…`。
+- [x] npm test 38 pass / check 通过；RUNTIME_FILES 加 boot-mask.js。
+- [x] 本机升级 smoke：clean alpha.13→alpha.14 覆盖重启，loaded5/injected、boot mask history 0/5→5/5 hidden（主仓 1.1.10）。
 
 ## Alpha 0.1.0-alpha.13（2026-12-22）
 

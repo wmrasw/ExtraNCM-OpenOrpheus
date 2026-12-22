@@ -2,13 +2,15 @@
 
 更新：2026-12-22
 
-## 未发布：OO main boot mask（2026-12-22）
+## Alpha 0.1.0-alpha.14（2026-12-22）
+
+OO main 页面启动遮罩：首帧前深色加载遮罩 + `正在加载插件 n/N…`，随 startup hijack pre-document 注入；成功/失败/20s 兜底释放。
 
 - [x] 新增 `plugin/boot-mask.js`：OO main 页面在首帧前显示深色加载遮罩；`bootstrap-multi.js` 按插件评估进度更新 `正在加载插件 n/N…`；main 注入成功/失败后 `hideBootMask(wc)`，20s 兜底。
 - [x] 经 startup hijack 的 `Page.addScriptToEvaluateOnNewDocument` 注入；无 startup hijack 时在 bootstrap 前幂等补装；extra page / pet-desktop 不显示。
 - [x] 实机：强制 reload 约 1.275s 见 visible；history 0/5→5/5；3.411s 后 `hideReason=done` 并移除 DOM；之后 loaded5。截图 `runtime/oo-compat/screens/oo-boot-mask.png`，详见 [boot-mask-evidence.md](boot-mask-evidence.md)。
 - [x] `npm test` 38 pass / `npm run check` 通过；`scripts/pack.mjs` RUNTIME_FILES 已加 `boot-mask.js`。
-- [ ] 未 bump 版本 / 未重新打包。
+- [x] 版本号 0.1.0-alpha.14 / 重新打包：71,102 B / 21 files / sha256 `b935fd59…`。
 
 ## Alpha 0.1.0-alpha.13（2026-12-22）
 

@@ -11,6 +11,7 @@ OO main 页面启动遮罩：首帧前深色加载遮罩 + `正在加载插件 n
 - [x] 实机：强制 reload 约 1.275s 见 visible；history 0/5→5/5；3.411s 后 `hideReason=done` 并移除 DOM；之后 loaded5。截图 `runtime/oo-compat/screens/oo-boot-mask.png`，详见 [boot-mask-evidence.md](boot-mask-evidence.md)。
 - [x] `npm test` 38 pass / `npm run check` 通过；`scripts/pack.mjs` RUNTIME_FILES 已加 `boot-mask.js`。
 - [x] 版本号 0.1.0-alpha.14 / 重新打包：71,102 B / 21 files / sha256 `b935fd59…`。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.14（tag `v0.1.0-alpha.14` → `f0d351d`；zip 71,102 B / 21 files，sha256 `b935fd59…`，发布于 2026-12-22T08:29:54Z）。
 
 ## Alpha 0.1.0-alpha.13（2026-12-22）
 

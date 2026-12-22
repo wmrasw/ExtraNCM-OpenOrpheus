@@ -1,6 +1,6 @@
 # ExtraNCM OpenOrpheus 0.1.0-alpha.14（2026-12-22）
 
-发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.14
+发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.14 （2026-12-22T08:29:54Z，tag `v0.1.0-alpha.14` → `f0d351d`）
 
 新增 OO main 页面启动遮罩：首帧前深色加载遮罩 + `正在加载插件 n/N…`，在启动/重载时覆盖原生界面与主题生效之间的闪变。
 

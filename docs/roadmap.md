@@ -26,6 +26,7 @@
 - [x] 版本 0.1.0-alpha.14 重新打包：71,102 B / 21 files / sha256 `b935fd59…`。
 - [x] npm test 38 pass / check 通过；RUNTIME_FILES 加 boot-mask.js。
 - [x] 本机升级 smoke：clean alpha.13→alpha.14 覆盖重启，loaded5/injected、boot mask history 0/5→5/5 hidden（主仓 1.1.10）。
+- [x] tag / GitHub pre-release（v0.1.0-alpha.14 → `f0d351d`，zip sha256 `b935fd59…`，2026-12-22T08:29:54Z）。
 
 ## Alpha 0.1.0-alpha.13（2026-12-22）
 

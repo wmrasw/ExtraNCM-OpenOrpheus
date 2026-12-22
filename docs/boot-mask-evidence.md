@@ -10,5 +10,5 @@
 ## 后续（未发布，2026-12-22）：app.bootMask 设置
 
 - OO `plugin/main.mjs` 从 `%LOCALAPPDATA%/ExtraNCM/config.json` 读 `app.bootMask`，以 `window.__OO_BOOT_MASK_SETTINGS__` 注入；`plugin/boot-mask-config.mjs` 归一化。
-- 实机：自定义背景 #123456 / 文字 #ffffff / 转圈 #ff8800 / data 图 / Microsoft YaHei → 计算样式一致，history 0/5→5/5，3.4s 后 hidden；`enabled=false` 不创建遮罩（shownAt 0）；恢复默认后 visible→hidden、loaded5。详见主仓 [boot-mask-settings-evidence.md](../../NextNCM/docs/boot-mask-settings-evidence.md) 与 `runtime/bootmask-settings-smoke-oo.json`。
+- 实机：自定义背景 #123456 / 文字 #ffffff / 转圈 #ff8800 / data 图 / Microsoft YaHei → 计算样式一致，history 0/5→5/5，3.4s 后 hidden；`enabled=false` 不创建遮罩（shownAt 0）；恢复默认后 visible→hidden、loaded5。详见主仓 `docs/boot-mask-settings-evidence.md` 与 `runtime/bootmask-settings-smoke-oo.json`。
 - `npm test` 39 pass；未 bump 版本。

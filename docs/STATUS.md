@@ -8,7 +8,7 @@
 - 本机以官方 0.22.4 x64 Setup 手动升级（sha256 `dd250f10…` 与 release 一致），app-0.22.3 → app-0.22.4；guard ok true / hostVersion 0.22.4 / control injected / loaded 5 / runtimeErrors [] / hijack applied 1。
 - `npm test` 39 pass；ExtraNCM 1.1.19 `npm test` 273 pass；`npm run check` / `check:links` 通过；详见 [open-orpheus-0.22.4-evidence.md](open-orpheus-0.22.4-evidence.md)。
 - [x] 版本号 0.1.0-alpha.16 / 重新打包：73,805 B / 22 files / sha256 `199c44f1…`。
-- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.16（zip 73,805 B / 22 files，sha256 `199c44f1…`）。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.16（tag `v0.1.0-alpha.16` → `86addfb`；zip 73,805 B / 22 files，sha256 `199c44f1…`，发布于 2026-12-25T16:06:17Z）。
 
 ## Alpha 0.1.0-alpha.15（2026-12-22）
 

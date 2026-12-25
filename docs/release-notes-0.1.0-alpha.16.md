@@ -1,6 +1,6 @@
 # ExtraNCM OpenOrpheus 0.1.0-alpha.16（2026-12-25）
 
-发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.16
+发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.16 （2026-12-25T16:06:17Z，tag `v0.1.0-alpha.16` → `86addfb`）
 
 适配 Open Orpheus 0.22.4（保留 0.22.3 兼容）。
 

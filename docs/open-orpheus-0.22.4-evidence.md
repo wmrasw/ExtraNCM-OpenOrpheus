@@ -20,3 +20,7 @@
 - `C:/Users/su/Documents/NextNCM-OpenOrpheus`：`npm test` 39 pass（含 0.22.3 与 0.22.4 两个 accepted host versions、未知 host fail closed）；`npm run check` / `check:links` 通过。
 - `C:/Users/su/Documents/NextNCM`：`npm test` 273 pass；`check` / `check:links` 通过。
 - 观察到的非阻塞噪声：bootstrap-multi 的自测固定尝试 mountFile `input.pluginPath + '/index.css'`；MaterialYouTheme 1.0.4 包里本来只有 main.js/manifest.json 没有 index.css → `mountFileTestError` / 一行 `bridge error`。不是 0.22.4 引入的 UI 错误，`runtimeErrors=[]`，5 插件 loaded。
+
+## 发布
+
+- 0.1.0-alpha.16 已发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.16（tag → `86addfb`，2026-12-25T16:06:17Z；zip 73,805 B / 22 files / sha256 `199c44f1…`）。

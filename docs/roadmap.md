@@ -25,7 +25,7 @@
 - [x] 版本守卫允许 0.22.3 / 0.22.4（Electron/client 固定），补 0.22.4 正向与未知版本 fail-closed 测试。
 - [x] 本机安装官方 0.22.4 x64 Setup，实机 guard/loaded5/injected/hijack 通过；adapter 39 + 主仓 273 测试通过，详见 [open-orpheus-0.22.4-evidence.md](open-orpheus-0.22.4-evidence.md)。
 - [x] 版本号 0.1.0-alpha.16 / 重新打包：73,805 B / 22 files / sha256 `199c44f1…`。
-- [x] tag / GitHub pre-release（v0.1.0-alpha.16）。
+- [x] tag / GitHub pre-release（v0.1.0-alpha.16 → `86addfb`，zip 73,805 B / 22 files，sha256 `199c44f1…`，发布于 2026-12-25T16:06:17Z）。
 
 ## Alpha 0.1.0-alpha.15（2026-12-22）
 

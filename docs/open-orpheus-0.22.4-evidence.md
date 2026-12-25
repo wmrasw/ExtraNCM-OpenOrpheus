@@ -3,7 +3,7 @@
 ## 变更
 
 - `plugin/version-guard.mjs`：`SUPPORTED_HOST_VERSIONS = ['0.22.3', '0.22.4']`，仍然严格校验 Electron 45.7.0 / client 3.1.44.205670；未知主机仍 fail closed。
-- 本机用 `node scripts/install-dev.mjs --force` 把 patched adapter（版号仍 0.1.0-alpha.15，未发 alpha.16）装到 OO 插件目录。
+- 本机先用 `node scripts/install-dev.mjs --force` 把 patched adapter（当时仍 alpha.15）装到 OO 插件目录；验证通过后已随 **0.1.0-alpha.16** 发布（guard 内容相同，见 release notes）。
 - 用官方 Open Orpheus 0.22.4 x64 Setup 升级：资产 sha256 `dd250f102ce10e77f7dadc407949da034c9359a8f723173d67ef3c2892e56114`，148,256,256 B，与 GitHub release 摘要一致。升级后 `AppData/Local/OpenOrpheus/app-0.22.3` 变为 `app-0.22.4`。
 
 ## 实机结果（升级后）

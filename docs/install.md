@@ -1,11 +1,11 @@
-# 安装与卸载（0.1.0-alpha.15）
+# 安装与卸载（0.1.0-alpha.16）
 
 > 当前没有 installer / 自动更新。alpha 通过 `npm run pack:alpha` 生成的 zip 分发；启用/停用仍由 **Manage Open Orpheus → Plugin Manager** 完成。
 > **Open Orpheus 只在启动时扫描插件目录**：安装或覆盖后必须完整退出并重新启动。
 
 ## 要求
 
-- Windows x64，已安装 **Open Orpheus 0.22.3**；
+- Windows x64，已安装 **Open Orpheus 0.22.3 或 0.22.4**；
 - 页面 payload 为 **3.1.44.205670**（版本守卫会拒绝其他版本）；
 - zip 安装不需要 Node.js；从源码构建/开发脚本需要 Node.js 20+；
 - 安装/更新前先关闭 Open Orpheus。
@@ -21,21 +21,21 @@ npm run pack:alpha
 
 产物在 `dist/`：
 
-- `extrancm-openorheus-0.1.0-alpha.15.zip`
-- `extrancm-openorheus-0.1.0-alpha.15.zip.sha256`
-- `extrancm-openorheus-0.1.0-alpha.15.manifest.json`
+- `extrancm-openorheus-0.1.0-alpha.16.zip`
+- `extrancm-openorheus-0.1.0-alpha.16.zip.sha256`
+- `extrancm-openorheus-0.1.0-alpha.16.manifest.json`
 
 可以先校 SHA-256：
 
 ```powershell
-Get-FileHash .\dist\extrancm-openorheus-0.1.0-alpha.15.zip -Algorithm SHA256
-Get-Content .\dist\extrancm-openorheus-0.1.0-alpha.15.zip.sha256
+Get-FileHash .\dist\extrancm-openorheus-0.1.0-alpha.16.zip -Algorithm SHA256
+Get-Content .\dist\extrancm-openorheus-0.1.0-alpha.16.zip.sha256
 ```
 
 安装步骤（确保 Open Orpheus 已完全退出）：
 
 ```powershell
-Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.1.0-alpha.15.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
+Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.1.0-alpha.16.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
 ```
 
 zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压后为：

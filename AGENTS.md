@@ -4,7 +4,7 @@
 
 - 本仓是 ExtraNCM 的 Open Orpheus 独立实验仓（pre-alpha），不进入 ExtraNCM 1.x 主线。
 - 主仓库 `wmrasw/ExtraNCM` 仅保留研究记录与 PoC 归档；不要在本仓任务中修改主仓库。
-- 目标环境：Open Orpheus 0.22.3 / Windows x64 / payload 3.1.44.205670。其他版本不支持。
+- 目标环境：Open Orpheus 0.22.3 / 0.22.4 / Windows x64 / payload 3.1.44.205670。其他版本不支持（0.22.4 支持为 2026-12-25 兼容验证，待发 alpha.16）。
 
 ## 边界
 

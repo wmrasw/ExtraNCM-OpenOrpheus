@@ -22,7 +22,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | Alpha 0.1.0-alpha.15（2026-12-22） |
-| 目标宿主 | Open Orpheus 0.22.3 / Electron 45.7.0 / Windows x64 |
+| 目标宿主 | Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64（0.22.4 已兼容验证，待发 alpha.16） |
 | 目标页面 payload | 3.1.44.205670 |
 | 可安装产物 | `dist/extrancm-openorheus-0.1.0-alpha.15.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
 | 支持承诺 | 无；API、文件位置、行为都可能变 |

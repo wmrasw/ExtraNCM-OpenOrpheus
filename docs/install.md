@@ -77,7 +77,7 @@ zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压
 
 | 字段 | 允许值 |
 | --- | --- |
-| hostVersion | `0.22.3` |
+| hostVersion | `0.22.3` 或 `0.22.4` |
 | electronVersion | `45.7.0` |
 | clientVersion | `3.1.44.205670` |
 

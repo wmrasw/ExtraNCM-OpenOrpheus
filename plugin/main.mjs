@@ -216,7 +216,7 @@ function readPluginInput(zipPath, index) {
   return { index, zipPath, zipName: path.basename(zipPath), slug, name: manifest.name || slug, version: manifest.version, manifest, code, file, entries };
 }
 
-// Open Orpheus 0.22.3 keeps its Chromium profile in <data>/userdata; adapter-owned data sits beside it at <data>/extrancm-openorheus.
+// Open Orpheus 0.22.3/0.22.4 keeps its Chromium profile in <data>/userdata; adapter-owned data sits beside it at <data>/extrancm-openorheus.
 function pluginInputDir() { return userPluginsDir({ env: process.env, userData: path.dirname(app.getPath('userData')) }); }
 function pluginUnpackedDir() { return adapterUnpackedDir({ env: process.env, userData: path.dirname(app.getPath('userData')) }); }
 
@@ -946,7 +946,8 @@ export async function activate(runtime) {
   log('activate', { pid: process.pid, app: guard.actual.hostVersion, electron: guard.actual.electronVersion, clientVersion: guard.actual.clientVersion, windows: BrowserWindow.getAllWindows().length, guard: guard.ok });
   if (!guard.ok) {
     log('activation refused: unsupported environment', { errors: guard.errors });
-    throw new Error('ExtraNCM OpenOrpheus is only validated on Open Orpheus ' + guard.supported.hostVersion + ' / Electron ' + guard.supported.electronVersion + ' / client ' + guard.supported.clientVersion + '. ' + guard.errors.join('; '));
+    const supportedHosts = (guard.supported.hostVersions || [guard.supported.hostVersion]).join(' / ');
+    throw new Error('ExtraNCM OpenOrpheus is only validated on Open Orpheus ' + supportedHosts + ' / Electron ' + guard.supported.electronVersion + ' / client ' + guard.supported.clientVersion + '. ' + guard.errors.join('; '));
   }
   active = true;
   activatedAt = Date.now();

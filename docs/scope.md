@@ -4,7 +4,7 @@
 
 ## In scope
 
-- Open Orpheus 0.22.3 / Electron 45.7.0 / Windows x64；
+- Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64；
 - 外部 main-realm 插件（现有 `plugin/` 基线）；
 - 已由 PoC 验证的插件子集：MaterialYouTheme 1.0.4、advanced-playbar 1.3.0、ncm-comment-filter 0.2.5、BGEnhanced 0.3.8、TinyNCM 1.0.3、daily-recommend-history-30 2.2.1；
 - RefinedNowPlayingNext 3.0.2：只有在未启用 AppleNowPlaying 时（实测冲突；两者 manifest 未声明对方，按主仓模型不由框架兜底）；

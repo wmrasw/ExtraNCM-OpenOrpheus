@@ -10,7 +10,7 @@
 
 - [x] 定义并实现最小 dev 安装/卸载入口：`scripts/install-dev.mjs` / `uninstall-dev.mjs`；只复制/删除 `plugin/`，不改 DB；启用走 Plugin Manager（[docs/install.md](install.md)）；
 - [x] 清理 lifecycle/ui 测试钩子和 fixture 输入路径；用户插件目录 + manifest 驱动 hijack 已接上（真实发布包仍未定义）；
-- [x] 版本守卫：只放行 Open Orpheus 0.22.3 / Electron 45.7.0 / client 3.1.44.205670；不匹配 `activate()` throw，不注册 bridge；
+- [x] 版本守卫：放行 Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / client 3.1.44.205670；不匹配 `activate()` throw，不注册 bridge；
 - [ ] （可选）按主仓模型展示插件的 `incompatibleWith` / `incompatible` 作者声明警告；不做强制互斥或核心特判。
 
 ## M1 — 受支持子集验收
@@ -19,6 +19,12 @@
 - [x] 6 个受支持插件的干净回归（`loaded 6`，仅已知 MaterialYou SecurityError）；
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
+
+## Open Orpheus 0.22.4 兼容（2026-12-25，待发 alpha.16）
+
+- [x] 版本守卫允许 0.22.3 / 0.22.4（Electron/client 固定），补 0.22.4 正向与未知版本 fail-closed 测试。
+- [x] 本机安装官方 0.22.4 x64 Setup，实机 guard/loaded5/injected/hijack 通过；adapter 39 + 主仓 273 测试通过，详见 [open-orpheus-0.22.4-evidence.md](open-orpheus-0.22.4-evidence.md)。
+- [ ] bump 0.1.0-alpha.16 / pack / 发布。
 
 ## Alpha 0.1.0-alpha.15（2026-12-22）
 

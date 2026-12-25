@@ -1,6 +1,13 @@
 # 状态
 
-更新：2026-12-22
+更新：2026-12-25
+
+## 0.22.4 兼容（2026-12-25，未发布）
+
+- 给版本守卫加第二条允许值：`hostVersions: [0.22.3, 0.22.4]`；Electron 45.7.0 / client 3.1.44.205670 不变；未知 host 仍 fail closed。
+- 本机以官方 0.22.4 x64 Setup 手动升级（sha256 `dd250f10…` 与 release 一致），app-0.22.3 → app-0.22.4；guard ok true / hostVersion 0.22.4 / control injected / loaded 5 / runtimeErrors [] / hijack applied 1。
+- 测：adapter `npm test` 39 pass、`npm run check` / `check:links`；ExtraNCM 1.1.19 `npm test` 273 pass；详见 [open-orpheus-0.22.4-evidence.md](open-orpheus-0.22.4-evidence.md)。
+- 未 bump 版本、未发布 alpha.16；当前 0.22.4 上装的是 alpha.15 版号的 dev patched adapter（guard 已支持）。
 
 ## Alpha 0.1.0-alpha.15（2026-12-22）
 

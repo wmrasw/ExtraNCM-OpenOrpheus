@@ -19,7 +19,7 @@
 
 - adapter `npm test` 40 pass（新增 env probe bootstrap 回归 1 条）；主仓 1.1.20 `npm test` 276 pass；`check` / `check:links` 通过。
 - OO 0.22.4 实机：guardOk true / loaded 5 / runtimeErrors [] / hijack applied1；`betterncm.env` 值正确且 `Object.isFrozen=true`；主界面 5 插件 loaded。
-- 官方 ExtraNCM 1.1.20 实机（source host + schema-showcase）：v2 ctx.env 与 v1 betterncm.env 均为 `framework:'extrancm',frameworkVersion:'1.1.20',host:'ncm',hostVersion:'3.1.44.205670'`。
+- 官方 ExtraNCM 1.1.20 实机（安装版，3 个已加载插件）：ctx.env 与 betterncm.env 均为 `framework:'extrancm',frameworkVersion:'1.1.20',host:'ncm',hostVersion:'3.1.44.205670'`。
 
 ## 资产
 

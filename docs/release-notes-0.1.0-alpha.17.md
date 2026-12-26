@@ -1,6 +1,6 @@
 # ExtraNCM OpenOrpheus 0.1.0-alpha.17（2026-12-26）
 
-发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.17
+发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.17 （2026-12-26T05:31:04Z，tag `v0.1.0-alpha.17` → `ae68192`）
 
 为 Open Orpheus 上的 v1 插件提供环境探测快照 `betterncm.env`（与主仓 1.1.20 的 `ctx.env` 同形状）。
 

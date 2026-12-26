@@ -7,7 +7,7 @@
 - v1 Open Orpheus 兼容层新增只读 `betterncm.env`：`framework:'extrancm'`、`frameworkVersion:适配层版本`、`host:'open-orpheus'`、`hostVersion:Open Orpheus 版本`、`adapterVersion`；`main.mjs` 将 `hostVersion: app.getVersion()` 传入 bootstrap。
 - 与主仓 1.1.20 的 `ctx.env` / `betterncm.env` 保持同一形状；adapter 测试 40 pass；主仓 276 pass。实机 OO 0.22.4：`betterncm.env = {framework:'extrancm',frameworkVersion:'0.1.0-alpha.17',host:'open-orpheus',hostVersion:'0.22.4',adapterVersion:'0.1.0-alpha.17'}`，Object.isFrozen=true，loaded 5。
 - [x] 版本号 0.1.0-alpha.17 / 重新打包：73,885 B / 22 files / sha256 `9debfa25…`。
-- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.17（zip 73,885 B / 22 files，sha256 `9debfa25…`）。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.17（tag `v0.1.0-alpha.17` → `ae68192`；zip 73,885 B / 22 files，sha256 `9debfa25…`，发布于 2026-12-26T05:31:04Z）。
 
 ## Alpha 0.1.0-alpha.16（2026-12-25）
 

@@ -24,7 +24,7 @@
 
 - [x] 环境探测：Open Orpheus v1 `betterncm.env`（framework/host/versions）与主仓 1.1.20 `ctx.env` 同形状；adapter 测试 40 pass、主仓 276 pass；实机 OO 0.22.4 env 正确。
 - [x] 版本号 0.1.0-alpha.17 / 重新打包：73,885 B / 22 files / sha256 `9debfa25…`。
-- [x] tag / GitHub pre-release（v0.1.0-alpha.17）。
+- [x] tag / GitHub pre-release（v0.1.0-alpha.17 → `ae68192`，zip 73,885 B / 22 files，sha256 `9debfa25…`，发布于 2026-12-26T05:31:04Z）。
 
 ## Alpha 0.1.0-alpha.16（2026-12-25）
 

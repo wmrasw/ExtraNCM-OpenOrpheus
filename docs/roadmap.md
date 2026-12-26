@@ -20,9 +20,11 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
-## 未发布 alpha.17（2026-12-26）
+## Alpha 0.1.0-alpha.17（2026-12-26）
 
-- [x] 环境探测：Open Orpheus v1 `betterncm.env`（framework/host/versions）与主仓 `ctx.env` 同步；adapter 测试 40 pass。
+- [x] 环境探测：Open Orpheus v1 `betterncm.env`（framework/host/versions）与主仓 1.1.20 `ctx.env` 同形状；adapter 测试 40 pass、主仓 276 pass；实机 OO 0.22.4 env 正确。
+- [x] 版本号 0.1.0-alpha.17 / 重新打包：73,885 B / 22 files / sha256 `9debfa25…`。
+- [x] tag / GitHub pre-release（v0.1.0-alpha.17）。
 
 ## Alpha 0.1.0-alpha.16（2026-12-25）
 

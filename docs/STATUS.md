@@ -2,6 +2,11 @@
 
 更新：2026-12-25
 
+## 未发布（2026-12-26 插件环境探测）
+
+- v1 Open Orpheus 兼容层新增只读 `betterncm.env`：`framework:'extrancm'`、`frameworkVersion:adaptor 版本`、`host:'open-orpheus'`、`hostVersion:Open Orpheus 版本`、`adapterVersion`；`main.mjs` 将 `hostVersion: app.getVersion()` 传入 bootstrap。
+- 配套主仓 `ctx.env`（v2）/ `betterncm.env`（v1）；adapter 测试 40 pass。
+
 ## Alpha 0.1.0-alpha.16（2026-12-25）
 
 - 兼容 Open Orpheus 0.22.4：`hostVersions: [0.22.3, 0.22.4]`；Electron 45.7.0 / client 3.1.44.205670 不变；未知 host 仍 fail closed。

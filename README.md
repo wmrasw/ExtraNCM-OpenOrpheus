@@ -27,6 +27,22 @@
 | 可安装产物 | `dist/extrancm-openorheus-0.1.0-alpha.16.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
 | 支持承诺 | 无；API、文件位置、行为都可能变 |
 
+## 环境探测（v1）
+
+v1 插件可读取只读快照 `betterncm.env`：
+
+```js
+{
+  framework: 'extrancm',
+  frameworkVersion: '0.1.0-alpha.16', // 本仓适配层版本
+  host: 'open-orpheus',
+  hostVersion: '0.22.4',
+  adapterVersion: '0.1.0-alpha.16'
+}
+```
+
+对象 `Object.freeze`；官方 ExtraNCM 的 `betterncm.env` 为同样形状，但 `host: 'ncm'`、`hostVersion` 为客户端版本。用于宿主差异分支，不替代能力 feature-detect。
+
 已从 PoC 验证的能力（不是本仓重新验证）：外部 main-realm 注入与 `betterncm` 基线、ncm 播放/seek、fs/fetch 桥、多插件加载/生命周期、配置宿主、cleanup、依赖排序、8 插件加载；hijack：startup pre-script + webpackJsonp accessor，manifest 版本门/URL 前缀/四种动作/builtin 展开；RNP now-playing + 55 行歌词。详见 [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) 与主仓 [landscape.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/framework/landscape.md) §8。
 
 ## Alpha 状态

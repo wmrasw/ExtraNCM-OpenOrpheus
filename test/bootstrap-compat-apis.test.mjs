@@ -81,3 +81,15 @@ test('app.readConfig/writeConfig bridge ops and defaults match official host con
   assert.match(main, /op === 'appConfigWrite'/);
   assert.match(main, /app\.getPath\('userData'\), APP_CONFIG_FILE_NAME/);
 });
+
+
+test('bootstrap exposes read-only env probe (framework=extrancm / host=open-orpheus)', () => {
+  assert.match(bootstrap, /var pluginEnv = Object\.freeze\(\{/);
+  assert.match(bootstrap, /framework: 'extrancm'/);
+  assert.match(bootstrap, /frameworkVersion: input\.adapterVersion \|\| null/);
+  assert.match(bootstrap, /host: 'open-orpheus'/);
+  assert.match(bootstrap, /hostVersion: input\.hostVersion \|\| null/);
+  assert.match(bootstrap, /adapterVersion: input\.adapterVersion \|\| null/);
+  assert.match(bootstrap, /utils: utils, env: pluginEnv/);
+  assert.match(main, /hostVersion: app\.getVersion\(\)/);
+});

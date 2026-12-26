@@ -20,6 +20,10 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## 未发布 alpha.17（2026-12-26）
+
+- [x] 环境探测：Open Orpheus v1 `betterncm.env`（framework/host/versions）与主仓 `ctx.env` 同步；adapter 测试 40 pass。
+
 ## Alpha 0.1.0-alpha.16（2026-12-25）
 
 - [x] 版本守卫允许 0.22.3 / 0.22.4（Electron/client 固定），补 0.22.4 正向与未知版本 fail-closed 测试。

@@ -580,6 +580,7 @@ function readBootstrap(pageUrl) {
   let adapterMeta = {}; try { adapterMeta = JSON.parse(fs.readFileSync(path.join(HERE, 'metadata.json'), 'utf8')); } catch {}
   const input = {
     clientVersion: readClientVersion(),
+    hostVersion: app.getVersion(),
     dataPath: app.getPath('userData'),
     pluginPath: first.pluginPath,
     pluginDirectory: loaded.directory,

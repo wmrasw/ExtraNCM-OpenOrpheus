@@ -553,7 +553,14 @@
       out.reactRenderTest = { ok: true, html: rtRoot.innerHTML.slice(0, 300) };
     } catch (e) { out.reactRenderTest = { error: String(e && e.stack || e).slice(0, 1500) }; }
     if (!window.APP_CONF) { try { window.APP_CONF = { appver: input.clientVersion || '3.1.44.205670', version: input.clientVersion || '3.1.44.205670', buildver: String(input.clientVersion || '').split('.').slice(-1)[0] || '' }; } catch (e) {} }
-    var betterncm = { version: 'bnm-compat-poc', ncm: ncm, app: app, utils: utils };
+    var pluginEnv = Object.freeze({
+      framework: 'extrancm',
+      frameworkVersion: input.adapterVersion || null,
+      host: 'open-orpheus',
+      hostVersion: input.hostVersion || null,
+      adapterVersion: input.adapterVersion || null
+    });
+    var betterncm = { version: 'bnm-compat-poc', ncm: ncm, app: app, utils: utils, env: pluginEnv };
     betterncm.fs = fileSystem;
     betterncm.host = { net: { fetch: hostNetFetch } };
     window.betterncm = betterncm;

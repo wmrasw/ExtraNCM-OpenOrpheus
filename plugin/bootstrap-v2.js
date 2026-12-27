@@ -5,6 +5,7 @@
   try { if (window.top !== window) return JSON.stringify({ skipped: 'not-top' }); } catch (e) { return JSON.stringify({ skipped: 'not-top' }); }
 
   var input = window.__EXTRANCM_V2_INPUT__ || { plugins: [] };
+  try { delete window.__EXTRANCM_V2_INPUT__; } catch (e) { try { window.__EXTRANCM_V2_INPUT__ = undefined; } catch (e2) {} }
   var state = window.__bnmCompatV2;
   if (!state || state.__inputEpoch !== input.epoch) state = window.__bnmCompatV2 = { loadedPlugins: {}, records: {}, __inputEpoch: input.epoch };
   var DISABLED_KEY = 'bnm-compat.disabledPlugins.v2';
@@ -166,6 +167,54 @@
     ctx.hasPermission = function (perm) { return Promise.resolve((ctx.manifest.permissions || []).indexOf(String(perm)) >= 0); };
     ctx.ncm = (window.betterncm && window.betterncm.ncm) || null;
     ctx.services = (window.betterncm && window.betterncm.services) || null;
+    function v2BridgeCall(op, args) {
+      try {
+        var b = window.__bnmCompatBridge;
+        if (!b || typeof b.request !== 'function') return Promise.reject(new Error('__bnmCompatBridge is not available'));
+        return Promise.resolve(b.request(op, args || []));
+      } catch (e) { return Promise.reject(e); }
+    }
+    function v2FsCall(op, payload) { return v2BridgeCall('v2Fs', [p.capability || '', op, payload || {}]); }
+    function bytesToBase64(bytes) {
+      var out = ''; var chunk = 0x8000;
+      for (var i = 0; i < bytes.length; i += chunk) out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      return btoa(out);
+    }
+    ctx.fs = {
+      readDir: function (path) { return v2FsCall('readDir', { path: path }); },
+      readFileText: function (path) { return v2FsCall('readFileText', { path: path }); },
+      writeFileText: function (path, text) { return v2FsCall('writeFileText', { path: path, content: text == null ? '' : String(text) }); },
+      readFile: function (path) {
+        return v2FsCall('readFileBase64', { path: path }).then(function (b64) {
+          var bin = atob(String(b64 || '')); var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new Blob([bytes]);
+        });
+      },
+      writeFile: function (path, data) {
+        return Promise.resolve().then(async function () {
+          var bytes = null;
+          if (typeof Blob !== 'undefined' && data instanceof Blob) { var ab = await data.arrayBuffer(); bytes = new Uint8Array(ab); }
+          else if (data instanceof ArrayBuffer) bytes = new Uint8Array(data);
+          else if (ArrayBuffer.isView(data)) bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+          if (!bytes) return false;
+          return v2FsCall('writeFileBase64', { path: path, base64: bytesToBase64(bytes) });
+        });
+      },
+      exists: function (path) { return v2FsCall('exists', { path: path }); },
+      mkdir: function (path) { return v2FsCall('mkdir', { path: path }); },
+      remove: function (path) { return v2FsCall('remove', { path: path }); },
+      unzip: function (zip, dest) { return v2FsCall('unzip', { zip: zip, dest: dest }); },
+      rename: function (path, dest) { return v2FsCall('rename', { path: path, dest: dest }); },
+      pickFile: function (options) { return v2BridgeCall('v2PickFile', [p.capability || '', options || {}]); }
+    };
+    ctx.http = { fetch: function (url, options) { return v2BridgeCall('v2NetFetch', [p.capability || '', Object.assign({}, options || {}, { url: String(url) })]); } };
+    ctx.local = { fetch: function (url, options) { return v2BridgeCall('v2LocalFetch', [p.capability || '', Object.assign({}, options || {}, { url: String(url) })]); } };
+    ctx.secrets = {
+      get: function (name) { return v2BridgeCall('v2Secrets', [p.capability || '', 'get', String(name)]).then(function (v) { return v == null ? null : v; }).catch(function () { return null; }); },
+      set: function (name, value) { return v2BridgeCall('v2Secrets', [p.capability || '', 'set', String(name), value == null ? null : String(value)]).then(function () { return true; }).catch(function () { return false; }); },
+      remove: function (name) { return v2BridgeCall('v2Secrets', [p.capability || '', 'remove', String(name)]).then(function () { return true; }).catch(function () { return false; }); }
+    };
     var eventOffs = [];
     ctx.events = {
       on: function (type, fn) { var off = addPlaybackEvent(type, fn); eventOffs.push(off); return off; },

@@ -40,13 +40,13 @@ function readJsonBody(req) {
 
 function slugIsValid(slug) { return typeof slug === 'string' && /^[A-Za-z0-9._-]{1,120}$/.test(slug); }
 
-export async function startControlServer({ adapterDir, adapterId, adapterVersion, getState, reloadMain, setPluginEnabled, openConfig, setPluginConfig, restartApp, uninstallPlugin, cleanupStorageKeys, log = () => {}, startedAt = new Date().toISOString() }) {
+export async function startControlServer({ adapterDir, adapterId, adapterVersion, getState, reloadMain, setPluginEnabled, openConfig, setPluginConfig, pluginSecrets, restartApp, uninstallPlugin, cleanupStorageKeys, log = () => {}, startedAt = new Date().toISOString() }) {
   const descriptorPath = path.join(adapterDir, CONTROL_FILE_NAME);
   const token = crypto.randomBytes(24).toString('hex');
   let port = 0;
   let stopping = false;
 
-  const capabilities = { reload: true, pluginToggle: true, pluginConfig: typeof openConfig === 'function', pluginConfigSave: typeof setPluginConfig === 'function', pluginUninstall: typeof uninstallPlugin === 'function', pluginStorageCleanup: typeof cleanupStorageKeys === 'function', restart: typeof restartApp === 'function' };
+  const capabilities = { reload: true, pluginToggle: true, pluginConfig: typeof openConfig === 'function', pluginConfigSave: typeof setPluginConfig === 'function', pluginSecrets: typeof pluginSecrets === 'function', pluginUninstall: typeof uninstallPlugin === 'function', pluginStorageCleanup: typeof cleanupStorageKeys === 'function', restart: typeof restartApp === 'function' };
   const server = http.createServer((req, res) => {
     Promise.resolve().then(async () => {
       const host = String(req.headers.host || '');
@@ -81,6 +81,18 @@ export async function startControlServer({ adapterDir, adapterId, adapterVersion
         if (!body.config || typeof body.config !== 'object' || Array.isArray(body.config)) { sendJson(res, 400, { ok: false, error: 'config must be an object' }); return; }
         const result = await setPluginConfig(body.slug, body.config);
         sendJson(res, 200, { ok: true, action: 'plugin-config', slug: body.slug, result: result || null });
+        return;
+      }
+      if (req.method === 'POST' && u.pathname === '/v1/actions/plugin-secrets') {
+        if (typeof pluginSecrets !== 'function') { sendJson(res, 501, { ok: false, error: 'v2 plugin secrets are not supported' }); return; }
+        const body = await readJsonBody(req);
+        if (!slugIsValid(body.slug)) { sendJson(res, 400, { ok: false, error: 'invalid slug' }); return; }
+        const op = String(body.op || '');
+        if (['list', 'set', 'remove'].indexOf(op) < 0) { sendJson(res, 400, { ok: false, error: 'invalid secrets op' }); return; }
+        if (op !== 'list' && (typeof body.name !== 'string' || !body.name || body.name.length > 200)) { sendJson(res, 400, { ok: false, error: 'invalid secret name' }); return; }
+        if (op === 'set' && body.value != null && String(body.value).length > 1024 * 1024) { sendJson(res, 400, { ok: false, error: 'secret value too large' }); return; }
+        const result = await pluginSecrets(body.slug, op, body.name, body.value);
+        sendJson(res, 200, { ok: true, action: 'plugin-secrets', slug: body.slug, result: result || null });
         return;
       }
       if (req.method === 'POST' && u.pathname === '/v1/actions/open-config') {

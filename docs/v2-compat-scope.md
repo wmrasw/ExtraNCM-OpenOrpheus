@@ -8,7 +8,7 @@
 - **不把主仓 `build/runtime.js` 直接注入 OO。** 采用 OO 原生的精简 v2 loader，继续走现有的 preload 桥（`__bnmCompatBridge`）；v1 路径保持原样。
 - **只在现有兼容层插件内加能力。** Open Orpheus 始终只安装 `com.wmrasw.extrancm-openorheus` 一个插件（一份 `metadata.json`、一个 main/preload realm）；v2 是同一插件的新 loader，不是第二个 OO 插件。
 - **v1 / v2 并行，不合流。** v1 扫描、`bootstrap-multi.js`、hijack、`window.__bnmCompat`、结果文件结构都不改；v2 使用独立的 manifest 记录、bootstrap 和 loaded 表。
-- **先做 `hello-v2` 最小闭环，再做 `theme-accent`。** 两者都不需要权限；在权限 host 服务（ticket / 路径约束 / 网络策略）完成前，带非空 `permissions` 的 v2 插件直接拒绝，不能假装放行。
+- **先做 `hello-v2` 最小闭环，再做 `theme-accent`。** 两者都不需要权限。权限 host 服务现已接 `files` / `net.fetch` / `local.net` / `secrets`（其余权限仍拒绝，见 [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)）。
 - **Windows-only。** 不做跨平台 fallback；可以直接用 Electron / Node API 与 Windows 路径习惯，不引入跨平台抽象。
 
 ## 1. 为什么不能直接复用主仓 v2 runtime
@@ -51,13 +51,13 @@
 - **身份/环境**：`ctx.slug`、`apiVersion: 2`、`ctx.ctx`、`ctx.manifest`、`ctx.target`、`ctx.env`（保持 OO 现有 `betterncm.env` 形状：`host:'open-orpheus'`、`frameworkVersion`=adapterVersion、`adapterVersion`）
 - **生命周期**：`plugin.onLoad(ctx)`（只等待/跟踪 onLoad，3s 上限）；`onAllPluginsLoaded(ctx)`、`onConfigChange(ctx, next)`、`onUnload`/`onDisable`、`onUninstall`、`ctx.dispose(fn)`。
 - **最小状态**：`ctx.storage.{get,set,remove}`（baseline，不需要 permission）、`ctx.config` 快照及 `getConfig/setConfig/saveConfig`。
-- **安全**：`ctx.hasPermission(name)`；M1 仅允许 `permissions: []`（例：hello-v2、theme-accent）。带权限的 manifest 报 `v2 permission not supported yet: ...` 而不加载。
+- **安全**：`ctx.hasPermission(name)`；M1 仅允许 `permissions: []`。后续 2026-12-27 已接 `files` / `net.fetch` / `local.net` / `secrets`；其余权限仍 blocked，见 [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)。
 - **不提供的成员保持 absent**：插件必须 feature-detect；不要造空壳 stub 让它误以为能用（`ctx.events` / `ctx.ncm` / `ctx.pages` / `ctx.layers` / `ctx.theme` 等往后放）。
 
 ### 3.3 重要策略（Phase 0 决定）
 
 - **`engines.extrancm`**：OO v2 loader 的兼容基线固定为 **ExtraNCM 1.1.21**（`1.x` 语义），`engines.api` 对照 `2.0`，`engines.ncm` 对照 OO 实际 payload `3.1.44.205670`。`ctx.env.frameworkVersion` 仍报 adapter 版本，不把两件事混在一起；`hello-v2` / `theme-accent` 的 `>=1.0.0` 会通过。
-- **权限**：M1 没有 ticket 绑定的 host 服务，所以只接受 `permissions: []`。后续给 v2 新建 ticket-bound bridge；不要给旧全局 `__bnmCompatBridge` 补权限判断（它对整页 JS 可见，无法代表插件身份）。
+- **权限**：M1 没有 ticket 绑定的 host 服务，所以只接受 `permissions: []`。后续 2026-12-27 实现：在既有 IPC 通道新增 v2-only ops，调用必须带 per-load random capability → slug → manifest 权限的 host 端检查；不是沙箱（旧 bridge 仍对页面可见）。
 - **v2 guard**：必须给 v2 插件传入被遮蔽的 `betterncm` / `betterncm_native` / `betterncmFetch`；直接 `window.betterncm` 仍可绕过，文档明确这是契约不是 sandbox。
 - **hijack**：M1 的 v2 manifest 若有 `hijacks`：不应用，记录 `unsupported`；不要让它走 v1 的 startup reload 路径。
 - **配置**：M1 只读 config 初始值（`plugin.<slug>` 或 schema 默认）；`onConfigChange` 订阅存在；M2 再接 `config.schema` 编辑/热更新。
@@ -75,7 +75,7 @@
 - [ ] 非法 v2 manifest（slug/version/entry/permission/slots）被拒绝且不影响其它插件；重复 slug 有明确错误。
 - [x] OO 主页面无新增 `runtimeErrors`；无 loopback HTTP、无 host token。
 
-明确不做：`ctx.theme`、`ctx.events`、`ctx.ncm`、`ctx.pages`、`ctx.layers`、文件/网络/secret/permission host 服务、`config.schema` 编辑 UI、extra page v2 注入。
+明确不做（M1 当时边界；后续已补 theme/events/ncm/config UI/files/net/local/secrets）：`ctx.pages`、`ctx.layers`、其余 permission host 服务、extra page v2 注入。
 
 ### M2：theme-accent + config.schema 最小闭环
 
@@ -86,7 +86,8 @@
 
 ### M3 及以后（先不展开）
 
-- ticket-bound v2 host 服务：`ctx.fs`（`plugin-data/<slug>` + 路径约束）、`ctx.http.fetch`（HTTPS 公网）、`ctx.local.fetch`、`ctx.secrets`、`ctx.hasPermission` 的 host 侧执行。
+- [x] capability-ticket host 服务：`ctx.fs`（`plugin-data/<slug>` + 路径约束）、`ctx.http.fetch`（HTTPS 公网）、`ctx.local.fetch`、`ctx.secrets`；见 [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)。
+- [ ] 其余权限：`helper.overlay` / `audio.fft` / `process.spawn` / `market.sources` / `client.launch` / `client.hijack`。
 - [x] 初版 `ctx.events` / `ctx.ncm`：用 OO 既有 v1 ncm snapshot helpers 500ms 轮询；见 [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)。
 - [ ] `ctx.pages` / `ctx.layers`：仍需在 OO 验证对应 DOM/store 结构。
 - `ctx.audio.openFFT` / `ctx.host.overlay` / `ctx.process.spawn` / `ctx.market` / `ctx.library` / `config.page` / `client.hijack` 等。

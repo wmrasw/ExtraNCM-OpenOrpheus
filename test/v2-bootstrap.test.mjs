@@ -60,10 +60,10 @@ test('v2 bootstrap: hello-v2 loads, ctx.config default renders DOM and onConfigC
   assert.deepEqual(Array.from(sandbox.window.__bnmCompatV2.getDisabledPlugins()), []);
 });
 
-test('v2 bootstrap: permission-bearing v2 plugin reports blocked error and does not evaluate', async () => {
+test('v2 bootstrap: unsupported v2 permission reports blocked error and does not evaluate', async () => {
   const { sandbox } = makeSandbox();
-  const rec = normalizeV2Manifest({ ...helloManifest, permissions: ['files'] });
-  const input = inputFor(rec); input.plugins[0].blockedError = 'v2 权限暂未支持: files';
+  const rec = normalizeV2Manifest({ ...helloManifest, permissions: ['audio.fft'] });
+  const input = inputFor(rec); input.plugins[0].blockedError = 'v2 权限暂未支持: audio.fft';
   input.plugins[0].code = 'throw new Error("should not run")';
   const out = await runBootstrap(input, sandbox);
   assert.equal(out.pluginResults[0].state, 'error');

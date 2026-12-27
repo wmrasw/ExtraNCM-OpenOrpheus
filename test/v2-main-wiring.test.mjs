@@ -41,4 +41,7 @@ test('v2 config save control route: plugin-config is wired to main and has capab
   assert.match(controlServer, /pluginConfigSave: typeof setPluginConfig === 'function'/);
   assert.match(main, /getAppConfigStore\(\)\.write\('plugin\.' \+ slug, undefined\)/);
   assert.match(main, /appConfigCleared/);
+  assert.match(main, /function resolveV2Capability\(capability, permission\)/);
+  assert.match(main, /p\.capability = randomBytes\(16\)\.toString\('hex'\)/);
+  assert.match(main, /resolveV2Capability\(args\[0\], 'files'\)/);
 });

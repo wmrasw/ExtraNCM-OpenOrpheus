@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { exec as childProcessExec } from 'node:child_process';
 import { readZipEntries, unzipToDirectory } from './zip-utils.mjs';
@@ -8,7 +9,10 @@ import { createAppConfigStore } from './app-config.mjs';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, ipcMain, dialog, shell, webContents, globalShortcut } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
-import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
+import { userPluginsDir, adapterUnpackedDir, adapterDataRoot } from './adapter-paths.mjs';
+import { createNetProxy, createLocalNetProxy } from './v2-net.mjs';
+import { normalizeAccept, extensionAllowed, normalizeMaxBytes } from './v2-pick.mjs';
+import { createV2FsService, createV2SecretStore, OO_V2_SUPPORTED_PERMISSIONS, unsupportedV2Permissions, assertV2Slug } from './v2-host-services.mjs';
 import { buildConfigStatus } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE, readExtraNcmManagerHint, readExtraNcmRuntime } from './extra-ncm-link.mjs';
@@ -19,6 +23,33 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 // app.readConfig/writeConfig → <userData>/config.json (same relative location as official host config.json).
 const APP_CONFIG_FILE_NAME = 'config.json';
 let appConfigStore = null;
+let v2FsService = null;
+let v2Secrets = null;
+let v2NetFetch = null;
+let v2LocalNetFetch = null;
+let v2PermissionSnapshot = new Map();
+let v2CapabilitySnapshot = new Map();
+let v2PickerBusy = false;
+function v2DataRoot() { return path.join(adapterDataRoot({ env: process.env, userData: path.dirname(app.getPath('userData')) }), 'extrancm-openorheus'); }
+function getV2FsService() { if (!v2FsService) v2FsService = createV2FsService(path.join(v2DataRoot(), 'plugin-data')); return v2FsService; }
+function getV2Secrets() { if (!v2Secrets) v2Secrets = createV2SecretStore(path.join(v2DataRoot(), 'secrets.json')); return v2Secrets; }
+function getV2NetFetch() { if (!v2NetFetch) v2NetFetch = createNetProxy({}); return v2NetFetch; }
+function getV2LocalNetFetch() { if (!v2LocalNetFetch) v2LocalNetFetch = createLocalNetProxy({}); return v2LocalNetFetch; }
+function requireV2Permission(slug, permission) {
+  const safe = assertV2Slug(slug);
+  const perms = v2PermissionSnapshot.get(safe);
+  if (!perms) throw new Error('未知或未加载的 v2 插件: ' + safe);
+  if (perms.indexOf(permission) < 0) throw new Error('v2 插件未声明权限 ' + permission + ': ' + safe);
+  return safe;
+}
+function resolveV2Capability(capability, permission) {
+  const safe = String(capability == null ? '' : capability);
+  const slug = safe ? v2CapabilitySnapshot.get(safe) : null;
+  if (!slug) throw new Error('v2 插件能力票据无效');
+  const perms = v2PermissionSnapshot.get(slug) || [];
+  if (perms.indexOf(permission) < 0) throw new Error('v2 插件未声明权限 ' + permission + ': ' + slug);
+  return slug;
+}
 function getAppConfigStore() { if (!appConfigStore) appConfigStore = createAppConfigStore(path.join(app.getPath('userData'), APP_CONFIG_FILE_NAME)); return appConfigStore; }
 const LOG_FILE = path.join(HERE, 'alpha.log');
 const RESULTS_FILE = path.join(HERE, 'alpha-results.json');
@@ -361,6 +392,7 @@ async function startControlBridge() {
       reloadMain: controlReloadMain,
       setPluginEnabled: controlSetPluginEnabled,
       setPluginConfig: controlSetV2PluginConfig,
+      pluginSecrets: controlV2SecretAction,
       openConfig: controlOpenConfig,
       uninstallPlugin: controlUninstallPlugin,
       cleanupStorageKeys: controlCleanupStorageKeys,
@@ -413,6 +445,14 @@ async function controlSetV2PluginConfig(slug, config) {
   return { ok: true, slug, config, loaded: res.notLoaded !== true };
 }
 
+function controlV2SecretAction(slug, op, name, value) {
+  const safe = requireV2Permission(slug, 'secrets');
+  if (op === 'list') return { ok: true, keys: getV2Secrets().list(safe) };
+  if (op === 'set') { if (typeof name !== 'string' || !name) throw new Error('缺少密钥名'); getV2Secrets().set(safe, name, String(value == null ? '' : value)); return { ok: true, name, saved: true }; }
+  if (op === 'remove') { if (typeof name !== 'string' || !name) throw new Error('缺少密钥名'); getV2Secrets().remove(safe, name); return { ok: true, name, removed: true }; }
+  throw new Error('未知 secrets 操作: ' + String(op || ''));
+}
+
 async function controlSetPluginEnabled(slug, enabled) {
   if (!active) throw new Error('适配器未激活');
   if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
@@ -456,12 +496,16 @@ async function controlUninstallPlugin(slug, keepData) {
     const v2script = "(async()=>{const c=window.__bnmCompatV2;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'v2 兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ", " + JSON.stringify(keepData === true) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
     const v2res = await wc.executeJavaScript(v2script, true);
     if (!v2res || v2res.ok !== true) throw new Error((v2res && v2res.error) || 'v2 插件状态清理失败');
-    let appConfigCleared = false;
+    let appConfigCleared = false, v2DataCleared = false, v2SecretsCleared = false;
     if (keepData !== true) {
       try { getAppConfigStore().write('plugin.' + slug, undefined); appConfigCleared = true; }
       catch (e) { log('v2 plugin app config cleanup error', String(e && e.stack || e)); }
+      try { getV2FsService().clear(slug); v2DataCleared = true; }
+      catch (e) { log('v2 plugin data cleanup error', String(e && e.stack || e)); }
+      try { getV2Secrets().removeNamespace(slug); v2SecretsCleared = true; }
+      catch (e) { log('v2 plugin secrets cleanup error', String(e && e.stack || e)); }
     }
-    log('control: v2 plugin uninstall cleanup', { slug, keepData: keepData === true, hooks: v2res.uninstallHookCount || 0, unloaded: !!v2res.unloaded, removedKeys: Array.isArray(v2res.removedKeys) ? v2res.removedKeys.length : 0, appConfigCleared });
+    log('control: v2 plugin uninstall cleanup', { slug, keepData: keepData === true, hooks: v2res.uninstallHookCount || 0, unloaded: !!v2res.unloaded, removedKeys: Array.isArray(v2res.removedKeys) ? v2res.removedKeys.length : 0, appConfigCleared, v2DataCleared, v2SecretsCleared });
     return v2res;
   }
   const script = "(async()=>{const c=window.__bnmCompat;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ", " + JSON.stringify(keepData === true) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
@@ -696,6 +740,8 @@ function readV2Config(rec) {
 }
 
 function readV2Bootstrap() {
+  v2PermissionSnapshot = new Map();
+  v2CapabilitySnapshot = new Map();
   const loaded = readV2PluginInputs();
   if (!loaded.list.length) { try { fs.rmSync(RESULTS_V2_FILE, { force: true }); } catch (e) {} return ''; }
   const ordered = sortPluginInputs(loaded.list).order;
@@ -703,7 +749,8 @@ function readV2Bootstrap() {
   const clientVersion = readClientVersion();
   const plugins = ordered.map((p) => {
     let blockedError = null;
-    if (Array.isArray(p.permissions) && p.permissions.length) blockedError = 'v2 权限暂未支持: ' + p.permissions.join(', ');
+    const unsupportedPerms = unsupportedV2Permissions(p.permissions);
+    if (unsupportedPerms.length) blockedError = 'v2 权限暂未支持: ' + unsupportedPerms.join(', ');
     else blockedError = engineErrorForV2(p, clientVersion);
     return {
       slug: p.slug, name: p.name, version: p.version, type: p.type, slots: p.slots,
@@ -712,6 +759,8 @@ function readV2Bootstrap() {
       config: readV2Config(p), code: p.code, entry: p.entry, file: p.file, pluginPath: p.pluginPath, blockedError,
     };
   });
+  v2PermissionSnapshot = new Map(plugins.map((p) => [p.slug, Array.isArray(p.permissions) ? p.permissions.slice() : []]));
+  for (const p of plugins) { p.capability = randomBytes(16).toString('hex'); v2CapabilitySnapshot.set(p.capability, p.slug); }
   const input = { adapterVersion: String(meta.version || ''), hostVersion: app.getVersion(), clientVersion, epoch: pageEpoch, plugins, errors: loaded.errors };
   let guardSource = '';
   try { guardSource = fs.readFileSync(path.join(HERE, 'v2-compat-guard.js'), 'utf8'); } catch (e) { log('v2 guard source missing', String(e && e.message || e)); }
@@ -780,6 +829,26 @@ function bridgePath(value) {
   return value;
 }
 
+async function v2PickFile(slug, payload) {
+  if (v2PickerBusy) throw new Error('已有文件选择框打开');
+  v2PickerBusy = true;
+  try {
+    const accept = normalizeAccept(payload && payload.accept);
+    const maxBytes = normalizeMaxBytes(payload && payload.maxBytes);
+    const options = { properties: ['openFile'] };
+    if (!accept.all) options.filters = [{ name: '支持的文件', extensions: Array.from(accept.extensions) }];
+    const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+    const res = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    const selected = !res.canceled && res.filePaths && res.filePaths[0] ? res.filePaths[0] : '';
+    if (!selected) throw new Error('未选择文件');
+    let st; try { st = fs.statSync(selected); } catch (e) { throw new Error('无法读取所选文件'); }
+    if (!st.isFile()) throw new Error('所选路径不是文件');
+    if (!extensionAllowed(selected, accept)) throw new Error('文件类型不在 accept 中');
+    if (st.size > maxBytes) throw new Error('文件超过大小上限');
+    return getV2FsService().importPickedFile(slug, selected, path.basename(selected));
+  } finally { v2PickerBusy = false; }
+}
+
 async function handleBridge(_event, payload) {
   const op = payload && typeof payload.op === 'string' ? payload.op : '';
   const args = payload && Array.isArray(payload.args) ? payload.args : [];
@@ -798,6 +867,35 @@ async function handleBridge(_event, payload) {
     const outHeaders = {};
     try { res.headers.forEach((v, k) => { outHeaders[k] = v; }); } catch {}
     return { ok: res.ok, status: res.status, headers: outHeaders, size: buf.length, bodyBase64: buf.toString('base64'), url: res.url || target };
+  }
+  if (op === 'v2Fs') {
+    const slug = resolveV2Capability(args[0], 'files');
+    const action = String(args[1] || '');
+    const payload = args[2] && typeof args[2] === 'object' && !Array.isArray(args[2]) ? args[2] : {};
+    return getV2FsService().run(slug, action, payload);
+  }
+  if (op === 'v2NetFetch' || op === 'v2LocalFetch') {
+    const perm = op === 'v2LocalFetch' ? 'local.net' : 'net.fetch';
+    const slug = resolveV2Capability(args[0], perm);
+    const input = args[1] && typeof args[1] === 'object' && !Array.isArray(args[1]) ? Object.assign({}, args[1]) : {};
+    if (input.savePath || input.allowSavePath) throw new Error('savePath 不允许由插件指定');
+    delete input.slug;
+    return await (op === 'v2LocalFetch' ? getV2LocalNetFetch() : getV2NetFetch())(input);
+  }
+  if (op === 'v2Secrets') {
+    const slug = resolveV2Capability(args[0], 'secrets');
+    const action = String(args[1] || '');
+    const name = args[2];
+    const value = args[3];
+    if (action === 'get') return getV2Secrets().get(slug, name);
+    if (action === 'set') return getV2Secrets().set(slug, name, value);
+    if (action === 'remove') return getV2Secrets().remove(slug, name);
+    if (action === 'list') return getV2Secrets().list(slug);
+    throw new Error('未知 secrets 操作: ' + action);
+  }
+  if (op === 'v2PickFile') {
+    const slug = resolveV2Capability(args[0], 'files');
+    return await v2PickFile(slug, args[1] || {});
   }
   if (op === 'appConfigRead') {
     const key = args[0] == null ? '' : String(args[0]);
@@ -901,7 +999,7 @@ function summarizeBridgeResult(result) {
 function registerBridge() {
   if (bridgeRegistered) return;
   ipcMain.handle(BRIDGE_CHANNEL, async (event, payload) => {
-    try { const result = await handleBridge(event, payload); log('bridge ok', { op: payload && payload.op, result: summarizeBridgeResult(result) }); return result; }
+    try { const result = await handleBridge(event, payload); if (payload && payload.op === 'v2Secrets') log('bridge ok', { op: 'v2Secrets', result: '[redacted]' }); else log('bridge ok', { op: payload && payload.op, result: summarizeBridgeResult(result) }); return result; }
     catch (e) { log('bridge error', { op: payload && payload.op, error: String(e && e.stack || e) }); throw e; }
   });
   syncBridgeListener = (event, payload) => handleSyncBridge(event, payload);

@@ -1,9 +1,10 @@
 # 文档索引
 
+- [open-manager-hint-evidence.md](open-manager-hint-evidence.md)：OO 配置页「打开管理器」在 host 未运行时从 manager-link 找 launcher（2026-12-27）
 - [zero-plugin-injection-evidence.md](zero-plugin-injection-evidence.md)：空 v1 插件目录不应阻断兼容层注入（2026-12-27）
 - [manager-hotkey-fallback.md](manager-hotkey-fallback.md)：OO-only 启动时管理器热键 fallback + host handoff（2026-12-27）
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
-- [release-notes-0.1.0-alpha.18.md](release-notes-0.1.0-alpha.18.md)：0.1.0-alpha.18 候选（热键回退、空插件注入修复）
+- [release-notes-0.1.0-alpha.18.md](release-notes-0.1.0-alpha.18.md)：0.1.0-alpha.18 候选（热键回退、空插件注入修复、打开管理器路径回退）
 - [release-notes-0.1.0-alpha.17.md](release-notes-0.1.0-alpha.17.md)：0.1.0-alpha.17 发布说明（betterncm.env 环境探测）
 - [release-notes-0.1.0-alpha.16.md](release-notes-0.1.0-alpha.16.md)：0.1.0-alpha.16 发布说明（Open Orpheus 0.22.4 兼容）
 - [open-orpheus-0.22.4-evidence.md](open-orpheus-0.22.4-evidence.md)：Open Orpheus 0.22.4 兼容（版本守卫允许 0.22.3/0.22.4 + 实机升级验证，2026-12-25）；

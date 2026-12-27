@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openExtraNcmManager, listExtraNcmRuntimeCandidates } from '../plugin/extra-ncm-link.mjs';
@@ -43,5 +43,29 @@ test('extra ncm link: EXTRANCM_RUNTIME_FILE is included in runtime candidate dis
     writeFileSync(rt, JSON.stringify({ hostPort: 1234, token: 't' }));
     const files = listExtraNcmRuntimeCandidates({ env: { EXTRANCM_RUNTIME_FILE: rt, LOCALAPPDATA: '' }, cwd: root, home: root, maxScanMs: 100 });
     assert.ok(files.includes(rt));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+
+test('extra ncm link: manager-link hint can locate portable root and auto-launch manager', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'extrancm-link-portable-'));
+  try {
+    const managerRoot = join(root, 'app', '1.1.21');
+    mkdirSync(managerRoot, { recursive: true });
+    writeFileSync(join(root, 'ExtraNCM.exe'), 'stub');
+    const hintFile = join(root, 'manager-link.json');
+    writeFileSync(hintFile, JSON.stringify({ schemaVersion: 1, managerRoot, runtimeFile: join(root, 'missing-runtime.json'), managerHostExe: join(managerRoot, 'build', 'manager-host', 'ExtraNCMManager.exe') }));
+    const calls = [];
+    const out = await openExtraNcmManager({
+      hintFile, candidateFiles: [],
+      fetch: async () => { throw new Error('no host'); },
+      env: { LOCALAPPDATA: '', ProgramFiles: '' },
+      spawn: (file, args, opts) => { calls.push({ file, args, opts }); return { unref() {} }; },
+    });
+    assert.equal(out.ok, true);
+    assert.equal(out.via, 'launcher');
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].file, join(root, 'ExtraNCM.exe'));
+    assert.deepEqual(calls[0].args, ['--manager']);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

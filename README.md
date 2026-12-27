@@ -47,8 +47,9 @@ v1 插件可读取只读快照 `betterncm.env`：
 
 ## Alpha 状态
 
+- [x] 2026-12-27 配置页「打开管理器」在便携/非默认路径下也能自动拉起：从 manager-link 的 managerRoot 等字段上溯查找 ExtraNCM.exe。
 - [x] 2026-12-27 空 v1 插件目录也能注入：`readBootstrap` 不再因 no valid .plugin throw，空列表走空 bootstrap，写出 pluginCount:0 的 alpha-results；实机空目录→恢复5插件验证。
-- [x] 2026-12-27 管理器热键 fallback（未发 alpha.18）：只启动 Open Orpheus 时 adapter 用 Electron `globalShortcut` 接管 `app.managerHotkey`，按下可唤醒 ExtraNCM 管理器；host 可达后回写配置交还热键，host 消失后自动重新接管。
+- [x] 2026-12-27 管理器热键 fallback（alpha.18）：只启动 Open Orpheus 时 adapter 用 Electron `globalShortcut` 接管 `app.managerHotkey`，按下可唤醒 ExtraNCM 管理器；host 可达后回写配置交还热键，host 消失后自动重新接管。
 - [x] 2026-12-26 环境探测（alpha.17）：Open Orpheus v1 插件可读 `betterncm.env`（framework=extrancm / host=open-orpheus / hostVersion=0.22.4 / adapterVersion）；与主仓 `ctx.env` 同形状。
 - [x] 2026-12-25 Open Orpheus 0.22.4 兼容（alpha.16）：版本守卫允许 0.22.3 / 0.22.4；0.22.4 实机 guardOk / loaded5 / injected / hijack 通过；
 - [x] dev 安装/清理脚本、用户插件目录、版本守卫；

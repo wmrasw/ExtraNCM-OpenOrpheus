@@ -69,6 +69,29 @@ export function listExtraNcmRuntimeCandidates(options = {}) {
   return found.sort((a, b) => b.mtime - a.mtime).map((x) => x.file);
 }
 
+export function findExtraNcmLauncherFromHint(hint) {
+  if (!hint || typeof hint !== 'object') return '';
+  const starts = [hint.managerRoot, hint.managerHostExe, hint.mainEntry];
+  const seen = new Set();
+  for (const start of starts) {
+    if (!start || typeof start !== 'string') continue;
+    let dir = path.resolve(start);
+    try { if (fs.statSync(dir).isFile()) dir = path.dirname(dir); } catch {}
+    for (let i = 0; i < 5; i++) {
+      const candidate = path.join(dir, 'ExtraNCM.exe');
+      const key = candidate.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        try { if (fs.statSync(candidate).isFile()) return candidate; } catch {}
+      }
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  }
+  return '';
+}
+
 export function findExtraNcmLauncher(env = process.env) {
   const local = env.LOCALAPPDATA || '';
   const list = [];
@@ -112,7 +135,9 @@ export async function openExtraNcmManager(options = {}) {
       if (res.ok && data && data.ok === true) return { ok: true, via: 'host', focused: data.focused === true };
     } catch {}
   }
-  const launcher = options.launcher === undefined ? findExtraNcmLauncher(options.env || process.env) : options.launcher;
+  const launcher = options.launcher === undefined
+    ? (findExtraNcmLauncherFromHint(hint) || findExtraNcmLauncher(options.env || process.env))
+    : options.launcher;
   if (launcher) {
     try {
       const spawnImpl = options.spawn || spawn;
@@ -121,6 +146,6 @@ export async function openExtraNcmManager(options = {}) {
       return { ok: true, via: 'launcher' };
     } catch (e) { return { ok: false, error: '无法启动 ExtraNCM 管理器：' + String(e && e.message || e) }; }
   }
-  if (hint) return { ok: false, error: '未检测到运行中的 ExtraNCM 管理器。它可能已退出；请先打开 ExtraNCM 管理器后再试。' };
+  if (hint) return { ok: false, error: '未检测到运行中的 ExtraNCM 管理器，也未能自动启动它。请从开始菜单或桌面重新打开 ExtraNCM 管理器后再试。' };
   return { ok: false, error: '未检测到 ExtraNCM 管理器：可能尚未安装，或还没有通过管理器安装/更新兼容层插件。' };
 }

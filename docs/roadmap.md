@@ -5,6 +5,7 @@
 - [x] ctx.assets.url + pluginAssets；config.page capability iframe；theme 冲突停旧启新；插件特判旧账清理；URL 驱动 coverCors 宿主差异垫片。
 - [x] adapter **80 pass** / main **286 pass**；实机 assets/config.page/theme/coverCors 验证。
 - [x] 资产：extrancm-openorheus-0.2.0-alpha.2.zip（120,334 B / 37 files / sha256 1bd585b5…）。
+- [x] 已发布 GitHub pre-release：`v0.2.0-alpha.2` → cf3205c，发布于 2026-12-27T15:29:32Z。
 
 ## Alpha 0.2.0-alpha.1（2026-12-27：Open Orpheus v2 兼容预览）
 

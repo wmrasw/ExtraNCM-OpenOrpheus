@@ -14,6 +14,7 @@
 - [x] main：`list-plugin-secrets` 只对声明 secrets 权限的 v2 插件调用。
 - adapter **80 pass**；main **286 pass**；`check` / `check:links` 通过；详见 [release-notes-0.2.0-alpha.2.md](release-notes-0.2.0-alpha.2.md)。
 - 资产：`extrancm-openorheus-0.2.0-alpha.2.zip` — 120,334 B / 37 files / sha256 `1bd585b57fe001f0b7298a774f898075433b4b206e5f14f4ee7d06a462af24f7`。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.2（tag `v0.2.0-alpha.2` → cf3205c；zip 120,334 B / 37 files，sha256 1bd585b5…，发布于 2026-12-27T15:29:32Z）。
 
 ## Alpha 0.2.0-alpha.1（2026-12-27：Open Orpheus v2 兼容预览）
 

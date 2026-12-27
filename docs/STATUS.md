@@ -7,6 +7,7 @@
 ## WIP（0.2.0-alpha.2）
 
 - [x] 2026-12-27 `ctx.assets.url`：capability loopback 资源 URL；`pluginAssets` capability；实机 `<img>` naturalWidth=256；adapter 75 pass。见 [v2-assets-evidence.md](v2-assets-evidence.md)。
+- [x] 2026-12-27 `config.page`：OO 管理器通过 capability iframe 加载自定义配置页；init/ready/save → OO config + onConfigChange；reload 后预填；见 [v2-config-page-evidence.md](v2-config-page-evidence.md)。
 
 ## Alpha 0.2.0-alpha.1（2026-12-27：Open Orpheus v2 兼容预览）
 

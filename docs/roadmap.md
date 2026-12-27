@@ -33,6 +33,7 @@
 - [x] M2 初切：ctx.theme 移植；theme-accent 实机 loaded，强调色生效；adapter 72 pass。
 - [x] M2 收口：v1/v2 theme 冲突策略、config.schema 热更新实机、manager-host HTTP E2E。
 - [x] WIP（0.2.0-alpha.2）：ctx.assets.url（capability loopback URL）+ pluginAssets；adapter 75 pass。
+- [x] WIP（0.2.0-alpha.2）：config.page（capability iframe + init/ready/save）；adapter 75 pass。
 
 ## M1 — 受支持子集验收
 

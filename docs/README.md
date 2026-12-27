@@ -1,5 +1,6 @@
 # 文档索引
 
+- [v2-config-page-evidence.md](v2-config-page-evidence.md)：v2 config.page 自定义配置页（capability iframe、init/ready/save，2026-12-27 WIP）
 - [v2-assets-evidence.md](v2-assets-evidence.md)：v2 ctx.assets.url（capability loopback 资源 URL，2026-12-27 WIP）
 - [v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)：v2 ctx.pages / ctx.layers（2026-12-27）
 - [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)：v2 权限 host 服务（files/net/local/secrets）+ secret 字段（2026-12-27）

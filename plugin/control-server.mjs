@@ -12,6 +12,8 @@ export const CONTROL_FILE_NAME = 'control.json';
 export const CONTROL_HEADER = 'x-open-orpheus-control';
 export const CONTROL_SCHEMA_VERSION = 1;
 const MAX_BODY_BYTES = 16 * 1024;
+const PLUGIN_PAGE_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';";
+const ASSET_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,HEAD,OPTIONS', 'access-control-allow-headers': '*' };
 
 function sendJson(res, status, value) {
   try {
@@ -61,9 +63,14 @@ export async function startControlServer({ adapterDir, adapterId, adapterVersion
         try { rel = decodeURIComponent(am[2]); } catch (e) { sendJson(res, 400, { ok: false, error: 'invalid asset path' }); return; }
         const found = resolveV2Asset(am[1], rel);
         const st = fs.statSync(found.file);
-        res.writeHead(200, { 'content-type': found.contentType || 'application/octet-stream', 'content-length': st.size, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+        res.writeHead(200, Object.assign({ 'content-type': found.contentType || 'application/octet-stream', 'content-length': st.size, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': PLUGIN_PAGE_CSP, 'referrer-policy': 'no-referrer' }, ASSET_CORS));
         if (req.method === 'HEAD') { res.end(); return; }
         fs.createReadStream(found.file).pipe(res);
+        return;
+      }
+      if (req.method === 'OPTIONS' && u.pathname.indexOf('/v1/assets/') === 0) {
+        res.writeHead(204, Object.assign({ 'cache-control': 'no-store' }, ASSET_CORS));
+        res.end();
         return;
       }
       if (!sameToken(token, req.headers[CONTROL_HEADER])) { sendJson(res, 401, { ok: false, error: 'unauthorized' }); return; }

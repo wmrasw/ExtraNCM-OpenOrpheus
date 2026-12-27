@@ -38,9 +38,11 @@ test('v2 assets: resolver only allows files inside plugin package and maps mime 
 
 test('v2 assets: ctx.assets.url returns capability-scoped asset URLs and strips leading slashes', async () => {
   const sandbox = makeSandbox(); const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.0-alpha.1', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], assetBaseUrl: 'http://127.0.0.1:1234/v1/assets/', plugins: [{ ...rec, capability: 'a'.repeat(32), code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.0-alpha.1', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], assetBaseUrl: 'http://127.0.0.1:1234/v1/assets/', plugins: [{ ...rec, capability: 'a'.repeat(32), code, manifest, config: {}, configPage: 'settings.html', configPageUrl: 'http://127.0.0.1:1234/v1/assets/' + 'a'.repeat(32) + '/settings.html', blockedError: null }] };
   const out = await run(input, sandbox);
   assert.equal(out.pluginResults[0].state, 'loaded');
+  assert.equal(out.pluginResults[0].configPage, 'settings.html');
+  assert.equal(out.pluginResults[0].configPageUrl, 'http://127.0.0.1:1234/v1/assets/' + 'a'.repeat(32) + '/settings.html');
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.__assetUrls)), ['http://127.0.0.1:1234/v1/assets/' + 'a'.repeat(32) + '/img/logo%20one.png', 'http://127.0.0.1:1234/v1/assets/' + 'a'.repeat(32) + '/img/a.txt', '']);
 });
 

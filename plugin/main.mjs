@@ -773,6 +773,7 @@ function readV2Bootstrap() {
   v2PermissionSnapshot = new Map(plugins.map((p) => [p.slug, Array.isArray(p.permissions) ? p.permissions.slice() : []]));
   for (const p of plugins) { p.capability = randomBytes(16).toString('hex'); v2CapabilitySnapshot.set(p.capability, p.slug); if (p.pluginPath) v2CapabilityRoots.set(p.capability, p.pluginPath); }
   const assetBaseUrl = controlServer && controlServer.port ? ('http://127.0.0.1:' + controlServer.port + '/v1/assets/') : '';
+  for (const p of plugins) { p.configPageUrl = (p.configPage && assetBaseUrl) ? (assetBaseUrl + p.capability + '/' + String(p.configPage).split('/').map(encodeURIComponent).join('/')) : ''; }
   const input = { adapterVersion: String(meta.version || ''), hostVersion: app.getVersion(), clientVersion, epoch: pageEpoch, assetBaseUrl, plugins, errors: loaded.errors };
   let guardSource = '';
   try { guardSource = fs.readFileSync(path.join(HERE, 'v2-compat-guard.js'), 'utf8'); } catch (e) { log('v2 guard source missing', String(e && e.message || e)); }

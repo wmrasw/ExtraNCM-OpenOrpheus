@@ -462,7 +462,7 @@ function installThemeApi(ctx, addCleanup) {
       description: p.manifest && p.manifest.description ? String(p.manifest.description) : '',
       homepage: p.manifest && p.manifest.homepage ? String(p.manifest.homepage) : '',
       repository: p.manifest && (p.manifest.repository || p.manifest.repo) ? String(p.manifest.repository || p.manifest.repo) : '',
-      configSchema: p.configSchema || null, configPage: p.configPage || '', entry: p.entry || '',
+      configSchema: p.configSchema || null, configPage: p.configPage || '', configPageUrl: p.configPageUrl || '', entry: p.entry || '',
       config: p.config && typeof p.config === 'object' ? p.config : {},
       themesDisabled: [],
       state: 'loaded', error: null

@@ -5,12 +5,13 @@ import { readZipEntries, unzipToDirectory } from './zip-utils.mjs';
 import { pageInfo, isExtraPageUrl, isPetDesktopPageUrl, injectFilesForPage } from './page-injects.mjs';
 import { createAppConfigStore } from './app-config.mjs';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, ipcMain, dialog, shell, webContents } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, webContents, globalShortcut } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
 import { userPluginsDir, adapterUnpackedDir } from './adapter-paths.mjs';
 import { buildConfigStatus } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
-import { openExtraNcmManager, MANAGER_HINT_FILE } from './extra-ncm-link.mjs';
+import { openExtraNcmManager, MANAGER_HINT_FILE, readExtraNcmManagerHint, readExtraNcmRuntime } from './extra-ncm-link.mjs';
+import { createManagerHotkeyFallback, readManagerHotkey } from './manager-hotkey.mjs';
 import { normalizeBootMaskSettings, resolveBootMaskImages } from './boot-mask-config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -52,6 +53,7 @@ const CONFIG_ACTION_CHANNEL = 'extrancm-openorpleus:config-action';
 let configBridgeRegistered = false;
 let activatedAt = null;
 let controlServer = null;
+let managerHotkeyFallback = null;
 
 function log(...args) {
   const line = new Date().toISOString() + ' ' + args.map((a) => typeof a === 'string' ? a : JSON.stringify(a)).join(' ');
@@ -76,6 +78,55 @@ function readBootMaskSettings() {
     return resolveBootMaskImages(normalizeBootMaskSettings(cfg && cfg['app.bootMask']));
   } catch (e) { return normalizeBootMaskSettings(null); }
 }
+function readManagerHotkeySetting() {
+  const base = process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || '', 'AppData', 'Local');
+  return readManagerHotkey(path.join(base, 'ExtraNCM', 'config.json'));
+}
+
+async function getManagerHostRuntime() {
+  try {
+    const hint = readExtraNcmManagerHint(path.join(HERE, MANAGER_HINT_FILE));
+    if (!hint || !hint.runtimeFile) return null;
+    const rt = readExtraNcmRuntime(hint.runtimeFile);
+    if (!rt) return null;
+    const res = await fetch('http://127.0.0.1:' + rt.hostPort + '/api/health', { signal: AbortSignal.timeout(1000) });
+    return res.ok ? rt : null;
+  } catch (e) { return null; }
+}
+
+async function handoffManagerHotkey(acc, runtime) {
+  try {
+    const res = await fetch('http://127.0.0.1:' + runtime.hostPort + '/api/app/config', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-extrancm-token': runtime.token },
+      body: JSON.stringify({ op: 'write', key: 'app.managerHotkey', value: acc }),
+      signal: AbortSignal.timeout(2000)
+    });
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => null);
+    return !!(data && data.ok);
+  } catch (e) { return false; }
+}
+
+function startManagerHotkeyFallback() {
+  if (managerHotkeyFallback) return;
+  managerHotkeyFallback = createManagerHotkeyFallback({
+    globalShortcut,
+    getAccelerator: readManagerHotkeySetting,
+    getHostRuntime: getManagerHostRuntime,
+    openManager: () => openExtraNcmManager({ hintFile: path.join(HERE, MANAGER_HINT_FILE) }),
+    handoff: handoffManagerHotkey,
+    log: (event, detail) => log(event, detail)
+  });
+  Promise.resolve(managerHotkeyFallback.start()).catch((e) => log('manager hotkey fallback start error', String((e && e.message) || e)));
+}
+
+function stopManagerHotkeyFallback() {
+  if (!managerHotkeyFallback) return;
+  try { managerHotkeyFallback.stop(); } catch (e) {}
+  managerHotkeyFallback = null;
+}
+
 function readBootMaskSource() {
   try { return 'window.__OO_BOOT_MASK_SETTINGS__ = ' + JSON.stringify(readBootMaskSettings()) + ';\n' + fs.readFileSync(path.join(HERE, 'boot-mask.js'), 'utf8'); }
   catch (e) { log('boot mask source read error', String(e && e.stack || e)); return ''; }
@@ -960,6 +1011,7 @@ export async function activate(runtime) {
   extraHijackBusy.clear();
   registerConfigBridge();
   await startControlBridge();
+  startManagerHotkeyFallback();
   injected = false;
   tickCount = 0;
   hijackStarted = false;
@@ -985,6 +1037,7 @@ export async function deactivate() {
   const wasActive = active;
   active = false;
   activatedAt = null;
+  stopManagerHotkeyFallback();
   unregisterConfigBridge();
   await stopControlBridge();
   if (timer) { clearInterval(timer); timer = null; }

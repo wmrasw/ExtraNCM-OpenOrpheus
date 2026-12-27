@@ -1,5 +1,6 @@
 # 文档索引
 
+- [manager-hotkey-fallback.md](manager-hotkey-fallback.md)：OO-only 启动时管理器热键 fallback + host handoff（2026-12-27）
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
 - [release-notes-0.1.0-alpha.17.md](release-notes-0.1.0-alpha.17.md)：0.1.0-alpha.17 发布说明（betterncm.env 环境探测）
 - [release-notes-0.1.0-alpha.16.md](release-notes-0.1.0-alpha.16.md)：0.1.0-alpha.16 发布说明（Open Orpheus 0.22.4 兼容）

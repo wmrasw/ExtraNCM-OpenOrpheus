@@ -20,6 +20,11 @@
 - [x] RNP now-playing（无 Apple 时）验收（hijack applied 1、55 行歌词、1057×654）；
 - [x] 回退：一键停用后宿主正常（修掉 reload 重注入；deactivate 刷新页面）；
 
+## 未发布 alpha.18（2026-12-27）
+
+- [x] manager hotkey fallback：OO-only 启动也能用 Ctrl+Alt+Shift+M 拉起 ExtraNCM 管理器；host 可达后回写热键 handoff；代码 `plugin/manager-hotkey.mjs` + 5 条测试；adapter 45 pass；实机验证。
+- [ ] bump 0.1.0-alpha.18 / pack / 发布。
+
 ## Alpha 0.1.0-alpha.17（2026-12-26）
 
 - [x] 环境探测：Open Orpheus v1 `betterncm.env`（framework/host/versions）与主仓 1.1.20 `ctx.env` 同形状；adapter 测试 40 pass、主仓 276 pass；实机 OO 0.22.4 env 正确。

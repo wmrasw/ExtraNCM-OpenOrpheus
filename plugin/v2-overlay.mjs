@@ -49,6 +49,7 @@ export function createV2OverlayService(options = {}) {
   const preloadPath = options.preloadPath;
   const log = typeof options.log === 'function' ? options.log : () => {};
   const onMessage = typeof options.onMessage === 'function' ? options.onMessage : null;
+  const onLifecycle = typeof options.onLifecycle === 'function' ? options.onLifecycle : null;
   if (!BrowserWindow || !screen) throw new Error('overlay service requires BrowserWindow and screen');
   let current = null;
 
@@ -80,15 +81,26 @@ export function createV2OverlayService(options = {}) {
     try { current.win.webContents.send('extrancm-overlay:data', data == null ? null : data); } catch (e) { log('overlay data send error', String(e && e.message || e)); }
   }
   function attachWindow(win, slug, kind, page) {
-    current = { slug, win, kind, page, opacity: 1, clickThrough: false, bounds: win.getBounds(), lastData: null };
-    win.on('closed', () => { if (current && current.win === win) current = null; });
+    current = { slug, win, kind, page, opacity: 1, clickThrough: false, bounds: win.getBounds(), lastData: null, closeReason: null, ready: false };
+    win.on('closed', () => {
+      if (current && current.win === win) { const ended = current; current = null; try { if (onLifecycle) onLifecycle(ended.slug, 'closed', { reason: ended.closeReason || 'host' }); } catch (e) { log('v2 overlay lifecycle closed error', String(e && e.message || e)); } }
+    });
     try { win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); } catch (e) {}
     try { win.webContents.on('will-navigate', (event, url) => { if (current && current.win === win && kind === 'page' && url !== current.pageUrl) event.preventDefault(); }); } catch (e) {}
-    try { win.webContents.on('render-process-gone', () => { try { win.destroy(); } catch (e) {} }); } catch (e) {}
+    try { win.webContents.on('render-process-gone', () => {
+      try { if (onLifecycle) onLifecycle(slug, 'error', { message: 'render-process-gone' }); } catch (e) {}
+      if (current && current.win === win) current.closeReason = 'crashed';
+      try { win.destroy(); } catch (e) {}
+    }); } catch (e) {}
     try {
       win.webContents.on('ipc-message', (event, channel, ...args) => {
-        if (channel !== 'extrancm-overlay:message') return;
         if (!current || current.win !== win) return;
+        if (channel === 'extrancm-overlay:ready') {
+          if (!current.ready) { current.ready = true; try { if (onLifecycle) onLifecycle(slug, 'ready', {}); } catch (e) { log('v2 overlay lifecycle ready error', String(e && e.message || e)); } }
+          return;
+        }
+        if (channel === 'extrancm-overlay:close-request') { setImmediate(() => { try { close(slug, 'page'); } catch (e) { log('v2 overlay page close error', String(e && e.message || e)); } }); return; }
+        if (channel !== 'extrancm-overlay:message') return;
         let data = null;
         try { data = JSON.parse(String(args[0] == null ? 'null' : args[0])); } catch (e) { return; }
         try { if (onMessage) onMessage(slug, data); } catch (e) { log('v2 overlay message handler error', String(e && e.message || e)); }
@@ -185,9 +197,9 @@ export function createV2OverlayService(options = {}) {
   }
   function hide(slug) { const cur = requireCurrent(slug); cur.win.hide(); return snapshot({ hidden: true }); }
   function show(slug) { const cur = requireCurrent(slug); try { cur.win.showInactive(); } catch (e) { cur.win.show(); } return snapshot(); }
-  function close(slug) { const cur = requireCurrent(slug); try { cur.win.destroy(); } catch (e) {} if (current === cur) current = null; return { ok: true, closed: true }; }
-  function stopSlug(slug) { const s = String(slug || ''); if (!current || current.slug !== s) return false; try { current.win.destroy(); } catch (e) {} current = null; return true; }
-  function stopAll() { if (!current) return false; try { current.win.destroy(); } catch (e) {} current = null; return true; }
+  function close(slug, reason) { const cur = requireCurrent(slug); cur.closeReason = reason || 'plugin'; try { cur.win.destroy(); } catch (e) {} if (current === cur) current = null; return { ok: true, closed: true }; }
+  function stopSlug(slug, reason) { const s = String(slug || ''); if (!current || current.slug !== s) return false; current.closeReason = reason || 'host'; try { current.win.destroy(); } catch (e) {} current = null; return true; }
+  function stopAll(reason) { if (!current) return false; current.closeReason = reason || 'host'; try { current.win.destroy(); } catch (e) {} current = null; return true; }
   function state() { return snapshot(); }
   return { showPage, showText, updateText, updatePage, setBounds, setOpacity, setClickThrough, hide, show, close, stopSlug, stopAll, state };
 }

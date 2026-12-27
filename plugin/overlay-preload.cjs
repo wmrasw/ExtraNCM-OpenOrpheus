@@ -24,5 +24,8 @@ contextBridge.exposeInMainWorld('extrancmOverlay', {
   ready: function () { try { ipcRenderer.send('extrancm-overlay:ready'); } catch (e) {} },
   postMessage: function (payload) {
     try { var text = JSON.stringify(payload === undefined ? null : payload); ipcRenderer.send('extrancm-overlay:message', text); return true; } catch (e) { return false; }
+  },
+  close: function () {
+    try { ipcRenderer.send('extrancm-overlay:close-request'); return true; } catch (e) { return false; }
   }
 });

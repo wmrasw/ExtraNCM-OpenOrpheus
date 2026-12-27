@@ -5,6 +5,10 @@
 > 当前：0.2.0-alpha.3 发布（2026-12-28：自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn；详见 [release notes](release-notes-0.2.0-alpha.3.md)）。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
 
 
+## WIP（未发布）
+
+- [x] 2026-12-28 overlay 生命周期：`handle.onReady/onClosed/onError`、页面 `window.extrancmOverlay.close()`（onClosed reason=page/plugin）、状态粘性补发、helper loader.evalPage 事件与 page-close owner 释放；adapter **92 pass** / main **295 pass**；见 [overlay-lifecycle-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-lifecycle-2026-12-28.md)。
+
 ## Alpha 0.2.0-alpha.3（2026-12-28：HTML overlay + page↔host 消息 + 跨宿主一致 + process.spawn）
 
 - [x] 2026-12-27 `ctx.process.spawn` / `ctx.process.kill`：manifest binaries + sha256/platform/path + cwd/env/windowsHide + per-slug PID ownership；disable/uninstall/restart/deactivate/quit 清进程树；实机 ping.exe spawn/kill/disable/uninstall；见 [v2-process-evidence.md](v2-process-evidence.md)。

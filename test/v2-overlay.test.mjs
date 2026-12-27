@@ -126,3 +126,40 @@ test('v2 overlay: bootstrap handle.onMessage queues early messages and returns a
   vm.runInContext('window.__off(); window.__extrancmV2OverlayDispatch["overlay-msg-probe"]({ ignored: true });', sandbox);
   assert.equal(vm.runInContext('window.__msgs.length', sandbox), 2);
 });
+
+test('v2 overlay: lifecycle ready/closed/error and page close request', async () => {
+  FakeWindow.instances = [];
+  const life = [];
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs', onLifecycle: (slug, event, data) => life.push([slug, event, data]) });
+  await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/overlay.html', 'overlay.html', {});
+  const w = FakeWindow.instances[0];
+  w.webContents.emit('ipc-message', {}, 'extrancm-overlay:ready');
+  assert.deepEqual(life, [['probe', 'ready', {}]]);
+  w.webContents.emit('ipc-message', {}, 'extrancm-overlay:close-request');
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(w.destroyed, true);
+  assert.deepEqual(life.at(-1), ['probe', 'closed', { reason: 'page' }]);
+
+  await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/overlay.html', 'overlay.html', {});
+  svc.close('probe');
+  assert.deepEqual(life.at(-1), ['probe', 'closed', { reason: 'plugin' }]);
+
+  await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/overlay.html', 'overlay.html', {});
+  FakeWindow.instances.at(-1).webContents.emit('render-process-gone');
+  assert.deepEqual(life.at(-2), ['probe', 'error', { message: 'render-process-gone' }]);
+  assert.deepEqual(life.at(-1), ['probe', 'closed', { reason: 'crashed' }]);
+});
+
+test('v2 overlay: bootstrap lifecycle state queues early events and fires late listeners', async () => {
+  const store = new Map();
+  const code = "plugin.onLoad(async function(ctx){ var h=await ctx.host.overlay.showPage({page:'overlay.html'}); window.__s={ready:[],closed:[],error:[]}; h.onReady(function(){window.__s.ready.push(1)}); h.onClosed(function(r){window.__s.closed.push(r)}); h.onError(function(e){window.__s.error.push(e.message)}); });";
+  const manifest = { manifest_version: 2, api_version: '2.0', slug: 'overlay-life-probe', name: 'Overlay Life Probe', version: '1.0.0', permissions: ['helper.overlay'], injects: { Main: [{ file: 'main.js' }] } };
+  const sandbox = { console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, EventTarget, document: { querySelectorAll: () => [] }, location: { pathname: '/pub/app.html' }, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } };
+  sandbox.window = sandbox; sandbox.top = sandbox;
+  sandbox.__bnmCompatBridge = { request: () => Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html' }) };
+  const rec = normalizeV2Manifest(manifest);
+  const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-life', code, manifest, config: {}, blockedError: null }] };
+  vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
+  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-life-probe'](null, 'ready'); window.__extrancmV2OverlayDispatch['overlay-life-probe']({reason:'page'}, 'closed'); window.__extrancmV2OverlayDispatch['overlay-life-probe']({message:'boom'}, 'error');", sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__s', sandbox))), { ready: [1], closed: ['page'], error: ['boom'] });
+});

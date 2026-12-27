@@ -275,6 +275,7 @@ function installThemeApi(ctx, addCleanup) {
       homepage: p.manifest && p.manifest.homepage ? String(p.manifest.homepage) : '',
       repository: p.manifest && (p.manifest.repository || p.manifest.repo) ? String(p.manifest.repository || p.manifest.repo) : '',
       configSchema: p.configSchema || null, configPage: p.configPage || '', entry: p.entry || '',
+      config: p.config && typeof p.config === 'object' ? p.config : {},
       state: 'loaded', error: null
     };
     out.pluginResults.push(result);
@@ -309,6 +310,7 @@ function installThemeApi(ctx, addCleanup) {
       } catch (e) { result.state = 'error'; result.error = 'onLoad: ' + errText(e); out.runtimeErrors.push(result.error); }
     }
     try { result.domAdded = document.querySelectorAll ? Math.max(0, document.querySelectorAll('*').length - domBefore) : 0; } catch (e) {}
+    try { result.config = ctx.config || result.config; } catch (e) {}
   }
 
   try {

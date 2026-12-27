@@ -40,13 +40,13 @@ function readJsonBody(req) {
 
 function slugIsValid(slug) { return typeof slug === 'string' && /^[A-Za-z0-9._-]{1,120}$/.test(slug); }
 
-export async function startControlServer({ adapterDir, adapterId, adapterVersion, getState, reloadMain, setPluginEnabled, openConfig, restartApp, uninstallPlugin, cleanupStorageKeys, log = () => {}, startedAt = new Date().toISOString() }) {
+export async function startControlServer({ adapterDir, adapterId, adapterVersion, getState, reloadMain, setPluginEnabled, openConfig, setPluginConfig, restartApp, uninstallPlugin, cleanupStorageKeys, log = () => {}, startedAt = new Date().toISOString() }) {
   const descriptorPath = path.join(adapterDir, CONTROL_FILE_NAME);
   const token = crypto.randomBytes(24).toString('hex');
   let port = 0;
   let stopping = false;
 
-  const capabilities = { reload: true, pluginToggle: true, pluginConfig: typeof openConfig === 'function', pluginUninstall: typeof uninstallPlugin === 'function', pluginStorageCleanup: typeof cleanupStorageKeys === 'function', restart: typeof restartApp === 'function' };
+  const capabilities = { reload: true, pluginToggle: true, pluginConfig: typeof openConfig === 'function', pluginConfigSave: typeof setPluginConfig === 'function', pluginUninstall: typeof uninstallPlugin === 'function', pluginStorageCleanup: typeof cleanupStorageKeys === 'function', restart: typeof restartApp === 'function' };
   const server = http.createServer((req, res) => {
     Promise.resolve().then(async () => {
       const host = String(req.headers.host || '');
@@ -72,6 +72,15 @@ export async function startControlServer({ adapterDir, adapterId, adapterVersion
         if (typeof body.enabled !== 'boolean') { sendJson(res, 400, { ok: false, error: 'enabled must be a boolean' }); return; }
         const result = await setPluginEnabled(body.slug, body.enabled);
         sendJson(res, 200, { ok: true, action: 'plugin-enabled', slug: body.slug, enabled: body.enabled, result: result || null });
+        return;
+      }
+      if (req.method === 'POST' && u.pathname === '/v1/actions/plugin-config') {
+        if (typeof setPluginConfig !== 'function') { sendJson(res, 501, { ok: false, error: 'v2 plugin config save is not supported' }); return; }
+        const body = await readJsonBody(req);
+        if (!slugIsValid(body.slug)) { sendJson(res, 400, { ok: false, error: 'invalid slug' }); return; }
+        if (!body.config || typeof body.config !== 'object' || Array.isArray(body.config)) { sendJson(res, 400, { ok: false, error: 'config must be an object' }); return; }
+        const result = await setPluginConfig(body.slug, body.config);
+        sendJson(res, 200, { ok: true, action: 'plugin-config', slug: body.slug, result: result || null });
         return;
       }
       if (req.method === 'POST' && u.pathname === '/v1/actions/open-config') {

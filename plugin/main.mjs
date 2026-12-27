@@ -360,6 +360,7 @@ async function startControlBridge() {
       getState: controlGetState,
       reloadMain: controlReloadMain,
       setPluginEnabled: controlSetPluginEnabled,
+      setPluginConfig: controlSetV2PluginConfig,
       openConfig: controlOpenConfig,
       uninstallPlugin: controlUninstallPlugin,
       cleanupStorageKeys: controlCleanupStorageKeys,
@@ -387,6 +388,31 @@ async function controlReloadMain() {
   log('control: reload main page requested');
   return { requested: true };
 }
+async function controlSetV2PluginConfig(slug, config) {
+  if (!active) throw new Error('适配器未激活');
+  if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
+  if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('config 必须是对象');
+  const results = readJsonFileSafe(RESULTS_V2_FILE);
+  const known = !!(results && Array.isArray(results.pluginResults) && results.pluginResults.some((p) => p && p.slug === slug));
+  if (!known) throw new Error('v2 插件不在最近一次加载结果中: ' + slug);
+  const wc = findMainWebContents();
+  if (!wc) throw new Error('未找到 Open Orpheus 主页面');
+  const payload = JSON.stringify({ slug, config });
+  const script = "(function(){const c=window.__bnmCompatV2;if(!c||typeof c.setConfig!=='function')return {ok:false,error:'v2 兼容层尚未注入，请等待主页面加载完成后重试'};const q=" + payload + ";try{if(!c.records||!c.records[q.slug]||!c.records[q.slug].ctx)return {ok:true,notLoaded:true};const ok=c.setConfig(q.slug,q.config);return {ok:ok===true,notLoaded:false};}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
+  let res = null;
+  try { res = await wc.executeJavaScript(script, true); } catch (e) { throw new Error('保存 v2 插件配置失败: ' + String(e && e.message || e)); }
+  if (!res || res.ok !== true) throw new Error((res && res.error) || '保存 v2 插件配置失败');
+  try { getAppConfigStore().write('plugin.' + slug, config); } catch (e) { throw new Error('写入 v2 插件配置失败: ' + String(e && e.message || e)); }
+  try {
+    if (results && Array.isArray(results.pluginResults)) {
+      for (const pr of results.pluginResults) if (pr && pr.slug === slug) pr.config = config;
+    }
+    fs.writeFileSync(RESULTS_V2_FILE, JSON.stringify(results, null, 2), 'utf8');
+  } catch (e) { log('v2 config results write error', String(e && e.stack || e)); }
+  log('control: v2 plugin config saved', { slug, loaded: res.notLoaded !== true });
+  return { ok: true, slug, config, loaded: res.notLoaded !== true };
+}
+
 async function controlSetPluginEnabled(slug, enabled) {
   if (!active) throw new Error('适配器未激活');
   if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');

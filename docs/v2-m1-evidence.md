@@ -16,7 +16,7 @@
 
 ## 自动测试
 
-- `npm test`：**57 pass / 0 fail**（加入 M2 ctx.theme 的 3 条后，全量 60 pass）（新增 10 条 v2/config-status 测试：`v2-manifest` 4、`v2-bootstrap` 2、`v2-main-wiring` 3、config-status v2 1）。
+- `npm test`：**57 pass / 0 fail**（加入 M2 ctx.theme 的 3 条后，全量 61 pass）（新增 10 条 v2/config-status 测试：`v2-manifest` 4、`v2-bootstrap` 2、`v2-main-wiring` 3、config-status v2 1）。
 - `npm run check` / `check:links` 通过。
 - test/v2-bootstrap 用真实 hello-v2 代码 + fake DOM：onLoad 后 #ncm-hello-v2 存在，config 默认文本 Hello ExtraNCM；setConfig 触发 onConfigChange 更新 text；disable 后节点移除；带 permissions 的插件 blocked 不 eval。
 
@@ -40,7 +40,7 @@
 
 ## 尚未做（M1 收口 / M2）
 
-- 管理主仓已接 v2：main `eed17a5` 合并 `alpha-results-v2.json` 并允许本地 v2 `.plugin` 校验安装（manager OO 列表可显示 v2 行）；v2 config.schema 表单/保存未接。
-- config.schema 表单/热更新 UI 未做；M1 只带 schema 默认值与 config 持久化（bridge appConfigWrite）路径。
+- 管理主仓已接 v2：main `eed17a5` 合并 `alpha-results-v2.json` 并允许本地 v2 `.plugin` 校验安装（manager OO 列表可显示 v2 行）；后续 config.schema 保存已接，见 [v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)。
+- config.schema 表单/热更新已接（[v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)）；secret 字段与 config.page 仍未支持。
 - extra page v2、hijacks、ctx.theme/events/ncm/pages/layers、files/net 等 host 服务未做。
 - hello-v2 示例 badge 在 OO 截图上没有明显可见（示例无 z-index，疑被底部播放栏盖住；domAdded=1 证明确实插入 DOM）。M1 验收以加载与 DOM 插入为准。

@@ -81,7 +81,7 @@
 
 - [x] 移植 `ctx.theme`：`registerStyle/update/remove`、`isActive()`、`onOwnerChange(fn)`；托管 style 属性与清理；v2 theme slot 单例冲突（v2 内）按主仓规则处理。
 - [x] `theme-accent` 默认浅色：强调色/背景/圆角/播放栏变量生效（实机截图）；use ctx.theme update/unload 清理在 VM 通过；`enabled:false` 与 v1 theme 冲突待验。
-- [ ] 配置：`config.schema` 默认值 + 至少一个内部可调的 config 写入路径，触发 `ctx.config` 更新与 `onConfigChange`；管理器中的 schema 表单可以后置。
+- [x] 配置：`config.schema` 默认值、manager schema 表单/保存经控制通道触发 `ctx.config` 更新与 `onConfigChange`；见 [v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)。
 - [ ] v1 主题（例：MaterialYouTheme）不在新 theme 注册表中；与 v2 theme 同时存在时的冲突行为明确记录并测试。
 
 ### M3 及以后（先不展开）
@@ -112,4 +112,4 @@
 - 页面 fetch CSP 已确认不含 loopback；如未来改用主仓 runtime，需要 fetch/EventSource shim 的额外设计。本方案不依赖它。
 - v2 `ctx.theme` 的样式是否与 OO 现有主题注入/清理互不影响，需在 M2 干净插件目录验证。
 - 现有 v1 cleanup tracker 与 v2 的 `ctx.dispose` 是两套记录；不要让 v2 注册进 v1 tracker，避免双份清理或卸载误判。
-- `window.__bnmCompat.*` 的 v1 控制动作仍与 v2 分支并存；v2 toggle/uninstall 与主管理器 v2 行/本地 v2 安装已接（main `eed17a5`），config UI 仍待做。
+- `window.__bnmCompat.*` 的 v1 控制动作仍与 v2 分支并存；v2 toggle/uninstall、主管理器 v2 行/本地 v2 安装（main `eed17a5`）与 config.schema 保存已接（[v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)）。

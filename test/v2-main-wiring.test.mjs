@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const main = readFileSync(new URL('../plugin/main.mjs', import.meta.url), 'utf8');
 const pack = readFileSync(new URL('../scripts/pack.mjs', import.meta.url), 'utf8');
+const controlServer = readFileSync(new URL('../plugin/control-server.mjs', import.meta.url), 'utf8');
 
 test('v2 main wiring: v1 scanner skips v2, v2 has its own scanner/bootstrap after v1', () => {
   assert.match(main, /Number\(manifest\.manifest_version\) === 2\) return null/);
@@ -29,4 +30,13 @@ test('v2 main wiring: control channel has v2 toggle/uninstall branches and confi
   assert.match(main, /v2 兼容层卸载清理尚未注入/);
   assert.match(main, /v2Results: readJsonFileSafe\(RESULTS_V2_FILE\)/);
   assert.match(main, /v2ResultMtime/);
+});
+
+
+test('v2 config save control route: plugin-config is wired to main and has capability', () => {
+  assert.match(main, /async function controlSetV2PluginConfig\(slug, config\)/);
+  assert.match(main, /setPluginConfig: controlSetV2PluginConfig/);
+  assert.match(main, /control: v2 plugin config saved/);
+  assert.match(controlServer, /\/v1\/actions\/plugin-config/);
+  assert.match(controlServer, /pluginConfigSave: typeof setPluginConfig === 'function'/);
 });

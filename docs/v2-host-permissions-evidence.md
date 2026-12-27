@@ -46,7 +46,7 @@
   - `configMessage:manager-config` after /api/plugin-config
 - main host snapshot：`capabilities.pluginSecrets=true`，row 带 permissions 与 configSchema secret 字段。
 - uninstall keepData:false：`v2DataCleared:true`, `v2SecretsCleared:true`；plugin-data 目录消失，secrets 中 `plugin.perm-probe.*` 消失；reload 回 v1 loaded5、v2 results 清空。
-- 测试：adapter **70 pass**（新增 host services 3 + host API 2）；main 285 pass。
+- 测试：adapter **72 pass**（新增 host services 3 + host API 2）；main 285 pass。
 
 ## 仍未做
 

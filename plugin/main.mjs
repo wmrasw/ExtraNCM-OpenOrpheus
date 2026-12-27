@@ -764,9 +764,13 @@ function readV2Bootstrap() {
   const input = { adapterVersion: String(meta.version || ''), hostVersion: app.getVersion(), clientVersion, epoch: pageEpoch, plugins, errors: loaded.errors };
   let guardSource = '';
   try { guardSource = fs.readFileSync(path.join(HERE, 'v2-compat-guard.js'), 'utf8'); } catch (e) { log('v2 guard source missing', String(e && e.message || e)); }
+  let layersSource = '';
+  try { layersSource = fs.readFileSync(path.join(HERE, 'v2-layers.js'), 'utf8'); } catch (e) { log('v2 layers source missing', String(e && e.message || e)); }
+  let pagesSource = '';
+  try { pagesSource = fs.readFileSync(path.join(HERE, 'v2-pages.js'), 'utf8'); } catch (e) { log('v2 pages source missing', String(e && e.message || e)); }
   const bootstrap = fs.readFileSync(path.join(HERE, 'bootstrap-v2.js'), 'utf8');
   log('v2 plugin inputs', { directory: loaded.directory, count: plugins.length, plugins: plugins.map((p) => ({ slug: p.slug, version: p.version, blocked: p.blockedError || null })), errors: loaded.errors });
-  return 'window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + guardSource + '\n' + bootstrap;
+  return 'window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + guardSource + '\n' + layersSource + '\n' + pagesSource + '\n' + bootstrap;
 }
 
 function readBootstrap(pageUrl) {

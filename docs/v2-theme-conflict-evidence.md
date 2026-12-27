@@ -18,7 +18,7 @@
   - snapshot runtime loaded 同样仅 4 v1 + theme-accent。
 - 再 reload 一次：v1 loaded 4、`disabledPluginsAtStart:["MaterialYouTheme"]`；v2 loaded theme-accent、themesDisabled:[] → 持久化正常。
 - 清场：uninstall theme-accent + #remove file + control enable MaterialYouTheme → 恢复 v1 loaded5 / disabled[]。
-- 测试：adapter `test/v2-theme-conflict.test.mjs` 2 条 + main overview 1 条；adapter **70 pass**，main **285 pass**。
+- 测试：adapter `test/v2-theme-conflict.test.mjs` 2 条 + main overview 1 条；adapter **72 pass**，main **285 pass**。
 
 ## 限制
 

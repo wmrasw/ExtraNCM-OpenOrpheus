@@ -16,7 +16,7 @@
 
 ## 自动测试
 
-- `npm test`：**57 pass / 0 fail**（加入 M2 ctx.theme 的 3 条后，全量 70 pass）（新增 10 条 v2/config-status 测试：`v2-manifest` 4、`v2-bootstrap` 2、`v2-main-wiring` 3、config-status v2 1）。
+- `npm test`：**57 pass / 0 fail**（加入 M2 ctx.theme 的 3 条后，全量 72 pass）（新增 10 条 v2/config-status 测试：`v2-manifest` 4、`v2-bootstrap` 2、`v2-main-wiring` 3、config-status v2 1）。
 - `npm run check` / `check:links` 通过。
 - test/v2-bootstrap 用真实 hello-v2 代码 + fake DOM：onLoad 后 #ncm-hello-v2 存在，config 默认文本 Hello ExtraNCM；setConfig 触发 onConfigChange 更新 text；disable 后节点移除；带 permissions 的插件 blocked 不 eval。
 

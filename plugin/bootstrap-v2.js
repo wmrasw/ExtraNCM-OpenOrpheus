@@ -221,6 +221,40 @@
       once: function (type, fn) { var off; off = ctx.events.on(type, function (payload) { try { off(); } catch (e) {} fn(payload); }); return off; }
     };
     hooks.unload.push(function () { while (eventOffs.length) { try { eventOffs.pop()(); } catch (e) {} } });
+    var layerOffs = [];
+    ctx.layers = {
+      mount: function (name, node) {
+        var layerApi = window.__extrancmV2Layers;
+        if (!layerApi || typeof layerApi.mountLayer !== 'function') throw new Error('ctx.layers 未注入');
+        var off = layerApi.mountLayer(String(name), node);
+        layerOffs.push(off);
+        return function () { try { off(); var i = layerOffs.indexOf(off); if (i >= 0) layerOffs.splice(i, 1); } catch (e) {} };
+      },
+      z: function (name) {
+        var layerApi = window.__extrancmV2Layers;
+        if (!layerApi || typeof layerApi.layerZ !== 'function') throw new Error('ctx.layers 未注入');
+        return layerApi.layerZ(String(name));
+      }
+    };
+    hooks.unload.push(function () { var list = layerOffs.splice(0); list.forEach(function (off) { try { off(); } catch (e) {} }); });
+    var pagesApi = window.__extrancmV2Pages;
+    if (pagesApi) {
+      try { if (typeof pagesApi.start === 'function') pagesApi.start(); } catch (e) { out.runtimeErrors.push('pages start: ' + errText(e)); }
+      var pageOffs = [];
+      function trackPageOff(off) {
+        pageOffs.push(off);
+        return function () { try { off(); } catch (e) {} var i = pageOffs.indexOf(off); if (i >= 0) pageOffs.splice(i, 1); };
+      }
+      ctx.pages = {
+        current: function () { return pagesApi.current(); },
+        onChange: function (fn) { return trackPageOff(pagesApi.onChange(fn)); },
+        region: function (kind) { return pagesApi.region(kind); },
+        watchRegion: function (kind, fn) { return trackPageOff(pagesApi.watchRegion(kind, fn)); },
+        mount: function (node, options) { return trackPageOff(pagesApi.mount(node, options)); },
+        back: function () { return pagesApi.back(); }
+      };
+      hooks.unload.push(function () { var list = pageOffs.splice(0); list.forEach(function (off) { try { off(); } catch (e) {} }); });
+    }
     ctx.__hooks = hooks;
     if (hasThemeSlot(ctx)) installThemeApi(ctx, function (fn) { if (typeof fn === 'function') hooks.unload.push(fn); });
     return ctx;

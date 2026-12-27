@@ -17,7 +17,7 @@
 - `POST /v1/actions/plugin-config {slug:'theme-accent',config:{enabled:true,accentColor:'#0f766e',...,buttonRadius:12}}` → 200 `{ok:true,result:{ok:true,slug:'theme-accent',config:{...},loaded:true}}`。
 - `alpha-results-v2.json` 的 config 更新为 teal/#0f766e。
 - 重启 OO 后重新注入：v2 results config 仍为 #0f766e / buttonRadius 12，截图确认强调色变 teal（theme-accent onConfigChange/持久化生效）。
-- adapter `npm test`：**70 pass**（新增 v2 config control route 静态断言）；`npm run check` / `check:links` 通过。
+- adapter `npm test`：**72 pass**（新增 v2 config control route 静态断言）；`npm run check` / `check:links` 通过。
 
 ## 仍未做
 

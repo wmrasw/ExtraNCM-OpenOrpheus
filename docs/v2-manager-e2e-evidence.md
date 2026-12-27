@@ -1,4 +1,4 @@
-# Open Orpheus v2 真实 manager-host E2E（2026-12-27，未发布）
+# Open Orpheus v2 真实 manager-host E2E（2026-12-27，0.2.0-alpha.1）
 
 主仓 source host 用隔离 `LOCALAPPDATA` profile（`app.managerHostMode: open-orpheus`）启动；实际调用 manager host 的 HTTP API 走完 v2 安装→发现→配置→启停→卸载。
 

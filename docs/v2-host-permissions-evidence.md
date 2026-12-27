@@ -1,4 +1,4 @@
-# Open Orpheus v2 权限 host 服务 + secret 字段（2026-12-27，未发布）
+# Open Orpheus v2 权限 host 服务 + secret 字段（2026-12-27，0.2.0-alpha.1）
 
 ## 已接权限
 

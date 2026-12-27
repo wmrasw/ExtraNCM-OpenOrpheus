@@ -11,6 +11,7 @@
 - manager 主仓已可显示 v2 row、本地安装 v2 .plugin、配置 secret 字段、启停/卸载；API E2E 与 UI 点击 E2E 均通过。
 - adapter **72 pass**；main **285 pass**；`check` / `check:links` 通过；详见 [release-notes-0.2.0-alpha.1.md](release-notes-0.2.0-alpha.1.md)。
 - 资产：`extrancm-openorheus-0.2.0-alpha.1.zip` — 120,557 B / 36 files / sha256 `5e6ef3ccca41aff214f8093bec340b84c4160f47bcf9fe22efbbfa64bb53938f`。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.1（tag `v0.2.0-alpha.1` → 6a1be04；zip 120,557 B / 36 files，sha256 5e6ef3cc…，发布于 2026-12-27T14:21:57Z）。
 
 ## Alpha 0.1.0-alpha.18（2026-12-27：管理器热键回退 + 空插件注入修复）
 

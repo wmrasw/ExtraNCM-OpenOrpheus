@@ -1,4 +1,4 @@
-# Open Orpheus v2 ctx.events / ctx.ncm 初版（2026-12-27，未发布）
+# Open Orpheus v2 ctx.events / ctx.ncm 初版（2026-12-27，0.2.0-alpha.1）
 
 - 同一个 OO 兼容层插件；v2 ctx 新增 `ctx.events`（song-changed / playback-state / progress）与 `ctx.ncm`（直接映射现有 v1 `window.betterncm.ncm` 快照/控制实现）。
 - 不依赖主仓 React fiber / AudioPlayer 订阅：每 500ms 用既有 v1 ncm helper `getPlayingSong/getPlaybackState/getPlayingProgress` 取快照并比较变化；订阅时立即补发当前值（仅在对应类型有 listener 时更新 last 状态）。

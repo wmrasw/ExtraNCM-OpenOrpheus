@@ -4,10 +4,10 @@
 - [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)：v2 权限 host 服务（files/net/local/secrets）+ secret 字段（2026-12-27）
 - [v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)：v1/v2 主题槽位冲突：v2 theme 优先、自动停用已加载 v1 主题（2026-12-27）
 - [v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)：Open Orpheus v2 真实 manager-host HTTP E2E + 卸载残留修复（2026-12-27）
-- [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)：Open Orpheus v2 ctx.events / ctx.ncm 初版（2026-12-27，未发布）
-- [v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)：Open Orpheus v2 config.schema 保存/热更新（2026-12-27，未发布）
-- [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)：Open Orpheus v2 M2 初切证据：ctx.theme + theme-accent（2026-12-27，未发布）
-- [v2-m1-evidence.md](v2-m1-evidence.md)：Open Orpheus v2 M1 首切证据：hello-v2 主页面加载（2026-12-27，未发布）
+- [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)：Open Orpheus v2 ctx.events / ctx.ncm 初版（2026-12-27，0.2.0-alpha.1）
+- [v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)：Open Orpheus v2 config.schema 保存/热更新（2026-12-27，0.2.0-alpha.1）
+- [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)：Open Orpheus v2 M2 初切证据：ctx.theme + theme-accent（2026-12-27，0.2.0-alpha.1）
+- [v2-m1-evidence.md](v2-m1-evidence.md)：Open Orpheus v2 M1 首切证据：hello-v2 主页面加载（2026-12-27，0.2.0-alpha.1）
 - [v2-compat-scope.md](v2-compat-scope.md)：Open Orpheus v2 兼容适配 · Phase 0 范围与架构（2026-12-27，进行中）
 - [open-manager-hint-evidence.md](open-manager-hint-evidence.md)：OO 配置页「打开管理器」在 host 未运行时从 manager-link 找 launcher（2026-12-27）
 - [zero-plugin-injection-evidence.md](zero-plugin-injection-evidence.md)：空 v1 插件目录不应阻断兼容层注入（2026-12-27）

@@ -1,4 +1,4 @@
-# Open Orpheus v1/v2 主题槽位冲突（2026-12-27，未发布）
+# Open Orpheus v1/v2 主题槽位冲突（2026-12-27，0.2.0-alpha.1）
 
 ## 策略：v2 theme 占用 theme 槽位，自动停用已加载的 v1 theme（新主题优先）
 

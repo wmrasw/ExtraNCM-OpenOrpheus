@@ -1,4 +1,4 @@
-# Open Orpheus v2 ctx.pages / ctx.layers（2026-12-27，未发布）
+# Open Orpheus v2 ctx.pages / ctx.layers（2026-12-27，0.2.0-alpha.1）
 
 - 移植主仓 1.1.21 `src/page/runtime/layers.js` → `plugin/v2-layers.js`（IIFE，挂 `window.__extrancmV2Layers`）。
 - 移植主仓 `pages.js` + `pages-pure.js` → `plugin/v2-pages.js`（IIFE，挂 `window.__extrancmV2Pages`）；`getStore` 用 OO v1 的 React fiber `findDvaStore` 方案（OO store 有 `page:vinylPage` 与 `router`）。

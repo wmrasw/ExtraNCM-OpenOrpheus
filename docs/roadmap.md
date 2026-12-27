@@ -5,6 +5,7 @@
 - [x] v2 loader + manager 消费 + ctx.theme/config.schema/events+ncm/权限 host+secret/pages+layers；
 - [x] adapter 72 pass / main 285 pass；manager-host HTTP E2E + 管理器 UI 点击 E2E + vinyl/back/takeover 实机补测；
 - [x] 资产：extrancm-openorheus-0.2.0-alpha.1.zip（120,557 B / 36 files / sha256 5e6ef3cc…）。
+- [x] 已发布 GitHub pre-release：`v0.2.0-alpha.1` → 6a1be04，发布于 2026-12-27T14:21:57Z。
 
 ## 已完成（脚手架）
 

@@ -1,4 +1,4 @@
-# Open Orpheus v2 M1 首切证据：hello-v2 在主页面加载（2026-12-27，未发布）
+# Open Orpheus v2 M1 首切证据：hello-v2 在主页面加载（2026-12-27，0.2.0-alpha.1）
 
 - 仍在**同一个** Open Orpheus 插件 `com.wmrasw.extrancm-openorheus` 内；没有第二个 OO 插件、没有新 metadata / 新包。
 - v1 路径保持不变；v2 走新 scanner + 新 bootstrap，独立 results `alpha-results-v2.json`。

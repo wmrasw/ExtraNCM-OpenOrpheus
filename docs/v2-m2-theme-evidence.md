@@ -1,4 +1,4 @@
-# Open Orpheus v2 M2 初切证据：ctx.theme + theme-accent（2026-12-27，未发布）
+# Open Orpheus v2 M2 初切证据：ctx.theme + theme-accent（2026-12-27，0.2.0-alpha.1）
 
 - 仍在同一个 `com.wmrasw.extrancm-openorheus` 插件内；v1 loader 不变。
 - `bootstrap-v2.js` 移植主仓 1.1.21 `src/page/runtime/theme.js`：`ctx.theme.registerStyle/update/remove`、`isActive`、`owner`、`onOwnerChange`；`<style data-extrancm-theme-style ...>` 托管、owner 通知、`ctx.dispose`/unload 清理。

@@ -1,4 +1,4 @@
-# Open Orpheus v2 config.schema 保存与热更新（2026-12-27，未发布）
+# Open Orpheus v2 config.schema 保存与热更新（2026-12-27，0.2.0-alpha.1）
 
 - 同一个 OO 兼容层插件内：v2 `config.schema` 的 schema/默认值来自 M1；本轮接通 manager → host → adapter 控制通道 → 页面 `state.setConfig` → `onConfigChange`。
 

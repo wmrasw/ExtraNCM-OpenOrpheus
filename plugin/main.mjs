@@ -13,6 +13,7 @@ import { userPluginsDir, adapterUnpackedDir, adapterDataRoot } from './adapter-p
 import { createNetProxy, createLocalNetProxy } from './v2-net.mjs';
 import { normalizeAccept, extensionAllowed, normalizeMaxBytes } from './v2-pick.mjs';
 import { createV2FsService, createV2SecretStore, OO_V2_SUPPORTED_PERMISSIONS, unsupportedV2Permissions, assertV2Slug } from './v2-host-services.mjs';
+import { resolvePluginAsset } from './v2-assets.mjs';
 import { buildConfigStatus } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE, readExtraNcmManagerHint, readExtraNcmRuntime } from './extra-ncm-link.mjs';
@@ -29,6 +30,7 @@ let v2NetFetch = null;
 let v2LocalNetFetch = null;
 let v2PermissionSnapshot = new Map();
 let v2CapabilitySnapshot = new Map();
+let v2CapabilityRoots = new Map();
 let v2PickerBusy = false;
 function v2DataRoot() { return path.join(adapterDataRoot({ env: process.env, userData: path.dirname(app.getPath('userData')) }), 'extrancm-openorheus'); }
 function getV2FsService() { if (!v2FsService) v2FsService = createV2FsService(path.join(v2DataRoot(), 'plugin-data')); return v2FsService; }
@@ -42,6 +44,13 @@ function requireV2Permission(slug, permission) {
   if (perms.indexOf(permission) < 0) throw new Error('v2 插件未声明权限 ' + permission + ': ' + safe);
   return safe;
 }
+function resolveV2Asset(capability, rel) {
+  const cap = String(capability || '');
+  const root = v2CapabilityRoots.get(cap);
+  if (!root) throw new Error('v2 插件资源票据无效');
+  return resolvePluginAsset(root, rel);
+}
+
 function resolveV2Capability(capability, permission) {
   const safe = String(capability == null ? '' : capability);
   const slug = safe ? v2CapabilitySnapshot.get(safe) : null;
@@ -393,6 +402,7 @@ async function startControlBridge() {
       setPluginEnabled: controlSetPluginEnabled,
       setPluginConfig: controlSetV2PluginConfig,
       pluginSecrets: controlV2SecretAction,
+      resolveV2Asset: resolveV2Asset,
       openConfig: controlOpenConfig,
       uninstallPlugin: controlUninstallPlugin,
       cleanupStorageKeys: controlCleanupStorageKeys,
@@ -742,6 +752,7 @@ function readV2Config(rec) {
 function readV2Bootstrap() {
   v2PermissionSnapshot = new Map();
   v2CapabilitySnapshot = new Map();
+  v2CapabilityRoots = new Map();
   const loaded = readV2PluginInputs();
   if (!loaded.list.length) { try { fs.rmSync(RESULTS_V2_FILE, { force: true }); } catch (e) {} return ''; }
   const ordered = sortPluginInputs(loaded.list).order;
@@ -760,8 +771,9 @@ function readV2Bootstrap() {
     };
   });
   v2PermissionSnapshot = new Map(plugins.map((p) => [p.slug, Array.isArray(p.permissions) ? p.permissions.slice() : []]));
-  for (const p of plugins) { p.capability = randomBytes(16).toString('hex'); v2CapabilitySnapshot.set(p.capability, p.slug); }
-  const input = { adapterVersion: String(meta.version || ''), hostVersion: app.getVersion(), clientVersion, epoch: pageEpoch, plugins, errors: loaded.errors };
+  for (const p of plugins) { p.capability = randomBytes(16).toString('hex'); v2CapabilitySnapshot.set(p.capability, p.slug); if (p.pluginPath) v2CapabilityRoots.set(p.capability, p.pluginPath); }
+  const assetBaseUrl = controlServer && controlServer.port ? ('http://127.0.0.1:' + controlServer.port + '/v1/assets/') : '';
+  const input = { adapterVersion: String(meta.version || ''), hostVersion: app.getVersion(), clientVersion, epoch: pageEpoch, assetBaseUrl, plugins, errors: loaded.errors };
   let guardSource = '';
   try { guardSource = fs.readFileSync(path.join(HERE, 'v2-compat-guard.js'), 'utf8'); } catch (e) { log('v2 guard source missing', String(e && e.message || e)); }
   let layersSource = '';

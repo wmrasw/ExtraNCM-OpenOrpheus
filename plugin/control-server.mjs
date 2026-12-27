@@ -40,20 +40,33 @@ function readJsonBody(req) {
 
 function slugIsValid(slug) { return typeof slug === 'string' && /^[A-Za-z0-9._-]{1,120}$/.test(slug); }
 
-export async function startControlServer({ adapterDir, adapterId, adapterVersion, getState, reloadMain, setPluginEnabled, openConfig, setPluginConfig, pluginSecrets, restartApp, uninstallPlugin, cleanupStorageKeys, log = () => {}, startedAt = new Date().toISOString() }) {
+export async function startControlServer({ adapterDir, adapterId, adapterVersion, getState, reloadMain, setPluginEnabled, openConfig, setPluginConfig, pluginSecrets, resolveV2Asset, restartApp, uninstallPlugin, cleanupStorageKeys, log = () => {}, startedAt = new Date().toISOString() }) {
   const descriptorPath = path.join(adapterDir, CONTROL_FILE_NAME);
   const token = crypto.randomBytes(24).toString('hex');
   let port = 0;
   let stopping = false;
 
-  const capabilities = { reload: true, pluginToggle: true, pluginConfig: typeof openConfig === 'function', pluginConfigSave: typeof setPluginConfig === 'function', pluginSecrets: typeof pluginSecrets === 'function', pluginUninstall: typeof uninstallPlugin === 'function', pluginStorageCleanup: typeof cleanupStorageKeys === 'function', restart: typeof restartApp === 'function' };
+  const capabilities = { reload: true, pluginToggle: true, pluginConfig: typeof openConfig === 'function', pluginConfigSave: typeof setPluginConfig === 'function', pluginSecrets: typeof pluginSecrets === 'function', pluginAssets: typeof resolveV2Asset === 'function', pluginUninstall: typeof uninstallPlugin === 'function', pluginStorageCleanup: typeof cleanupStorageKeys === 'function', restart: typeof restartApp === 'function' };
   const server = http.createServer((req, res) => {
     Promise.resolve().then(async () => {
       const host = String(req.headers.host || '');
       const allowedHosts = port ? ['127.0.0.1:' + port, 'localhost:' + port] : [];
       if (allowedHosts.length && allowedHosts.indexOf(host) < 0) { sendJson(res, 403, { ok: false, error: 'forbidden host' }); return; }
-      if (!sameToken(token, req.headers[CONTROL_HEADER])) { sendJson(res, 401, { ok: false, error: 'unauthorized' }); return; }
       const u = new URL(req.url || '/', 'http://127.0.0.1');
+      if ((req.method === 'GET' || req.method === 'HEAD') && u.pathname.indexOf('/v1/assets/') === 0) {
+        if (typeof resolveV2Asset !== 'function') { sendJson(res, 404, { ok: false, error: 'not found' }); return; }
+        const am = u.pathname.match(/^\/v1\/assets\/([0-9a-f]{32})\/(.+)$/);
+        if (!am) { sendJson(res, 404, { ok: false, error: 'not found' }); return; }
+        let rel = '';
+        try { rel = decodeURIComponent(am[2]); } catch (e) { sendJson(res, 400, { ok: false, error: 'invalid asset path' }); return; }
+        const found = resolveV2Asset(am[1], rel);
+        const st = fs.statSync(found.file);
+        res.writeHead(200, { 'content-type': found.contentType || 'application/octet-stream', 'content-length': st.size, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+        if (req.method === 'HEAD') { res.end(); return; }
+        fs.createReadStream(found.file).pipe(res);
+        return;
+      }
+      if (!sameToken(token, req.headers[CONTROL_HEADER])) { sendJson(res, 401, { ok: false, error: 'unauthorized' }); return; }
       if (req.method === 'GET' && u.pathname === '/v1/health') {
         let state = null; try { state = getState ? getState() : null; } catch (e) { state = { error: String(e && e.message || e) }; }
         sendJson(res, 200, { ok: true, service: 'extrancm-openorpheus-control', schemaVersion: CONTROL_SCHEMA_VERSION, adapterId, adapterVersion, pid: process.pid, startedAt, capabilities, state });

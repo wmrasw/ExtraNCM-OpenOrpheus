@@ -215,6 +215,18 @@
       set: function (name, value) { return v2BridgeCall('v2Secrets', [p.capability || '', 'set', String(name), value == null ? null : String(value)]).then(function () { return true; }).catch(function () { return false; }); },
       remove: function (name) { return v2BridgeCall('v2Secrets', [p.capability || '', 'remove', String(name)]).then(function () { return true; }).catch(function () { return false; }); }
     };
+    ctx.assets = {
+      url: function (file) {
+        try {
+          var base = input.assetBaseUrl || '';
+          if (!base) return '';
+          var rel = String(file == null ? '' : file).replace(/\\/g, '/').replace(/^\/+/, '');
+          if (!rel) return '';
+          var parts = rel.split('/').map(encodeURIComponent).join('/');
+          return base + (p.capability || '') + '/' + parts;
+        } catch (e) { return ''; }
+      }
+    };
     var eventOffs = [];
     ctx.events = {
       on: function (type, fn) { var off = addPlaybackEvent(type, fn); eventOffs.push(off); return off; },

@@ -32,6 +32,7 @@
 - [x] v1/v2 theme 冲突：v2 theme 优先，加载前 disable 已 loaded 的 v1 theme 并记 themesDisabled；main 过滤 loaded/loadOrder。实机两轮 reload 验证。adapter 72 pass。
 - [x] M2 初切：ctx.theme 移植；theme-accent 实机 loaded，强调色生效；adapter 72 pass。
 - [x] M2 收口：v1/v2 theme 冲突策略、config.schema 热更新实机、manager-host HTTP E2E。
+- [x] WIP（0.2.0-alpha.2）：ctx.assets.url（capability loopback URL）+ pluginAssets；adapter 75 pass。
 
 ## M1 — 受支持子集验收
 

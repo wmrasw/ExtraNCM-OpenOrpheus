@@ -27,7 +27,7 @@
   var out = window.__EXTRANCM_V2_RESULTS__ = {
     pagePath: String(location.pathname || ''), pageTarget: 'main',
     epoch: input.epoch == null ? null : input.epoch,
-    startedAt: Date.now(), pluginCount: pluginInputs.length,
+    startedAt: Date.now(), pluginCount: pluginInputs.length, clientVersion: input.clientVersion || null,
     pluginResults: [], loadedPluginsAfter: [], runtimeErrors: [],
     errors: Array.isArray(input.errors) ? input.errors : []
   };
@@ -266,7 +266,17 @@ function installThemeApi(ctx, addCleanup) {
 
   var pendingLoads = [];
   async function loadOne(p) {
-    var result = { slug: p.slug, name: p.name, version: p.version, apiVersion: 2, state: 'loaded', error: null };
+    var result = {
+      slug: p.slug, name: p.name, version: p.version, apiVersion: 2, manifestVersion: 2,
+      type: p.type || 'extension', slots: Array.isArray(p.slots) ? p.slots.slice() : [],
+      permissions: Array.isArray(p.permissions) ? p.permissions.slice() : [],
+      author: p.manifest && p.manifest.author ? String(p.manifest.author) : '',
+      description: p.manifest && p.manifest.description ? String(p.manifest.description) : '',
+      homepage: p.manifest && p.manifest.homepage ? String(p.manifest.homepage) : '',
+      repository: p.manifest && (p.manifest.repository || p.manifest.repo) ? String(p.manifest.repository || p.manifest.repo) : '',
+      configSchema: p.configSchema || null, configPage: p.configPage || '', entry: p.entry || '',
+      state: 'loaded', error: null
+    };
     out.pluginResults.push(result);
     if (p.blockedError) { result.state = 'error'; result.error = String(p.blockedError); return; }
     if (readDisabled().indexOf(p.slug) >= 0) { result.state = 'disabled'; return; }

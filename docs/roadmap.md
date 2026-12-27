@@ -18,7 +18,8 @@
 - [x] Phase 0 范围/架构：不直搬主仓 runtime，独立 OO-native v2 loader、v1/v2 并行、hello-v2 → theme-accent；见 [v2-compat-scope.md](v2-compat-scope.md)。
 - [x] M1 首批：v2 manifest 校验 + 独立 bootstrap + hello-v2 主页面加载；adapter 当时 57（当前全量 60）pass，实机 5 v1 + v2 loaded，[evidence](v2-m1-evidence.md)。
 - [x] M1 收口首轮：v2 toggle/uninstall/status 控制通道 + config-status v2 摘要；当前全量 60 pass，实机 disable→reload→enable→unload 验证。
-- [ ] M1/M2：管理器主仓消费 v2 results、config.schema 表单。
+- [x] 主管理器消费 v2：`eed17a5` 合并 alpha-results-v2、snapshot apiVersion2/slots/permissions；本地 v2 .plugin inspect/install 经 validateV2Manifest。
+- [ ] config.schema 表单/保存、v1/v2 theme 冲突。
 - [x] M2 初切：ctx.theme 移植；theme-accent 实机 loaded，强调色生效；adapter 60 pass。
 - [ ] M2 收口：v1/v2 theme 冲突策略、config.schema UI/热更新实机。
 

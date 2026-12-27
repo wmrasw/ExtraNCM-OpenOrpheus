@@ -112,4 +112,4 @@
 - 页面 fetch CSP 已确认不含 loopback；如未来改用主仓 runtime，需要 fetch/EventSource shim 的额外设计。本方案不依赖它。
 - v2 `ctx.theme` 的样式是否与 OO 现有主题注入/清理互不影响，需在 M2 干净插件目录验证。
 - 现有 v1 cleanup tracker 与 v2 的 `ctx.dispose` 是两套记录；不要让 v2 注册进 v1 tracker，避免双份清理或卸载误判。
-- `window.__bnmCompat.*` 的 v1 控制动作仍与 v2 分支并存；v2 toggle/uninstall 已接，但 manager UI 尚未展示 v2 行。
+- `window.__bnmCompat.*` 的 v1 控制动作仍与 v2 分支并存；v2 toggle/uninstall 与主管理器 v2 行/本地 v2 安装已接（main `eed17a5`），config UI 仍待做。

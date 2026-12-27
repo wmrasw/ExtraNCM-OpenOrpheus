@@ -2,7 +2,7 @@
 
 更新：2026-12-27
 
-> 下一步进行中：Open Orpheus v2 适配。Phase 0 范围见 [v2-compat-scope.md](v2-compat-scope.md)；M1 首轮闭环已实机验证 hello-v2 主页面加载 + toggle/uninstall/status（[v2-m1-evidence.md](v2-m1-evidence.md)）；M2 初切已移植 ctx.theme 并实机加载 theme-accent（[v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)）；adapter 60 pass，未发布。当前发布版仍只支持 v1 插件。
+> 下一步进行中：Open Orpheus v2 适配（主管理器已消费 v2 results / 本地 v2 安装：main `eed17a5`）。Phase 0 范围见 [v2-compat-scope.md](v2-compat-scope.md)；M1 首轮闭环已实机验证 hello-v2 主页面加载 + toggle/uninstall/status（[v2-m1-evidence.md](v2-m1-evidence.md)）；M2 初切已移植 ctx.theme 并实机加载 theme-accent（[v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)）；adapter 60 pass，未发布。当前发布版仍只支持 v1 插件。
 
 ## Alpha 0.1.0-alpha.18（2026-12-27：管理器热键回退 + 空插件注入修复）
 

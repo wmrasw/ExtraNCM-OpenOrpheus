@@ -40,7 +40,7 @@
 
 ## 尚未做（M1 收口 / M2）
 
-- 管理器主仓还没消费 `alpha-results-v2.json`；manager OO 列表还不显示 v2 行（config-status 已有 v2 摘要）。
+- 管理主仓已接 v2：main `eed17a5` 合并 `alpha-results-v2.json` 并允许本地 v2 `.plugin` 校验安装（manager OO 列表可显示 v2 行）；v2 config.schema 表单/保存未接。
 - config.schema 表单/热更新 UI 未做；M1 只带 schema 默认值与 config 持久化（bridge appConfigWrite）路径。
 - extra page v2、hijacks、ctx.theme/events/ncm/pages/layers、files/net 等 host 服务未做。
 - hello-v2 示例 badge 在 OO 截图上没有明显可见（示例无 z-index，疑被底部播放栏盖住；domAdded=1 证明确实插入 DOM）。M1 验收以加载与 DOM 插入为准。

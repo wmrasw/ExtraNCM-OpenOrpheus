@@ -3,7 +3,7 @@
 ## WIP（0.2.0-alpha.3）
 
 - [x] ctx.process.spawn / kill：manifest 声明二进制；sha256/platform/path 校验；cwd/env/windowsHide；per-slug 生命周期；实机 ping.exe + disable/uninstall 清进程树。
-- [x] OO Electron 自定义 overlay 页面原型（showPage + handle + sandbox preload；旧 showText 文本模板）；main WebView2 parity 待做，不单独发布。adapter 88 pass。
+- [x] OO Electron 自定义 overlay 页面原型 + main helper WebView2 parity：showPage/handle、sandbox preload / DWM+onData shim、page 校验；两端实机验证。adapter 88 pass / main 290 pass。
 
 ## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
 

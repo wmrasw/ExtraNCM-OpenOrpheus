@@ -1,6 +1,6 @@
 # OO Electron 自定义 overlay 页面窗口（2026-12-28，0.2.0-alpha.3 WIP）
 
-状态：**OO 侧 Electron 原型已实机跑通；main helper 的 WebView2 parity 尚未落地，未发版。** 共享契约草案见 main 仓 `docs/plugin/overlay-window-proposal.md`。
+状态：**OO Electron 与 main helper WebView2 两端已实现并对齐，未发版。** 共享契约见 main 仓 `docs/plugin/overlay-window-proposal.md` / `docs/plugin/api-reference-v2.md`；main 端到端见 `docs/quality/helper-overlay-page-e2e-2026-12-28.md`。
 
 ## 做了什么
 
@@ -28,11 +28,12 @@
 - handle 控制：`setBounds({x:220,y:260,width:420,height:150})` → 420×150 @220,260；`setOpacity(0.55)`；`setClickThrough(true)` → then false；`hide()` visible:false / `show()` true；`close()` 后 CDP overlay target 消失。
 - `showText('legacy text hello',{...fontSize:28})` → data URL 文本 template 显示；`update('legacy updated',{fontSize:32})` → text/fontSize 均更新。
 - 再打开 page overlay → control disable 后 reload：overlay target 0、v2 loaded []、state disabled；清场后 v1 loaded5。
-- 自动测试：adapter **88 pass**（`test/v2-overlay.test.mjs` 4 条 + 原 84）；main 仍 286 pass。
+- 自动测试：adapter **88 pass**（`test/v2-overlay.test.mjs` 4 条 + 原 84）；main **290 pass**。
 
 ## 已知限制
 
-- 当前是 OO 单侧原型；**不得单独发布为 v2 通用契约**。main helper WebView2 版本尚未完成；需要先做 parity spike。
+- main helper WebView2 parity 已生产实现：`overlay.showPage/updatePage/setBounds/setOpacity` + 共享 onData shim + DIP/DWM，main host HTTP→helper→page 与独立宿主已验证；未发版。
+- 以下限制两端共有：单窗口、无 page→host 自定义消息、混合 DPI 多屏仅系统 DPI、不保证独占全屏。
 - 只支持单 overlay 窗口（owner）；没有 page→host postMessage 事件；`ready()` 只是 no-op 信号。
 - 不保证压在独占全屏游戏上；borderless windowed 才可靠。
 - 初次 bounds 多 2px 的现象待查；DPI 150%/多屏仅做 workArea 逻辑。

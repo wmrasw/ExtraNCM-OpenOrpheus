@@ -103,8 +103,8 @@ test('v2 process: main gates spawn/kill by capability and stops processes on dis
   assert.match(main, /if \(op === 'v2ProcessSpawn'\)/);
   assert.match(main, /resolveV2Capability\(args\[0\], 'process\.spawn'\)/);
   assert.match(main, /if \(op === 'v2ProcessKill'\)/);
-  assert.match(main, /if \(enabled !== true\) stopV2PluginProcesses\(slug\);/);
-  assert.match(main, /stopV2PluginProcesses\(slug\);\n  const wc = findMainWebContents\(\);\n  if \(!wc\) throw new Error\('未找到 Open Orpheus 主页面'\);\n  const v2res0 = readJsonFileSafe\(RESULTS_V2_FILE\);/);
+  assert.match(main, /if \(enabled !== true\) \{ stopV2PluginProcesses\(slug\); stopV2OverlayForSlug\(slug\); \}/);
+  assert.match(main, /stopV2PluginProcesses\(slug\);\n  stopV2OverlayForSlug\(slug\);\n  const wc = findMainWebContents\(\);/);
   assert.match(main, /stopAllV2PluginProcesses\(\);/);
   assert.match(pack, /v2-process\.mjs/);
 });

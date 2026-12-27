@@ -7,7 +7,9 @@
 
 ## WIP（0.2.0-alpha.3）
 
-- [x] 2026-12-27 `ctx.process.spawn` / `ctx.process.kill`：manifest binaries + sha256/platform/path + cwd/env/windowsHide + per-slug PID ownership；disable/uninstall/restart/deactivate/quit 清进程树；实机 ping.exe spawn/kill/disable/uninstall；adapter 84 pass。见 [v2-process-evidence.md](v2-process-evidence.md)。
+- [x] 2026-12-27 `ctx.process.spawn` / `ctx.process.kill`：manifest binaries + sha256/platform/path + cwd/env/windowsHide + per-slug PID ownership；disable/uninstall/restart/deactivate/quit 清进程树；实机 ping.exe spawn/kill/disable/uninstall；见 [v2-process-evidence.md](v2-process-evidence.md)。
+- [x] 2026-12-28 OO Electron overlay 页面原型：`ctx.host.overlay.showPage` 返回 handle（update/setBounds/setOpacity/setClickThrough/hide/show/close）、旧 showText 用文本模板；sandbox preload、capability asset URL；实机透明置顶卡片/数据更新/点透开关/cleanup。**main helper WebView2 parity 未做，未发版**；见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)。
+- adapter 现 **88 pass**（overlay +4）；main 286 pass。
 
 ## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
 

@@ -225,6 +225,28 @@
       },
       kill: function (pid) { return v2BridgeCall('v2ProcessKill', [p.capability || '', Number(pid) || 0]).then(function (r) { return { killed: !!(r && r.killed) }; }); }
     };
+    function v2OverlayCall(action, payload) { return v2BridgeCall('v2Overlay', [p.capability || '', action, payload || {}]); }
+    function makeOverlayPageHandle(initial) {
+      return {
+        state: initial,
+        update: function (data) { return v2OverlayCall('updatePage', { data: data }); },
+        setBounds: function (bounds) { return v2OverlayCall('setBounds', bounds || {}); },
+        setOpacity: function (opacity) { return v2OverlayCall('setOpacity', { opacity: opacity }); },
+        setClickThrough: function (enabled) { return v2OverlayCall('setClickThrough', { enabled: enabled === true }); },
+        hide: function () { return v2OverlayCall('hide', {}); },
+        show: function () { return v2OverlayCall('show', {}); },
+        close: function () { return v2OverlayCall('close', {}); }
+      };
+    }
+    ctx.host = {
+      overlay: {
+        showText: function (text, options) { return v2OverlayCall('showText', Object.assign({}, options || {}, { text: String(text == null ? '' : text) })); },
+        update: function (text, options) { return v2OverlayCall('updateText', Object.assign({}, options || {}, { text: String(text == null ? '' : text) })); },
+        hide: function () { return v2OverlayCall('hide', {}); },
+        close: function () { return v2OverlayCall('close', {}); },
+        showPage: function (options) { return v2OverlayCall('showPage', options || {}).then(makeOverlayPageHandle); }
+      }
+    };
     ctx.assets = {
       url: function (file) {
         try {

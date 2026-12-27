@@ -7,7 +7,7 @@ import { readV2PluginInput, configDefaultsFromSchema, engineErrorForV2 } from '.
 import { pageInfo, isExtraPageUrl, isPetDesktopPageUrl, injectFilesForPage } from './page-injects.mjs';
 import { createAppConfigStore } from './app-config.mjs';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, ipcMain, dialog, shell, webContents, globalShortcut } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, webContents, globalShortcut, screen } from 'electron';
 import { checkEnvironment } from './version-guard.mjs';
 import { userPluginsDir, adapterUnpackedDir, adapterDataRoot } from './adapter-paths.mjs';
 import { createNetProxy, createLocalNetProxy } from './v2-net.mjs';
@@ -15,6 +15,7 @@ import { normalizeAccept, extensionAllowed, normalizeMaxBytes } from './v2-pick.
 import { createV2FsService, createV2SecretStore, OO_V2_SUPPORTED_PERMISSIONS, unsupportedV2Permissions, assertV2Slug } from './v2-host-services.mjs';
 import { resolvePluginAsset } from './v2-assets.mjs';
 import { createV2ProcessService } from './v2-process.mjs';
+import { createV2OverlayService } from './v2-overlay.mjs';
 import { buildConfigStatus } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE, readExtraNcmManagerHint, readExtraNcmRuntime } from './extra-ncm-link.mjs';
@@ -34,6 +35,7 @@ let v2CapabilitySnapshot = new Map();
 let v2CapabilityRoots = new Map();
 let v2BinarySnapshot = new Map();
 let v2ProcessService = null;
+let v2OverlayService = null;
 let v2PickerBusy = false;
 function v2DataRoot() { return path.join(adapterDataRoot({ env: process.env, userData: path.dirname(app.getPath('userData')) }), 'extrancm-openorheus'); }
 function getV2FsService() { if (!v2FsService) v2FsService = createV2FsService(path.join(v2DataRoot(), 'plugin-data')); return v2FsService; }
@@ -41,9 +43,12 @@ function getV2Secrets() { if (!v2Secrets) v2Secrets = createV2SecretStore(path.j
 function getV2NetFetch() { if (!v2NetFetch) v2NetFetch = createNetProxy({}); return v2NetFetch; }
 function getV2LocalNetFetch() { if (!v2LocalNetFetch) v2LocalNetFetch = createLocalNetProxy({}); return v2LocalNetFetch; }
 function getV2ProcessService() { if (!v2ProcessService) v2ProcessService = createV2ProcessService({ dataDir: path.join(v2DataRoot(), 'plugin-data'), log }); return v2ProcessService; }
+function getV2OverlayService() { if (!v2OverlayService) v2OverlayService = createV2OverlayService({ BrowserWindow, screen, preloadPath: path.join(HERE, 'overlay-preload.cjs'), log }); return v2OverlayService; }
+function stopV2OverlayForSlug(slug) { try { return v2OverlayService ? v2OverlayService.stopSlug(slug) : false; } catch (e) { log('v2 overlay cleanup error', String(e && e.stack || e)); return false; } }
+function stopAllV2Overlays() { try { return v2OverlayService ? v2OverlayService.stopAll() : false; } catch (e) { log('v2 overlay cleanup all error', String(e && e.stack || e)); return false; } }
 function stopV2PluginProcesses(slug) { try { return v2ProcessService ? v2ProcessService.stopSlug(slug) : 0; } catch (e) { log('v2 process cleanup error', String(e && e.stack || e)); return 0; } }
 function stopAllV2PluginProcesses() { try { return v2ProcessService ? v2ProcessService.stopAll() : 0; } catch (e) { log('v2 process cleanup all error', String(e && e.stack || e)); return 0; } }
-try { app.on('will-quit', () => { stopAllV2PluginProcesses(); }); } catch (e) {}
+try { app.on('will-quit', () => { stopAllV2PluginProcesses(); stopAllV2Overlays(); }); } catch (e) {}
 function requireV2Permission(slug, permission) {
   const safe = assertV2Slug(slug);
   const perms = v2PermissionSnapshot.get(safe);
@@ -486,7 +491,7 @@ async function controlSetPluginEnabled(slug, enabled) {
     let v2res = null;
     try { v2res = await wc.executeJavaScript(v2script, true); } catch (e) { throw new Error('切换 v2 插件状态失败: ' + String(e && e.message || e)); }
     if (!v2res || v2res.ok !== true) throw new Error((v2res && v2res.error) || '切换 v2 插件状态失败');
-    if (enabled !== true) stopV2PluginProcesses(slug);
+    if (enabled !== true) { stopV2PluginProcesses(slug); stopV2OverlayForSlug(slug); }
     watchForReload(wc);
     wc.reload();
     log('control: v2 plugin state changed', { slug, enabled: enabled === true, disabled: v2res.disabled || [] });
@@ -497,7 +502,7 @@ async function controlSetPluginEnabled(slug, enabled) {
   let res = null;
   try { res = await wc.executeJavaScript(script, true); } catch (e) { throw new Error('切换插件状态失败: ' + String(e && e.message || e)); }
   if (!res || res.ok !== true) throw new Error((res && res.error) || '切换插件状态失败');
-  if (enabled !== true) stopV2PluginProcesses(slug);
+  if (enabled !== true) { stopV2PluginProcesses(slug); stopV2OverlayForSlug(slug); }
   watchForReload(wc);
   wc.reload();
   log('control: plugin state changed', { slug, enabled: enabled === true, disabled: res.disabled || [] });
@@ -508,6 +513,7 @@ async function controlUninstallPlugin(slug, keepData) {
   if (!active) throw new Error('适配器未激活');
   if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
   stopV2PluginProcesses(slug);
+  stopV2OverlayForSlug(slug);
   const wc = findMainWebContents();
   if (!wc) throw new Error('未找到 Open Orpheus 主页面');
   const v2res0 = readJsonFileSafe(RESULTS_V2_FILE);
@@ -572,6 +578,7 @@ async function controlRestartApp() {
   if (controlRestartRequested) return { restarting: true, alreadyRequested: true, pid: process.pid };
   controlRestartRequested = true;
   stopAllV2PluginProcesses();
+  stopAllV2Overlays();
   log('control: app restart requested', { pid: process.pid });
   setTimeout(async () => {
     try { await stopControlBridge(); } catch {}
@@ -880,6 +887,34 @@ async function v2PickFile(slug, payload) {
   } finally { v2PickerBusy = false; }
 }
 
+async function handleV2OverlayAction(capability, action, payload) {
+  const cap = String(capability || '');
+  const slug = resolveV2Capability(cap, 'helper.overlay');
+  const p = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+  const svc = getV2OverlayService();
+  if (action === 'showPage') {
+    const page = String(p.page || '').replace(/\\/g, '/');
+    if (!page || page.startsWith('/') || /^[A-Za-z]:[\\/]/.test(page) || page.split('/').indexOf('..') >= 0) throw new Error('非法 overlay 页面');
+    const root = v2CapabilityRoots.get(cap);
+    if (!root) throw new Error('v2 overlay 页面上下文无效');
+    const resolved = resolvePluginAsset(root, page);
+    if (!/\.html?$/i.test(resolved.file)) throw new Error('overlay 页面必须是 HTML 文件');
+    if (!controlServer || !controlServer.port) throw new Error('overlay 资源服务不可用');
+    const url = 'http://127.0.0.1:' + controlServer.port + '/v1/assets/' + cap + '/' + page.split('/').map(encodeURIComponent).join('/');
+    return await svc.showPage(slug, url, page, p);
+  }
+  if (action === 'showText') return svc.showText(slug, p.text, p);
+  if (action === 'updateText') return svc.updateText(slug, p.text, p);
+  if (action === 'updatePage') return svc.updatePage(slug, p.data);
+  if (action === 'setBounds') return svc.setBounds(slug, p);
+  if (action === 'setOpacity') return svc.setOpacity(slug, p.opacity);
+  if (action === 'setClickThrough') return svc.setClickThrough(slug, p.enabled === true);
+  if (action === 'hide') return svc.hide(slug);
+  if (action === 'show') return svc.show(slug);
+  if (action === 'close') return svc.close(slug);
+  throw new Error('未知 overlay 操作: ' + action);
+}
+
 async function handleBridge(_event, payload) {
   const op = payload && typeof payload.op === 'string' ? payload.op : '';
   const args = payload && Array.isArray(payload.args) ? payload.args : [];
@@ -938,6 +973,9 @@ async function handleBridge(_event, payload) {
   if (op === 'v2ProcessKill') {
     const slug = resolveV2Capability(args[0], 'process.spawn');
     return { killed: getV2ProcessService().kill(slug, args[1]) };
+  }
+  if (op === 'v2Overlay') {
+    return await handleV2OverlayAction(args[0], String(args[1] || ''), args[2] || {});
   }
   if (op === 'appConfigRead') {
     const key = args[0] == null ? '' : String(args[0]);
@@ -1182,6 +1220,7 @@ function watchForReload(wc) {
       return;
     }
     log('main page reload detected', { url: (() => { try { return wc.getURL(); } catch { return ''; } })() });
+    stopAllV2Overlays();
     pageEpoch = Date.now();
     extraNoMatch.clear();
     injected = false;
@@ -1318,6 +1357,7 @@ export async function deactivate() {
   active = false;
   activatedAt = null;
   stopAllV2PluginProcesses();
+  stopAllV2Overlays();
   stopManagerHotkeyFallback();
   unregisterConfigBridge();
   await stopControlBridge();

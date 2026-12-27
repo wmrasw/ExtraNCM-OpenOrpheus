@@ -113,7 +113,7 @@ test('manager hotkey: handoff failure re-arms, and host disappearance after hand
 test('manager hotkey source wiring: globalShortcut import, activate/deactivate calls, pack file', () => {
   const main = readFileSync(new URL('../plugin/main.mjs', import.meta.url), 'utf8');
   const pack = readFileSync(new URL('../scripts/pack.mjs', import.meta.url), 'utf8');
-  assert.match(main, /import \{ app, BrowserWindow, ipcMain, dialog, shell, webContents, globalShortcut \} from 'electron';/);
+  assert.match(main, /import \{ app, BrowserWindow, ipcMain, dialog, shell, webContents, globalShortcut, screen \} from 'electron';/);
   assert.match(main, /startManagerHotkeyFallback\(\);/);
   assert.match(main, /stopManagerHotkeyFallback\(\);/);
   assert.match(main, /createManagerHotkeyFallback\(\{/);

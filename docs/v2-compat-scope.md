@@ -88,12 +88,13 @@
 
 - [x] capability-ticket host 服务：`ctx.fs`（`plugin-data/<slug>` + 路径约束）、`ctx.http.fetch`（HTTPS 公网）、`ctx.local.fetch`、`ctx.secrets`；见 [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)。
 - [x] `process.spawn` + `ctx.process.spawn` / `kill`：manifest binaries、sha256/platform/path、cwd/env/windowsHide、per-slug 生命周期；实机 ping.exe 验证；见 [v2-process-evidence.md](v2-process-evidence.md)。
-- [ ] 其余权限：`helper.overlay` / `audio.fft` / `market.sources` / `client.launch` / `client.hijack`。
+- [x] OO Electron 自定义 overlay 页面窗口原型（WIP）：`ctx.host.overlay.showPage` + handle（update/setBounds/setOpacity/setClickThrough/show/hide/close）、旧 showText 模板；见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)。main helper WebView2 parity 待做。
+- [ ] 其余权限：`audio.fft` / `market.sources` / `client.launch` / `client.hijack`。
 - [x] 初版 `ctx.events` / `ctx.ncm`：用 OO 既有 v1 ncm snapshot helpers 500ms 轮询；见 [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)。
 - [x] `ctx.pages` / `ctx.layers`：移植主仓实现；OO DOM id 与 store `page:vinylPage` 兼容，主页面 current/region/watchRegion/content mount/player-content 隔离实机；见 [v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)。
 - [x] `ctx.assets.url`：capability loopback URL（`/v1/assets/<cap>/<path>`）；见 [v2-assets-evidence.md](v2-assets-evidence.md)。
 - [x] `config.page`：OO 管理器自定义配置页（capability iframe，init/ready/save）；见 [v2-config-page-evidence.md](v2-config-page-evidence.md)。
-- `ctx.audio.openFFT` / `ctx.host.overlay` / `ctx.process.spawn` / `ctx.market` / `ctx.library` / `client.hijack` 等。
+- `ctx.audio.openFFT` / `ctx.market` / `ctx.library` / `client.hijack` 等。
 
 ## 5. 验证矩阵
 

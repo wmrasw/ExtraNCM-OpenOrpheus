@@ -1,0 +1,40 @@
+# OO Electron 自定义 overlay 页面窗口（2026-12-28，0.2.0-alpha.3 WIP）
+
+状态：**OO 侧 Electron 原型已实机跑通；main helper 的 WebView2 parity 尚未落地，未发版。** 共享契约草案见 main 仓 `docs/plugin/overlay-window-proposal.md`。
+
+## 做了什么
+
+- `plugin/v2-overlay.mjs`：Electron `BrowserWindow` 服务
+  - `showPage({page, x,y,width,height, opacity, clickThrough, data})`：无边框、transparent、无 shadow、skipTaskbar、alwaysOnTop、show:false；`sandbox:true/contextIsolation:true/nodeIntegration:false`；加载 capability asset 的 `overlay.html`；之后 `showInactive()`
+  - 返回 handle：`update(data)` / `setBounds` / `setOpacity` / `setClickThrough` / `hide` / `show` / `close`
+  - 旧 `showText/update/hide/close` 用同一窗口 + 内置文本模板，保持旧 v2 调用形状
+  - 单实例 owner；主页面 reload/disable/uninstall/restart/deactivate/will-quit 会销毁窗口；另一个插件占用时拒绝
+  - bounds 用 `screen` workArea 钳制；opacity 0.05–1
+- `plugin/overlay-preload.cjs`：sandbox preload 只暴露 `window.extrancmOverlay.onData(fn)` 和 `ready()`；缓存最后一条 init/update 数据，页面注册回调后补发
+- `bootstrap-v2.js`：`ctx.host.overlay.showPage` 返回 handle；旧四方法保持
+- `OO_V2_SUPPORTED_PERMISSIONS` 加入 `helper.overlay`；`v2Overlay` bridge 用 capability ticket + permission
+- `scripts/pack.mjs` 加入 `v2-overlay.mjs`、`overlay-preload.cjs`
+
+## 实机（OO 0.22.4，overlay-probe fixture）
+
+- manifest `permissions:['helper.overlay']`，plugin `onLoad` 调 `showPage`。
+- v2 loaded [`overlay-probe`] / runtimeErrors []; CDP targets 出现
+  `http://127.0.0.1:61759/v1/assets/<cap>/overlay.html` (title Overlay Probe)。
+- `showPage({x:140,y:120,width:520,height:160,opacity:0.9,data:{lyric:'first from main'}})` 返回
+  `{kind:'page',visible:true,x:140,y:120,width:522,height:162,opacity:0.9,clickThrough:false,hwnd:7278228}`
+  （初次 BrowserWindow 实际 bounds 比请求多 2px；后续 setBounds 为精确值）。
+- overlay 页 `window.__overlayPage.received` = `[{lyric:'first from main'},{lyric:'second from main'}]`，DOM `#lyric` = `second from main`；`body` background 为 transparent。
+- 桌面截图：在 127.0.0.1:3080 的浏览器前出现圆角半透明 “OVERLAY PROBE / second from main” 卡片。
+- handle 控制：`setBounds({x:220,y:260,width:420,height:150})` → 420×150 @220,260；`setOpacity(0.55)`；`setClickThrough(true)` → then false；`hide()` visible:false / `show()` true；`close()` 后 CDP overlay target 消失。
+- `showText('legacy text hello',{...fontSize:28})` → data URL 文本 template 显示；`update('legacy updated',{fontSize:32})` → text/fontSize 均更新。
+- 再打开 page overlay → control disable 后 reload：overlay target 0、v2 loaded []、state disabled；清场后 v1 loaded5。
+- 自动测试：adapter **88 pass**（`test/v2-overlay.test.mjs` 4 条 + 原 84）；main 仍 286 pass。
+
+## 已知限制
+
+- 当前是 OO 单侧原型；**不得单独发布为 v2 通用契约**。main helper WebView2 版本尚未完成；需要先做 parity spike。
+- 只支持单 overlay 窗口（owner）；没有 page→host postMessage 事件；`ready()` 只是 no-op 信号。
+- 不保证压在独占全屏游戏上；borderless windowed 才可靠。
+- 初次 bounds 多 2px 的现象待查；DPI 150%/多屏仅做 workArea 逻辑。
+- 未用管理器 UI 操作验证；仅 demo fixture + CDP。
+- 不改变 `docs/plugin` 的 stability 契约（草案仍在 main 仓 proposal 中）。

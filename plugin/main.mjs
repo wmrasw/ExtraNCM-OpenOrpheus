@@ -456,7 +456,12 @@ async function controlUninstallPlugin(slug, keepData) {
     const v2script = "(async()=>{const c=window.__bnmCompatV2;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'v2 兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ", " + JSON.stringify(keepData === true) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
     const v2res = await wc.executeJavaScript(v2script, true);
     if (!v2res || v2res.ok !== true) throw new Error((v2res && v2res.error) || 'v2 插件状态清理失败');
-    log('control: v2 plugin uninstall cleanup', { slug, keepData: keepData === true, hooks: v2res.uninstallHookCount || 0, unloaded: !!v2res.unloaded, removedKeys: Array.isArray(v2res.removedKeys) ? v2res.removedKeys.length : 0 });
+    let appConfigCleared = false;
+    if (keepData !== true) {
+      try { getAppConfigStore().write('plugin.' + slug, undefined); appConfigCleared = true; }
+      catch (e) { log('v2 plugin app config cleanup error', String(e && e.stack || e)); }
+    }
+    log('control: v2 plugin uninstall cleanup', { slug, keepData: keepData === true, hooks: v2res.uninstallHookCount || 0, unloaded: !!v2res.unloaded, removedKeys: Array.isArray(v2res.removedKeys) ? v2res.removedKeys.length : 0, appConfigCleared });
     return v2res;
   }
   const script = "(async()=>{const c=window.__bnmCompat;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ", " + JSON.stringify(keepData === true) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";

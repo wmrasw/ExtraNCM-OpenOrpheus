@@ -39,4 +39,6 @@ test('v2 config save control route: plugin-config is wired to main and has capab
   assert.match(main, /control: v2 plugin config saved/);
   assert.match(controlServer, /\/v1\/actions\/plugin-config/);
   assert.match(controlServer, /pluginConfigSave: typeof setPluginConfig === 'function'/);
+  assert.match(main, /getAppConfigStore\(\)\.write\('plugin\.' \+ slug, undefined\)/);
+  assert.match(main, /appConfigCleared/);
 });

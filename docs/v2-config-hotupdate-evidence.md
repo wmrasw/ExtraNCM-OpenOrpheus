@@ -23,4 +23,4 @@
 
 - v1/v2 主题冲突策略未定。
 - v2 config 的 secret 字段：manager 仍走 main /api/secrets；OO v2 ctx.secrets 尚未实现，故 OO 下 secret 字段应视为未支持。
-- config.page / config.schema 的全控件的完整 UI E2E（本轮只验证 theme-accent schema + 热更新）。
+- config.page / config.schema 的全控件的完整 UI E2E（本轮验证 theme-accent schema + 热更新 + manager-host HTTP E2E；浏览器 UI 点击 E2E 仍未跑，见 [v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)）。

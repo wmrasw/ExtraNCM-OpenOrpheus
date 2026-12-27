@@ -1,5 +1,6 @@
 # 文档索引
 
+- [v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)：Open Orpheus v2 真实 manager-host HTTP E2E + 卸载残留修复（2026-12-27）
 - [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)：Open Orpheus v2 ctx.events / ctx.ncm 初版（2026-12-27，未发布）
 - [v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)：Open Orpheus v2 config.schema 保存/热更新（2026-12-27，未发布）
 - [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)：Open Orpheus v2 M2 初切证据：ctx.theme + theme-accent（2026-12-27，未发布）

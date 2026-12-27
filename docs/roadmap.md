@@ -21,6 +21,7 @@
 - [x] 主管理器消费 v2：`eed17a5` 合并 alpha-results-v2、snapshot apiVersion2/slots/permissions；本地 v2 .plugin inspect/install 经 validateV2Manifest。
 - [x] v2 config.schema 保存/热更新接线：adapter 控制通道 plugin-config + main set-plugin-config + UI 放开 v2 schema 保存；adapter 63 pass。
 - [x] v2 ctx.events / ctx.ncm 初版：500ms 轮询 v1 ncm 快照、事件订阅清理；adapter 63 pass。
+- [x] 真实 manager-host HTTP E2E：安装→v2 row→config save→toggle→uninstall；发现并修复卸载后 app config plugin.<slug> 残留。
 - [ ] v1/v2 theme 冲突。
 - [x] M2 初切：ctx.theme 移植；theme-accent 实机 loaded，强调色生效；adapter 63 pass。
 - [ ] M2 收口：v1/v2 theme 冲突策略、config.schema UI/热更新实机。

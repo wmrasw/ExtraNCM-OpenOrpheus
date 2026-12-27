@@ -5,6 +5,10 @@
 > 当前：0.2.0-alpha.2 发布（ctx.assets.url、config.page、主题冲突停旧启新、插件特判清理、URL 驱动 coverCors）；0.2.0-alpha.1 是首次 v2 预览。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-assets-evidence.md](v2-assets-evidence.md)、[v2-config-page-evidence.md](v2-config-page-evidence.md)、[v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)。
 
 
+## WIP（0.2.0-alpha.3）
+
+- [x] 2026-12-27 `ctx.process.spawn` / `ctx.process.kill`：manifest binaries + sha256/platform/path + cwd/env/windowsHide + per-slug PID ownership；disable/uninstall/restart/deactivate/quit 清进程树；实机 ping.exe spawn/kill/disable/uninstall；adapter 84 pass。见 [v2-process-evidence.md](v2-process-evidence.md)。
+
 ## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
 
 - [x] `ctx.assets.url`：capability loopback URL；`pluginAssets` capability；实机 `<img>` naturalWidth=256；见 [v2-assets-evidence.md](v2-assets-evidence.md)。

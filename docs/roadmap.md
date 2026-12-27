@@ -1,5 +1,9 @@
 # 路线：从 scaffold 到 alpha
 
+## WIP（0.2.0-alpha.3）
+
+- [x] ctx.process.spawn / kill：manifest 声明二进制；sha256/platform/path 校验；cwd/env/windowsHide；per-slug 生命周期；实机 ping.exe + disable/uninstall 清进程树；adapter 84 pass。
+
 ## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
 
 - [x] ctx.assets.url + pluginAssets；config.page capability iframe；theme 冲突停旧启新；插件特判旧账清理；URL 驱动 coverCors 宿主差异垫片。

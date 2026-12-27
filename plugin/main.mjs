@@ -14,6 +14,7 @@ import { createNetProxy, createLocalNetProxy } from './v2-net.mjs';
 import { normalizeAccept, extensionAllowed, normalizeMaxBytes } from './v2-pick.mjs';
 import { createV2FsService, createV2SecretStore, OO_V2_SUPPORTED_PERMISSIONS, unsupportedV2Permissions, assertV2Slug } from './v2-host-services.mjs';
 import { resolvePluginAsset } from './v2-assets.mjs';
+import { createV2ProcessService } from './v2-process.mjs';
 import { buildConfigStatus } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE, readExtraNcmManagerHint, readExtraNcmRuntime } from './extra-ncm-link.mjs';
@@ -31,12 +32,18 @@ let v2LocalNetFetch = null;
 let v2PermissionSnapshot = new Map();
 let v2CapabilitySnapshot = new Map();
 let v2CapabilityRoots = new Map();
+let v2BinarySnapshot = new Map();
+let v2ProcessService = null;
 let v2PickerBusy = false;
 function v2DataRoot() { return path.join(adapterDataRoot({ env: process.env, userData: path.dirname(app.getPath('userData')) }), 'extrancm-openorheus'); }
 function getV2FsService() { if (!v2FsService) v2FsService = createV2FsService(path.join(v2DataRoot(), 'plugin-data')); return v2FsService; }
 function getV2Secrets() { if (!v2Secrets) v2Secrets = createV2SecretStore(path.join(v2DataRoot(), 'secrets.json')); return v2Secrets; }
 function getV2NetFetch() { if (!v2NetFetch) v2NetFetch = createNetProxy({}); return v2NetFetch; }
 function getV2LocalNetFetch() { if (!v2LocalNetFetch) v2LocalNetFetch = createLocalNetProxy({}); return v2LocalNetFetch; }
+function getV2ProcessService() { if (!v2ProcessService) v2ProcessService = createV2ProcessService({ dataDir: path.join(v2DataRoot(), 'plugin-data'), log }); return v2ProcessService; }
+function stopV2PluginProcesses(slug) { try { return v2ProcessService ? v2ProcessService.stopSlug(slug) : 0; } catch (e) { log('v2 process cleanup error', String(e && e.stack || e)); return 0; } }
+function stopAllV2PluginProcesses() { try { return v2ProcessService ? v2ProcessService.stopAll() : 0; } catch (e) { log('v2 process cleanup all error', String(e && e.stack || e)); return 0; } }
+try { app.on('will-quit', () => { stopAllV2PluginProcesses(); }); } catch (e) {}
 function requireV2Permission(slug, permission) {
   const safe = assertV2Slug(slug);
   const perms = v2PermissionSnapshot.get(safe);
@@ -479,6 +486,7 @@ async function controlSetPluginEnabled(slug, enabled) {
     let v2res = null;
     try { v2res = await wc.executeJavaScript(v2script, true); } catch (e) { throw new Error('切换 v2 插件状态失败: ' + String(e && e.message || e)); }
     if (!v2res || v2res.ok !== true) throw new Error((v2res && v2res.error) || '切换 v2 插件状态失败');
+    if (enabled !== true) stopV2PluginProcesses(slug);
     watchForReload(wc);
     wc.reload();
     log('control: v2 plugin state changed', { slug, enabled: enabled === true, disabled: v2res.disabled || [] });
@@ -489,6 +497,7 @@ async function controlSetPluginEnabled(slug, enabled) {
   let res = null;
   try { res = await wc.executeJavaScript(script, true); } catch (e) { throw new Error('切换插件状态失败: ' + String(e && e.message || e)); }
   if (!res || res.ok !== true) throw new Error((res && res.error) || '切换插件状态失败');
+  if (enabled !== true) stopV2PluginProcesses(slug);
   watchForReload(wc);
   wc.reload();
   log('control: plugin state changed', { slug, enabled: enabled === true, disabled: res.disabled || [] });
@@ -498,6 +507,7 @@ async function controlSetPluginEnabled(slug, enabled) {
 async function controlUninstallPlugin(slug, keepData) {
   if (!active) throw new Error('适配器未激活');
   if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
+  stopV2PluginProcesses(slug);
   const wc = findMainWebContents();
   if (!wc) throw new Error('未找到 Open Orpheus 主页面');
   const v2res0 = readJsonFileSafe(RESULTS_V2_FILE);
@@ -561,6 +571,7 @@ async function controlRestartApp() {
   if (!active) throw new Error('适配器未激活');
   if (controlRestartRequested) return { restarting: true, alreadyRequested: true, pid: process.pid };
   controlRestartRequested = true;
+  stopAllV2PluginProcesses();
   log('control: app restart requested', { pid: process.pid });
   setTimeout(async () => {
     try { await stopControlBridge(); } catch {}
@@ -753,6 +764,7 @@ function readV2Bootstrap() {
   v2PermissionSnapshot = new Map();
   v2CapabilitySnapshot = new Map();
   v2CapabilityRoots = new Map();
+  v2BinarySnapshot = new Map();
   const loaded = readV2PluginInputs();
   if (!loaded.list.length) { try { fs.rmSync(RESULTS_V2_FILE, { force: true }); } catch (e) {} return ''; }
   const ordered = sortPluginInputs(loaded.list).order;
@@ -767,10 +779,12 @@ function readV2Bootstrap() {
       slug: p.slug, name: p.name, version: p.version, type: p.type, slots: p.slots,
       manifest: p.manifest, manifestVersion: 2, apiVersion: 2,
       engines: p.engines, permissions: p.permissions, configSchema: p.configSchema, configPage: p.configPage,
+      binaries: Array.isArray(p.binaries) ? p.binaries : [],
       config: readV2Config(p), code: p.code, entry: p.entry, file: p.file, pluginPath: p.pluginPath, blockedError,
     };
   });
   v2PermissionSnapshot = new Map(plugins.map((p) => [p.slug, Array.isArray(p.permissions) ? p.permissions.slice() : []]));
+  v2BinarySnapshot = new Map(plugins.map((p) => [p.slug, Array.isArray(p.binaries) ? p.binaries.slice() : []]));
   for (const p of plugins) { p.capability = randomBytes(16).toString('hex'); v2CapabilitySnapshot.set(p.capability, p.slug); if (p.pluginPath) v2CapabilityRoots.set(p.capability, p.pluginPath); }
   const assetBaseUrl = controlServer && controlServer.port ? ('http://127.0.0.1:' + controlServer.port + '/v1/assets/') : '';
   for (const p of plugins) { p.configPageUrl = (p.configPage && assetBaseUrl) ? (assetBaseUrl + p.capability + '/' + String(p.configPage).split('/').map(encodeURIComponent).join('/')) : ''; }
@@ -913,6 +927,17 @@ async function handleBridge(_event, payload) {
   if (op === 'v2PickFile') {
     const slug = resolveV2Capability(args[0], 'files');
     return await v2PickFile(slug, args[1] || {});
+  }
+  if (op === 'v2ProcessSpawn') {
+    const slug = resolveV2Capability(args[0], 'process.spawn');
+    const root = v2CapabilityRoots.get(String(args[0] || ''));
+    if (!root) throw new Error('v2 插件二进制上下文无效');
+    const payload = args[1] && typeof args[1] === 'object' && !Array.isArray(args[1]) ? args[1] : {};
+    return await getV2ProcessService().spawn(slug, root, v2BinarySnapshot.get(slug) || [], payload);
+  }
+  if (op === 'v2ProcessKill') {
+    const slug = resolveV2Capability(args[0], 'process.spawn');
+    return { killed: getV2ProcessService().kill(slug, args[1]) };
   }
   if (op === 'appConfigRead') {
     const key = args[0] == null ? '' : String(args[0]);
@@ -1292,6 +1317,7 @@ export async function deactivate() {
   const wasActive = active;
   active = false;
   activatedAt = null;
+  stopAllV2PluginProcesses();
   stopManagerHotkeyFallback();
   unregisterConfigBridge();
   await stopControlBridge();

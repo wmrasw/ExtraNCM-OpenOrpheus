@@ -218,6 +218,13 @@
       set: function (name, value) { return v2BridgeCall('v2Secrets', [p.capability || '', 'set', String(name), value == null ? null : String(value)]).then(function () { return true; }).catch(function () { return false; }); },
       remove: function (name) { return v2BridgeCall('v2Secrets', [p.capability || '', 'remove', String(name)]).then(function () { return true; }).catch(function () { return false; }); }
     };
+    ctx.process = {
+      spawn: function (options) {
+        var o = options || {};
+        return v2BridgeCall('v2ProcessSpawn', [p.capability || '', { binary: String(o.binary || ''), args: Array.isArray(o.args) ? o.args.map(String).slice(0, 32) : [] }]).then(function (r) { return { pid: r && r.pid, binary: r && r.binary, path: r && r.path }; });
+      },
+      kill: function (pid) { return v2BridgeCall('v2ProcessKill', [p.capability || '', Number(pid) || 0]).then(function (r) { return { killed: !!(r && r.killed) }; }); }
+    };
     ctx.assets = {
       url: function (file) {
         try {

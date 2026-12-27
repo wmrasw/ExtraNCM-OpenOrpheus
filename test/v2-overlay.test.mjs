@@ -94,3 +94,35 @@ test('v2 overlay: bootstrap ctx.host.overlay bridges showPage handle methods and
   assert.deepEqual(JSON.parse(JSON.stringify(calls[0][3])), { page: 'overlay.html', width: 300, height: 100, data: { a: 1 } });
   assert.deepEqual(JSON.parse(JSON.stringify(calls[1][3])), { data: { b: 2 } });
 });
+
+test('v2 overlay: page postMessage reaches the service onMessage callback with parsed data', async () => {
+  FakeWindow.instances = [];
+  const got = [];
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs', onMessage: (slug, data) => got.push([slug, data]) });
+  await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/overlay.html', 'overlay.html', {});
+  const w = FakeWindow.instances[0];
+  w.webContents.emit('ipc-message', {}, 'extrancm-overlay:message', JSON.stringify({ click: 1, nested: { a: 2 } }));
+  assert.deepEqual(got, [['probe', { click: 1, nested: { a: 2 } }]]);
+  w.webContents.emit('ipc-message', {}, 'other-channel', 'ignored');
+  w.webContents.emit('ipc-message', {}, 'extrancm-overlay:message', 'not-json');
+  assert.equal(got.length, 1);
+  svc.close('probe');
+});
+
+test('v2 overlay: bootstrap handle.onMessage queues early messages and returns an unsubscribe', async () => {
+  const store = new Map();
+  const code = "plugin.onLoad(async function(ctx){ window.__h=await ctx.host.overlay.showPage({page:'overlay.html'}); window.__msgs=[]; window.__off=window.__h.onMessage(function(d){ window.__msgs.push(d); }); });";
+  const manifest = { manifest_version: 2, api_version: '2.0', slug: 'overlay-msg-probe', name: 'Overlay Msg Probe', version: '1.0.0', permissions: ['helper.overlay'], injects: { Main: [{ file: 'main.js' }] } };
+  const sandbox = { console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, EventTarget, document: { querySelectorAll: () => [] }, location: { pathname: '/pub/app.html' }, localStorage: { getItem: (k) => store.has(String(k)) ? store.get(String(k)) : null, setItem: (k, v) => store.set(String(k), String(v)), removeItem: (k) => store.delete(String(k)) } };
+  sandbox.window = sandbox; sandbox.top = sandbox;
+  sandbox.__bnmCompatBridge = { request: (op, args) => Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html' }) };
+  const rec = normalizeV2Manifest(manifest);
+  const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-msg', code, manifest, config: {}, blockedError: null }] };
+  vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
+  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-msg-probe']({ early: true });", sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__msgs', sandbox))), [{ early: true }]);
+  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-msg-probe']({ later: 2 });", sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__msgs', sandbox))), [{ early: true }, { later: 2 }]);
+  vm.runInContext('window.__off(); window.__extrancmV2OverlayDispatch["overlay-msg-probe"]({ ignored: true });', sandbox);
+  assert.equal(vm.runInContext('window.__msgs.length', sandbox), 2);
+});

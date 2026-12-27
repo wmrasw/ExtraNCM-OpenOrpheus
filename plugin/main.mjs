@@ -43,7 +43,19 @@ function getV2Secrets() { if (!v2Secrets) v2Secrets = createV2SecretStore(path.j
 function getV2NetFetch() { if (!v2NetFetch) v2NetFetch = createNetProxy({}); return v2NetFetch; }
 function getV2LocalNetFetch() { if (!v2LocalNetFetch) v2LocalNetFetch = createLocalNetProxy({}); return v2LocalNetFetch; }
 function getV2ProcessService() { if (!v2ProcessService) v2ProcessService = createV2ProcessService({ dataDir: path.join(v2DataRoot(), 'plugin-data'), log }); return v2ProcessService; }
-function getV2OverlayService() { if (!v2OverlayService) v2OverlayService = createV2OverlayService({ BrowserWindow, screen, preloadPath: path.join(HERE, 'overlay-preload.cjs'), log }); return v2OverlayService; }
+function v2OverlayMessageExpression(slug, data) {
+  return '(function(){try{var f=window.__extrancmV2OverlayDispatch&&window.__extrancmV2OverlayDispatch[' + JSON.stringify(String(slug || '')) + '];if(typeof f==="function")f(' + JSON.stringify(data === undefined ? null : data) + ');}catch(e){}})()';
+}
+function deliverV2OverlayPageMessage(slug, data) {
+  try {
+    const wc = findMainWebContents();
+    if (!wc) return false;
+    const expr = v2OverlayMessageExpression(slug, data);
+    wc.executeJavaScript(expr, true).catch(function (e) { log('v2 overlay message dispatch error', String(e && e.message || e)); });
+    return true;
+  } catch (e) { log('v2 overlay message dispatch error', String(e && e.message || e)); return false; }
+}
+function getV2OverlayService() { if (!v2OverlayService) v2OverlayService = createV2OverlayService({ BrowserWindow, screen, preloadPath: path.join(HERE, 'overlay-preload.cjs'), log, onMessage: deliverV2OverlayPageMessage }); return v2OverlayService; }
 function stopV2OverlayForSlug(slug) { try { return v2OverlayService ? v2OverlayService.stopSlug(slug) : false; } catch (e) { log('v2 overlay cleanup error', String(e && e.stack || e)); return false; } }
 function stopAllV2Overlays() { try { return v2OverlayService ? v2OverlayService.stopAll() : false; } catch (e) { log('v2 overlay cleanup all error', String(e && e.stack || e)); return false; } }
 function stopV2PluginProcesses(slug) { try { return v2ProcessService ? v2ProcessService.stopSlug(slug) : 0; } catch (e) { log('v2 process cleanup error', String(e && e.stack || e)); return 0; } }

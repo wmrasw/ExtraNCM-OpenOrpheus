@@ -48,6 +48,7 @@ export function createV2OverlayService(options = {}) {
   const screen = options.screen;
   const preloadPath = options.preloadPath;
   const log = typeof options.log === 'function' ? options.log : () => {};
+  const onMessage = typeof options.onMessage === 'function' ? options.onMessage : null;
   if (!BrowserWindow || !screen) throw new Error('overlay service requires BrowserWindow and screen');
   let current = null;
 
@@ -84,6 +85,15 @@ export function createV2OverlayService(options = {}) {
     try { win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); } catch (e) {}
     try { win.webContents.on('will-navigate', (event, url) => { if (current && current.win === win && kind === 'page' && url !== current.pageUrl) event.preventDefault(); }); } catch (e) {}
     try { win.webContents.on('render-process-gone', () => { try { win.destroy(); } catch (e) {} }); } catch (e) {}
+    try {
+      win.webContents.on('ipc-message', (event, channel, ...args) => {
+        if (channel !== 'extrancm-overlay:message') return;
+        if (!current || current.win !== win) return;
+        let data = null;
+        try { data = JSON.parse(String(args[0] == null ? 'null' : args[0])); } catch (e) { return; }
+        try { if (onMessage) onMessage(slug, data); } catch (e) { log('v2 overlay message handler error', String(e && e.message || e)); }
+      });
+    } catch (e) {}
   }
 
   async function create(slug, url, kind, page, rawOptions, initialData) {
@@ -99,6 +109,7 @@ export function createV2OverlayService(options = {}) {
       fullscreenable: false, backgroundColor: '#00000000',
       webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, preload: preloadPath, backgroundThrottling: false }
     });
+    try { win.setBounds(bounds); } catch (e) {} // Windows frameless can add 1–2px on first construction; normalize content=requested DIP
     attachWindow(win, slug, kind, page);
     current.pageUrl = url; current.opacity = opacity; current.clickThrough = clickThrough; current.bounds = bounds;
     try { win.setAlwaysOnTop(true, 'screen-saver'); } catch (e) {}

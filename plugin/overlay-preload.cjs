@@ -21,5 +21,8 @@ contextBridge.exposeInMainWorld('extrancmOverlay', {
     if (hasPending) { const d = pending; hasPending = false; try { fn(d); } catch (e) {} }
     return function () { listeners.delete(fn); };
   },
-  ready: function () { try { ipcRenderer.send('extrancm-overlay:ready'); } catch (e) {} }
+  ready: function () { try { ipcRenderer.send('extrancm-overlay:ready'); } catch (e) {} },
+  postMessage: function (payload) {
+    try { var text = JSON.stringify(payload === undefined ? null : payload); ipcRenderer.send('extrancm-overlay:message', text); return true; } catch (e) { return false; }
+  }
 });

@@ -8,9 +8,10 @@
 ## WIP（0.2.0-alpha.3）
 
 - [x] 2026-12-27 `ctx.process.spawn` / `ctx.process.kill`：manifest binaries + sha256/platform/path + cwd/env/windowsHide + per-slug PID ownership；disable/uninstall/restart/deactivate/quit 清进程树；实机 ping.exe spawn/kill/disable/uninstall；见 [v2-process-evidence.md](v2-process-evidence.md)。
-- [x] 2026-12-28 自定义 HTML overlay 页面两端对齐：`ctx.host.overlay.showPage` 返回 handle（update/setBounds/setOpacity/setClickThrough/hide/show/close）、旧 showText 文本模板；sandbox preload、capability asset URL；OO Electron 实机透明置顶卡片/数据更新/点透开关/cleanup。
+- [x] 2026-12-28 自定义 HTML overlay 页面两端对齐：`ctx.host.overlay.showPage` 返回 handle（update/setBounds/setOpacity/setClickThrough/hide/show/close）、旧 showText 文本模板；sandbox preload、capability asset URL；OO Electron 实机透明置顶卡片/数据更新/点透开关/cleanup；`postMessage` ↔ `onMessage` 与首开 720 DIP 归一。
 - [x] 2026-12-28 main helper WebView2 parity：`overlay.showPage/updatePage/setBounds/setOpacity`、DWM 透明/置顶/点透、DIP、共享 onData shim、page 路径校验；main host HTTP→helper→page 端到端通过。见 [helper-overlay-page-e2e-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/helper-overlay-page-e2e-2026-12-28.md)。
-- adapter **88 pass**；main **290 pass**；未发版。
+- 跨宿主几何对齐：同一 HTML 720×230@150% 下 innerWidth/DPR/字体/titleRect 完全一致（`docs/quality/overlay-parity-2026-12-28.md`）。
+- adapter **90 pass**；main **292 pass**；未发版。
 
 ## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
 

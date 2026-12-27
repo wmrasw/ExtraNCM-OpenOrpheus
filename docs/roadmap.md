@@ -1,9 +1,11 @@
 # 路线：从 scaffold 到 alpha
 
-## WIP（0.2.0-alpha.3）
+## Alpha 0.2.0-alpha.3（2026-12-28）
 
 - [x] ctx.process.spawn / kill：manifest 声明二进制；sha256/platform/path 校验；cwd/env/windowsHide；per-slug 生命周期；实机 ping.exe + disable/uninstall 清进程树。
-- [x] OO Electron 自定义 overlay 页面原型 + main helper WebView2 parity：showPage/handle、sandbox preload / DWM+onData shim、page 校验、page→host postMessage ↔ onMessage、跨宿主视口对齐；两端实机验证。adapter 90 pass / main 292 pass。
+- [x] OO Electron 自定义 overlay 页面原型 + main helper WebView2 parity：showPage/handle、sandbox preload / DWM+onData shim、page 校验、page→host postMessage ↔ onMessage、跨宿主视口对齐；两端实机验证，官方客户端 3.1.44 真机通过 loader.evalPage。adapter 90 pass / main 292 pass。
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.3.zip（129,524 B / 40 files / sha256 0a207f25…）。
+- [ ] 待发布 GitHub pre-release：`v0.2.0-alpha.3` → 见 release notes。
 
 ## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
 

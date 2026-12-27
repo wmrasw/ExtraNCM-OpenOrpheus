@@ -2,16 +2,17 @@
 
 更新：2026-12-28
 
-> 当前：0.2.0-alpha.2 发布（ctx.assets.url、config.page、主题冲突停旧启新、插件特判清理、URL 驱动 coverCors）；0.2.0-alpha.1 是首次 v2 预览。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-assets-evidence.md](v2-assets-evidence.md)、[v2-config-page-evidence.md](v2-config-page-evidence.md)、[v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)。
+> 当前：0.2.0-alpha.3 发布（2026-12-28：自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn；详见 [release notes](release-notes-0.2.0-alpha.3.md)）。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
 
 
-## WIP（0.2.0-alpha.3）
+## Alpha 0.2.0-alpha.3（2026-12-28：HTML overlay + page↔host 消息 + 跨宿主一致 + process.spawn）
 
 - [x] 2026-12-27 `ctx.process.spawn` / `ctx.process.kill`：manifest binaries + sha256/platform/path + cwd/env/windowsHide + per-slug PID ownership；disable/uninstall/restart/deactivate/quit 清进程树；实机 ping.exe spawn/kill/disable/uninstall；见 [v2-process-evidence.md](v2-process-evidence.md)。
 - [x] 2026-12-28 自定义 HTML overlay 页面两端对齐：`ctx.host.overlay.showPage` 返回 handle（update/setBounds/setOpacity/setClickThrough/hide/show/close）、旧 showText 文本模板；sandbox preload、capability asset URL；OO Electron 实机透明置顶卡片/数据更新/点透开关/cleanup；`postMessage` ↔ `onMessage` 与首开 720 DIP 归一。
 - [x] 2026-12-28 main helper WebView2 parity：`overlay.showPage/updatePage/setBounds/setOpacity`、DWM 透明/置顶/点透、DIP、共享 onData shim、page 路径校验；main host HTTP→helper→page 端到端通过。见 [helper-overlay-page-e2e-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/helper-overlay-page-e2e-2026-12-28.md)。
 - 跨宿主几何对齐：同一 HTML 720×230@150% 下 innerWidth/DPR/字体/titleRect 完全一致（`docs/quality/overlay-parity-2026-12-28.md`）。
-- adapter **90 pass**；main **292 pass**；未发版。
+- adapter **90 pass**；main **292 pass**；
+- 资产：`extrancm-openorheus-0.2.0-alpha.3.zip` — 129,524 B / 40 files / sha256 `0a207f256adfdaf2ba304c3c95281c32414508df4de92982676fd8b9d2f9a493`。
 
 ## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
 

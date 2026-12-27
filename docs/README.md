@@ -1,5 +1,6 @@
 # 文档索引
 
+- [release-notes-0.2.0-alpha.3.md](release-notes-0.2.0-alpha.3.md)：0.2.0-alpha.3 — HTML overlay、page↔host 消息、跨宿主一致
 - [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)：OO Electron 自定义 overlay 页面窗口原型（showPage/handle/旧 showText，2026-12-28 WIP）
 - [v2-process-evidence.md](v2-process-evidence.md)：v2 ctx.process.spawn / kill（manifest 二进制、sha256、生命周期，2026-12-27 WIP）
 - [v2-config-page-evidence.md](v2-config-page-evidence.md)：v2 config.page 自定义配置页（capability iframe、init/ready/save，2026-12-27）

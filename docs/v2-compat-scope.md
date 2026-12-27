@@ -69,11 +69,11 @@
 
 验收：
 
-- [ ] `hello-v2`（注意：0 permissions；`ctx.config` 默认值、`onLoad`、`onConfigChange`、`ctx.dispose`、DOM）在 OO 主页面加载：左下角 `#ncm-hello-v2` 出现。
-- [ ] `onLoad` 异步可在 3s 内等待；`ctx.dispose` / disable / 卸载移除 DOM 与监听；重新启用再加载。
-- [ ] 现有 5 个 v1 插件仍 loaded5 / 同错误 / v1 results 形状不变；`hello-v2` 不影响 `window.betterncm` v1 行为。
+- [x] `hello-v2`（注意：0 permissions；`ctx.config` 默认值、`onLoad`、`onConfigChange`、`ctx.dispose`、DOM）在 OO 主页面加载：DOM 插入 `#ncm-hello-v2`（domAdded 1；示例无 z-index，OO 底栏会遮住，见 evidence）。
+- [x] `onLoad` 异步可在 3s 内等待；`ctx.dispose` / disable / 卸载移除 DOM 与监听；重新启用再加载（控制通道实机 disable→reload→enable→unload）。
+- [x] 现有 5 个 v1 插件仍 loaded5 / 同错误 / v1 results 形状不变；`hello-v2` 不影响 `window.betterncm` v1 行为。
 - [ ] 非法 v2 manifest（slug/version/entry/permission/slots）被拒绝且不影响其它插件；重复 slug 有明确错误。
-- [ ] OO 主页面无新增 `runtimeErrors`；无 loopback HTTP、无 host token。
+- [x] OO 主页面无新增 `runtimeErrors`；无 loopback HTTP、无 host token。
 
 明确不做：`ctx.theme`、`ctx.events`、`ctx.ncm`、`ctx.pages`、`ctx.layers`、文件/网络/secret/permission host 服务、`config.schema` 编辑 UI、extra page v2 注入。
 
@@ -97,7 +97,7 @@
 | 纯逻辑 | `v2-manifest` 接受 hello-v2/theme-accent；坏 manifest 拒绝；v1 不变 | slot/theme registry 单测（移植 `theme-accent.test.mjs` 的场景） |
 | 页面 VM | 用 mock ctx / 独立 VM 跑 hello-v2：load→node→dispose→re-enable | theme-accent：style→config update→owner off/on→disable→cleanup |
 | adapter 集成 | `bootstrap-v2.js` 语法与 source contract；未注入 v2 时 v1 5 插件不受影响 | results/config-status 能显示 v2 条目的 apiVersion / loaded |
-| 真机 OO | 现有 v1 loaded5；hello-v2 可见；disable/reload 清理 | theme 默认生效；disable 恢复原生；无重复 style |
+| 真机 OO | 现有 v1 loaded5；hello-v2 DOM 插入（domAdded1）；disable/reload 清理 | theme 默认生效；disable 恢复原生；无重复 style |
 
 ## 6. 第一刀（实现顺序）
 
@@ -112,4 +112,4 @@
 - 页面 fetch CSP 已确认不含 loopback；如未来改用主仓 runtime，需要 fetch/EventSource shim 的额外设计。本方案不依赖它。
 - v2 `ctx.theme` 的样式是否与 OO 现有主题注入/清理互不影响，需在 M2 干净插件目录验证。
 - 现有 v1 cleanup tracker 与 v2 的 `ctx.dispose` 是两套记录；不要让 v2 注册进 v1 tracker，避免双份清理或卸载误判。
-- `window.__bnmCompat.*` 现有控制动作只认 v1：v2 toggle/uninstall 需要新分支；在实现之前不要宣称 control server 支持 v2。
+- `window.__bnmCompat.*` 的 v1 控制动作仍与 v2 分支并存；v2 toggle/uninstall 已接，但 manager UI 尚未展示 v2 行。

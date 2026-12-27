@@ -43,3 +43,21 @@ test('config status tolerates missing results and long error text', () => {
   assert.equal(err.injection.runtimeErrors[0].length, 701);
   assert.equal(err.injection.errorCount, 1);
 });
+
+
+test('config status exposes optional v2 results without changing v1 injection fields', () => {
+  const status = buildConfigStatus({
+    metadata, guard, active: true, injected: true, now: 2000,
+    results: { startedAt: 1500, pluginCount: 1, loadedPluginsAfter: ['a'], pluginResults: [{ slug: 'a', name: 'A', version: '1.0.0' }], runtimeErrors: [] },
+    v2Results: { startedAt: 1600, pluginCount: 1, loadedPluginsAfter: ['hello-v2'], runtimeErrors: [], pluginResults: [{ slug: 'hello-v2', name: 'Hello V2', version: '1.0.0', state: 'loaded', domAdded: 1 }] },
+    v2ResultMtime: 1700,
+  });
+  assert.equal(status.injection.loadedCount, 1);
+  assert.equal(status.v2.loadedCount, 1);
+  assert.equal(status.v2.loaded[0], 'hello-v2');
+  assert.equal(status.v2.plugins[0].apiVersion, 2);
+  assert.equal(status.v2.plugins[0].domAdded, 1);
+  assert.equal(status.v2.pluginCount, 1);
+  assert.equal(status.v2.resultMtime, new Date(1700).toISOString());
+  assert.equal(buildConfigStatus({ metadata }).v2, null);
+});

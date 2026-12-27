@@ -49,6 +49,21 @@
   };
   state.disablePlugin = function (slug) { var list = readDisabled(); if (list.indexOf(slug) < 0) list.push(slug); writeDisabled(list); state.unloadPlugin(slug); return true; };
   state.enablePlugin = function (slug) { writeDisabled(readDisabled().filter(function (x) { return x !== slug; })); return true; };
+  state.getDisabledPlugins = function () { return readDisabled(); };
+  state.uninstallPlugin = async function (slug, keepData) {
+    var rec = state.records[slug] || null;
+    var hookResults = [];
+    if (rec) {
+      var uhs = rec.hooks && Array.isArray(rec.hooks.uninstall) ? rec.hooks.uninstall.slice() : [];
+      for (var i = 0; i < uhs.length; i++) { try { await uhs[i].call(rec.ctx, rec.ctx); hookResults.push({ ok: true }); } catch (e) { hookResults.push({ ok: false, error: errText(e) }); } }
+      state.unloadPlugin(slug);
+    }
+    var removed = [];
+    if (!keepData) { try { if (localStorage.getItem(CONFIG_PREFIX + slug) != null) { localStorage.removeItem(CONFIG_PREFIX + slug); removed.push(CONFIG_PREFIX + slug); } } catch (e) {} try { if (localStorage.getItem(STORAGE_PREFIX + slug) != null) { localStorage.removeItem(STORAGE_PREFIX + slug); removed.push(STORAGE_PREFIX + slug); } } catch (e) {} }
+    writeDisabled(readDisabled().filter(function (x) { return x !== slug; }));
+    try { delete state.records[slug]; } catch (e) {}
+    return { ok: true, slug: slug, uninstallHookCount: hookResults.length, hookResults: hookResults, unloaded: !!rec, removedKeys: removed };
+  };
 
   function makeEnv() {
     return Object.freeze({ framework: 'extrancm', frameworkVersion: input.adapterVersion || null, host: 'open-orpheus', hostVersion: input.hostVersion || null, adapterVersion: input.adapterVersion || null });

@@ -31,6 +31,9 @@ export function buildConfigStatus(input = {}) {
   const metadata = input.metadata && typeof input.metadata === 'object' ? input.metadata : {};
   const guard = input.guard && typeof input.guard === 'object' ? input.guard : null;
   const results = input.results && typeof input.results === 'object' ? input.results : null;
+  const v2Results = input.v2Results && typeof input.v2Results === 'object' ? input.v2Results : null;
+  const v2PluginResults = list(v2Results && v2Results.pluginResults).filter((p) => p && typeof p === 'object');
+  const v2Loaded = list(v2Results && v2Results.loadedPluginsAfter).filter(isString);
   const pluginFiles = list(input.pluginFiles).filter(isString);
   const loaded = list(results && results.loadedPluginsAfter).filter(isString);
   const loadedSet = new Set(loaded);
@@ -64,6 +67,17 @@ export function buildConfigStatus(input = {}) {
 
   const atMs = results && typeof results.startedAt === 'number' ? results.startedAt : null;
   const guardErrors = list(guard && guard.errors).map((e) => clip(e, 300)).filter(Boolean);
+  const v2AtMs = v2Results && typeof v2Results.startedAt === 'number' ? v2Results.startedAt : null;
+  const v2 = v2Results ? {
+    hasResults: true,
+    at: v2AtMs == null ? null : new Date(v2AtMs).toISOString(),
+    resultMtime: input.v2ResultMtime == null ? null : new Date(input.v2ResultMtime).toISOString(),
+    pluginCount: typeof v2Results.pluginCount === 'number' ? v2Results.pluginCount : v2PluginResults.length,
+    loadedCount: v2Loaded.length,
+    loaded: v2Loaded,
+    plugins: v2PluginResults.map((p) => ({ slug: text(p.slug || ''), name: text(p.name || p.slug || ''), version: text(p.version || ''), apiVersion: 2, state: text(p.state || 'loaded'), error: p.error ? clip(p.error) : '', domAdded: Number.isFinite(Number(p.domAdded)) ? Number(p.domAdded) : null })),
+    runtimeErrors: list(v2Results.runtimeErrors).map((e) => clip(e)).filter(Boolean),
+  } : null;
 
   return {
     ok: true,
@@ -102,5 +116,6 @@ export function buildConfigStatus(input = {}) {
       errorCount: errors.length,
       errors,
     },
+    v2,
   };
 }

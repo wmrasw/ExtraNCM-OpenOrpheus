@@ -284,18 +284,22 @@ function listUserPluginFileNames() {
 }
 function configStatusSnapshot() {
   let resultMtime = null;
+  let v2ResultMtime = null;
   try { resultMtime = fs.statSync(RESULTS_FILE).mtimeMs; } catch {}
+  try { v2ResultMtime = fs.statSync(RESULTS_V2_FILE).mtimeMs; } catch {}
   return buildConfigStatus({
     metadata: readJsonFileSafe(path.join(HERE, 'metadata.json')) || {},
     guard: readJsonFileSafe(GUARD_FILE),
     results: readJsonFileSafe(RESULTS_FILE),
     resultMtime,
+    v2Results: readJsonFileSafe(RESULTS_V2_FILE),
+    v2ResultMtime,
     pluginFiles: listUserPluginFileNames(),
     active,
     injected,
     startedAt: activatedAt,
     now: Date.now(),
-    paths: { pluginDir: HERE, userPluginsDir: pluginInputDir(), logFile: LOG_FILE, resultsFile: RESULTS_FILE },
+    paths: { pluginDir: HERE, userPluginsDir: pluginInputDir(), logFile: LOG_FILE, resultsFile: RESULTS_FILE, resultsV2File: RESULTS_V2_FILE },
   });
 }
 function registerConfigBridge() {
@@ -388,9 +392,22 @@ async function controlSetPluginEnabled(slug, enabled) {
   if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
   const results = readJsonFileSafe(RESULTS_FILE);
   const known = !!(results && Array.isArray(results.pluginResults) && results.pluginResults.some((p) => p && p.slug === slug));
-  if (!known) throw new Error('插件不在最近一次加载结果中: ' + slug);
+  const v2results = readJsonFileSafe(RESULTS_V2_FILE);
+  const knownV2 = !!(v2results && Array.isArray(v2results.pluginResults) && v2results.pluginResults.some((p) => p && p.slug === slug));
+  if (!known && !knownV2) throw new Error('插件不在最近一次加载结果中: ' + slug);
   const wc = findMainWebContents();
   if (!wc) throw new Error('未找到 Open Orpheus 主页面');
+  if (knownV2 && !known) {
+    const v2payload = JSON.stringify({ slug, enabled: enabled === true });
+    const v2script = "(function(){const c=window.__bnmCompatV2;if(!c||typeof c.enablePlugin!=='function'||typeof c.disablePlugin!=='function')return {ok:false,error:'v2 兼容层尚未注入，请等待主页面加载完成后重试'};const q=" + v2payload + ";try{if(q.enabled){c.enablePlugin(q.slug);}else{c.disablePlugin(q.slug);}return {ok:true,disabled:(c.getDisabledPlugins?c.getDisabledPlugins():[])};}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
+    let v2res = null;
+    try { v2res = await wc.executeJavaScript(v2script, true); } catch (e) { throw new Error('切换 v2 插件状态失败: ' + String(e && e.message || e)); }
+    if (!v2res || v2res.ok !== true) throw new Error((v2res && v2res.error) || '切换 v2 插件状态失败');
+    watchForReload(wc);
+    wc.reload();
+    log('control: v2 plugin state changed', { slug, enabled: enabled === true, disabled: v2res.disabled || [] });
+    return { slug, enabled: enabled === true, reloading: true };
+  }
   const payload = JSON.stringify({ slug, enabled: enabled === true });
   const script = "(async()=>{const c=window.__bnmCompat;if(!c||typeof c.enablePlugin!=='function'||typeof c.disablePlugin!=='function')return {ok:false,error:'兼容层尚未注入，请等待主页面加载完成后重试'};const q=" + payload + ";try{if(q.enabled){c.enablePlugin(q.slug);}else{const r=await c.disablePlugin(q.slug);if(r&&r.ok===false&&r.reason!=='already-unloaded'&&r.reason!=='not-found')return {ok:false,error:String(r.reason||'unload failed')};}return {ok:true,disabled:(c.getDisabledPlugins?c.getDisabledPlugins():[])};}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
   let res = null;
@@ -407,6 +424,15 @@ async function controlUninstallPlugin(slug, keepData) {
   if (typeof slug !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(slug)) throw new Error('插件 slug 无效');
   const wc = findMainWebContents();
   if (!wc) throw new Error('未找到 Open Orpheus 主页面');
+  const v2res0 = readJsonFileSafe(RESULTS_V2_FILE);
+  const knownV2 = !!(v2res0 && Array.isArray(v2res0.pluginResults) && v2res0.pluginResults.some((p) => p && p.slug === slug));
+  if (knownV2) {
+    const v2script = "(async()=>{const c=window.__bnmCompatV2;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'v2 兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ", " + JSON.stringify(keepData === true) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
+    const v2res = await wc.executeJavaScript(v2script, true);
+    if (!v2res || v2res.ok !== true) throw new Error((v2res && v2res.error) || 'v2 插件状态清理失败');
+    log('control: v2 plugin uninstall cleanup', { slug, keepData: keepData === true, hooks: v2res.uninstallHookCount || 0, unloaded: !!v2res.unloaded, removedKeys: Array.isArray(v2res.removedKeys) ? v2res.removedKeys.length : 0 });
+    return v2res;
+  }
   const script = "(async()=>{const c=window.__bnmCompat;if(!c||typeof c.uninstallPlugin!=='function')return {ok:false,error:'兼容层卸载清理尚未注入'};try{return await c.uninstallPlugin(" + JSON.stringify(slug) + ", " + JSON.stringify(keepData === true) + ");}catch(e){return {ok:false,error:String(e&&e.message||e)}}})()";
   const res = await wc.executeJavaScript(script, true);
   if (!res || res.ok !== true) throw new Error((res && res.error) || '插件状态清理失败');

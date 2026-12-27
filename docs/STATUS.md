@@ -2,7 +2,7 @@
 
 更新：2026-12-27
 
-> 下一步进行中：Open Orpheus v2 适配。Phase 0 范围见 [v2-compat-scope.md](v2-compat-scope.md)；M1 首个切片已实机验证 hello-v2 主页面加载（[v2-m1-evidence.md](v2-m1-evidence.md)，adapter 55 pass，未发布）。当前发布版仍只支持 v1 插件。
+> 下一步进行中：Open Orpheus v2 适配。Phase 0 范围见 [v2-compat-scope.md](v2-compat-scope.md)；M1 首轮闭环已实机验证 hello-v2 主页面加载 + toggle/uninstall/status（[v2-m1-evidence.md](v2-m1-evidence.md)，adapter 57 pass，未发布）。当前发布版仍只支持 v1 插件。
 
 ## Alpha 0.1.0-alpha.18（2026-12-27：管理器热键回退 + 空插件注入修复）
 

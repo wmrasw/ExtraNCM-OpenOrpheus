@@ -20,3 +20,13 @@ test('v2 main wiring: pack allowlist carries all v2 runtime modules (single OO p
   for (const f of ['bootstrap-v2.js', 'v2-manifest.mjs', 'v2-validate.mjs', 'v2-semver.mjs', 'v2-slots.mjs', 'v2-launch-args.mjs', 'v2-incompatible.mjs', 'v2-compat-guard.js']) assert.ok(pack.includes("'" + f + "'"), f);
   assert.match(main, /import \{ readV2PluginInput, configDefaultsFromSchema, engineErrorForV2 \} from '\.\/v2-manifest\.mjs'/);
 });
+
+
+test('v2 main wiring: control channel has v2 toggle/uninstall branches and config status carries v2 results', () => {
+  assert.match(main, /control: v2 plugin state changed/);
+  assert.match(main, /control: v2 plugin uninstall cleanup/);
+  assert.match(main, /v2 兼容层尚未注入/);
+  assert.match(main, /v2 兼容层卸载清理尚未注入/);
+  assert.match(main, /v2Results: readJsonFileSafe\(RESULTS_V2_FILE\)/);
+  assert.match(main, /v2ResultMtime/);
+});

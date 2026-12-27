@@ -35,7 +35,7 @@ async function runBootstrap(input, sandbox) {
 }
 
 test('v2 bootstrap: hello-v2 loads, ctx.config default renders DOM and onConfigChange updates it', async () => {
-  const { sandbox, body } = makeSandbox();
+  const { sandbox, body, store } = makeSandbox();
   const rec = normalizeV2Manifest(helloManifest);
   const out = await runBootstrap(inputFor(rec), sandbox);
   assert.deepEqual(out.loadedPluginsAfter, ['hello-v2']);
@@ -51,6 +51,13 @@ test('v2 bootstrap: hello-v2 loads, ctx.config default renders DOM and onConfigC
   sandbox.window.__bnmCompatV2.disablePlugin('hello-v2');
   assert.equal(body.all().some((e) => e.id === 'ncm-hello-v2'), false);
   assert.deepEqual(Object.keys(sandbox.window.__bnmCompatV2.loadedPlugins), []);
+  assert.deepEqual(Array.from(sandbox.window.__bnmCompatV2.getDisabledPlugins()), ['hello-v2']);
+  const un = await sandbox.window.__bnmCompatV2.uninstallPlugin('hello-v2', false);
+  assert.equal(un.ok, true);
+  assert.equal(un.unloaded, true);
+  assert.ok(un.removedKeys.includes('config.betterncm.hello-v2'));
+  assert.equal(store.has('config.betterncm.hello-v2'), false);
+  assert.deepEqual(Array.from(sandbox.window.__bnmCompatV2.getDisabledPlugins()), []);
 });
 
 test('v2 bootstrap: permission-bearing v2 plugin reports blocked error and does not evaluate', async () => {

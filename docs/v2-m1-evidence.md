@@ -16,7 +16,7 @@
 
 ## 自动测试
 
-- `npm test`：**55 pass / 0 fail**（新增 `test/v2-manifest.test.mjs` 4、`test/v2-bootstrap.test.mjs` 2、`test/v2-main-wiring.test.mjs` 2）。
+- `npm test`：**57 pass / 0 fail**（新增 10 条 v2/config-status 测试：`v2-manifest` 4、`v2-bootstrap` 2、`v2-main-wiring` 3、config-status v2 1）。
 - `npm run check` / `check:links` 通过。
 - test/v2-bootstrap 用真实 hello-v2 代码 + fake DOM：onLoad 后 #ncm-hello-v2 存在，config 默认文本 Hello ExtraNCM；setConfig 触发 onConfigChange 更新 text；disable 后节点移除；带 permissions 的插件 blocked 不 eval。
 
@@ -28,9 +28,19 @@
   - `alpha-results-v2.json`：state loaded，domAdded 1。
 - 移除 hello-v2 后重启：先前的 `alpha-results-v2.json` 被清理，回到 v1-only loaded5 / runtimeErrors[]。
 
+## M1 收口：控制通道 toggle/uninstall/status
+
+- control server `/v1/actions/plugin-enabled` + `/v1/actions/uninstall-plugin` 现可识别 `alpha-results-v2.json` 中的 v2 slug：走 `window.__bnmCompatV2.enablePlugin/disablePlugin/uninstallPlugin`，随后按现有 reload 流程重新注入；v1 分支不变。
+- 实机（本地 OO + 5 v1 + hello-v2）：
+  - `plugin-enabled {slug:hello-v2,enabled:false}` → 200；重载后 `alpha-results-v2.json`：state=`disabled`, loaded=[]；v1 仍 loaded5。
+  - `plugin-enabled {slug:hello-v2,enabled:true}` → 200；重载后 loaded=[hello-v2], state=`loaded`。
+  - `uninstall-plugin {slug:hello-v2,keepData:false}` → 200 `{ok:true, unloaded:true, uninstallHookCount:0, removedKeys:[]}`；`window.__bnmCompatV2.uninstallPlugin` 跑 uninstall hooks/清理并移除 loaded 表。
+- `configStatusSnapshot()`/`buildConfigStatus()` 增加可选 `v2` 摘要（loaded / plugins[apiVersion:2] / runtimeErrors / resultMtime）；旧 v1 `injection` 字段不变。
+- 移除 fixture 并重启后：v2 results 被清理，v1-only loaded5 / runtimeErrors[]。
+
 ## 尚未做（M1 收口 / M2）
 
-- 管理器/控制通道的 v2 toggle/uninstall/status 还未接（页面内 `window.__bnmCompatV2.disablePlugin` 已有，VM 测试用过；没有 HTTP 动作）。
+- 管理器主仓还没消费 `alpha-results-v2.json`；manager OO 列表还不显示 v2 行（config-status 已有 v2 摘要）。
 - config.schema 表单/热更新 UI 未做；M1 只带 schema 默认值与 config 持久化（bridge appConfigWrite）路径。
 - extra page v2、hijacks、ctx.theme/events/ncm/pages/layers、files/net 等 host 服务未做。
 - hello-v2 示例 badge 在 OO 截图上没有明显可见（示例无 z-index，疑被底部播放栏盖住；domAdded=1 证明确实插入 DOM）。M1 验收以加载与 DOM 插入为准。

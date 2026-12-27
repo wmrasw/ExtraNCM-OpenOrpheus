@@ -87,7 +87,7 @@
     pagePath: String(location.pathname || ''), pageTarget: 'main',
     epoch: input.epoch == null ? null : input.epoch,
     startedAt: Date.now(), pluginCount: pluginInputs.length, clientVersion: input.clientVersion || null,
-    pluginResults: [], loadedPluginsAfter: [], runtimeErrors: [],
+    pluginResults: [], loadedPluginsAfter: [], runtimeErrors: [], themesDisabled: [],
     errors: Array.isArray(input.errors) ? input.errors : []
   };
   state.setConfig = function (slug, patch) {
@@ -332,6 +332,32 @@ function installThemeApi(ctx, addCleanup) {
 }
 
   var pendingLoads = [];
+  // A v2 theme takes the global theme slot. If a v1 theme is already loaded (v1 bootstrap runs first),
+  // disable it persistently via the v1 compat API (newest theme wins, same intent as main slot-conflict handling).
+  async function disableConflictingV1Themes(v2slug, result) {
+    var compat = window.__bnmCompat;
+    if (!compat || !compat.records) return;
+    var loaded = window.loadedPlugins || compat.loadedPlugins || {};
+    var slugs = Object.keys(compat.records);
+    for (var i = 0; i < slugs.length; i++) {
+      var slug = slugs[i];
+      if (slug === v2slug) continue;
+      var rec = compat.records[slug];
+      if (!rec || (rec.summary && rec.summary.unloaded) || !loaded[slug]) continue;
+      var manifest = (rec.plugin && rec.plugin.manifest) || {};
+      if (String(manifest.type || '').toLowerCase() !== 'theme') continue;
+      try {
+        if (typeof compat.disablePlugin !== 'function') throw new Error('v1 compat.disablePlugin 不可用');
+        var disabled = await compat.disablePlugin(slug);
+        if (disabled && disabled.ok === false) throw new Error('v1 disablePlugin 返回失败');
+        if (out.themesDisabled.indexOf(slug) < 0) out.themesDisabled.push(slug);
+        if (Array.isArray(result.themesDisabled) && result.themesDisabled.indexOf(slug) < 0) result.themesDisabled.push(slug);
+      } catch (e) {
+        out.runtimeErrors.push('theme conflict disable ' + slug + ': ' + errText(e));
+      }
+    }
+  }
+
   async function loadOne(p) {
     var result = {
       slug: p.slug, name: p.name, version: p.version, apiVersion: 2, manifestVersion: 2,
@@ -343,6 +369,7 @@ function installThemeApi(ctx, addCleanup) {
       repository: p.manifest && (p.manifest.repository || p.manifest.repo) ? String(p.manifest.repository || p.manifest.repo) : '',
       configSchema: p.configSchema || null, configPage: p.configPage || '', entry: p.entry || '',
       config: p.config && typeof p.config === 'object' ? p.config : {},
+      themesDisabled: [],
       state: 'loaded', error: null
     };
     out.pluginResults.push(result);
@@ -350,6 +377,7 @@ function installThemeApi(ctx, addCleanup) {
     if (readDisabled().indexOf(p.slug) >= 0) { result.state = 'disabled'; return; }
     if (state.loadedPlugins[p.slug]) { result.state = 'duplicate-slug'; return; }
     if (Array.isArray(p.slots) && p.slots.indexOf('theme') >= 0) {
+      await disableConflictingV1Themes(p.slug, result);
       Object.keys(state.loadedPlugins).forEach(function (other) {
         if (other === p.slug) return;
         var orec = state.records[other];

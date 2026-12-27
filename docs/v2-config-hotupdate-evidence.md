@@ -17,10 +17,10 @@
 - `POST /v1/actions/plugin-config {slug:'theme-accent',config:{enabled:true,accentColor:'#0f766e',...,buttonRadius:12}}` → 200 `{ok:true,result:{ok:true,slug:'theme-accent',config:{...},loaded:true}}`。
 - `alpha-results-v2.json` 的 config 更新为 teal/#0f766e。
 - 重启 OO 后重新注入：v2 results config 仍为 #0f766e / buttonRadius 12，截图确认强调色变 teal（theme-accent onConfigChange/持久化生效）。
-- adapter `npm test`：**63 pass**（新增 v2 config control route 静态断言）；`npm run check` / `check:links` 通过。
+- adapter `npm test`：**65 pass**（新增 v2 config control route 静态断言）；`npm run check` / `check:links` 通过。
 
 ## 仍未做
 
-- v1/v2 主题冲突策略未定。
+- v1/v2 主题冲突已落地（v2 优先，自动停用 v1 theme）：见 [v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)。
 - v2 config 的 secret 字段：manager 仍走 main /api/secrets；OO v2 ctx.secrets 尚未实现，故 OO 下 secret 字段应视为未支持。
 - config.page / config.schema 的全控件的完整 UI E2E（本轮验证 theme-accent schema + 热更新 + manager-host HTTP E2E；浏览器 UI 点击 E2E 仍未跑，见 [v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)）。

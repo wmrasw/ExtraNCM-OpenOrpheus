@@ -80,9 +80,9 @@
 ### M2：theme-accent + config.schema 最小闭环
 
 - [x] 移植 `ctx.theme`：`registerStyle/update/remove`、`isActive()`、`onOwnerChange(fn)`；托管 style 属性与清理；v2 theme slot 单例冲突（v2 内）按主仓规则处理。
-- [x] `theme-accent` 默认浅色：强调色/背景/圆角/播放栏变量生效（实机截图）；use ctx.theme update/unload 清理在 VM 通过；`enabled:false` 与 v1 theme 冲突待验。
+- [x] `theme-accent` 默认浅色：强调色/背景/圆角/播放栏变量生效（实机截图）；use ctx.theme update/unload 清理在 VM 通过；v1/v2 theme 冲突已按 v2 优先策略处理（[v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)）；`enabled:false` 未单独验证。
 - [x] 配置：`config.schema` 默认值、manager schema 表单/保存经控制通道触发 `ctx.config` 更新与 `onConfigChange`；见 [v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)。
-- [ ] v1 主题（例：MaterialYouTheme）不在新 theme 注册表中；与 v2 theme 同时存在时的冲突行为明确记录并测试。
+- [x] v1 主题（例：MaterialYouTheme）与 v2 theme 同时存在：v2 theme 优先，加载前自动 disable 已 loaded 的 v1 theme；main overview/snapshot 反映为 loaded:false / disabled:true；见 [v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)。
 
 ### M3 及以后（先不展开）
 

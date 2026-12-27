@@ -13,6 +13,7 @@
 - 跨宿主几何对齐：同一 HTML 720×230@150% 下 innerWidth/DPR/字体/titleRect 完全一致（`docs/quality/overlay-parity-2026-12-28.md`）。
 - adapter **90 pass**；main **292 pass**；
 - 资产：`extrancm-openorheus-0.2.0-alpha.3.zip` — 129,524 B / 40 files / sha256 `0a207f256adfdaf2ba304c3c95281c32414508df4de92982676fd8b9d2f9a493`。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.3（tag `v0.2.0-alpha.3` → f01de14；zip 129,524 B / 40 files，sha256 0a207f25…，发布于 2026-12-27T17:57:51Z）。
 
 ## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
 

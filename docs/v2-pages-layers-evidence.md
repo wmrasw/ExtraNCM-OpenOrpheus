@@ -17,9 +17,19 @@
 - 未打开播放页时 `ctx.pages.back()` → `{ok:false,error:'播放页未打开',method:'none'}`。
 - 测试：`v2-layers.test.mjs` 1 + `v2-pages.test.mjs` 1；adapter **72 pass**。
 
+## 最终补测：vinyl 打开 / back 成功 / takeover（2026-12-27）
+
+- 为触发原生 vinyl 页，临时通过 control 禁用 v1 `RefinedNowPlayingNext`（它自己的歌词页会接管，原生 `page:vinylPage` 仍 closed，详见下方限制），然后播放每日推荐一首歌并用真实 CDP 鼠标点底部迷你播放器 info：
+  - `ctx.pages.current()` → `{kind:'player', player:{open:true,state:'opened',source:'vinyl',pageId:null,fullscreen:false,headerHidden:false,displayType:'lyric'}, main:{id:'page_pc_home'}, route:{pathname:'/'}}`
+  - `region('content')` → `{left:0,top:72,width:1057,height:489,right:1057,bottom:561}`
+  - `ctx.pages.mount(player-content)` 在打开态：节点进入 `vinyl-page-container`，`#page_pc_songplay` visibility hidden → unmount 后 visible。
+  - `await ctx.pages.back()` → `{ok:true, method:'native-button'}`（约 479ms）；随后 `current()` 回到 `kind:'main'` / closed。
+- takeover：`ctx.pages.mount(node,{layer:'takeover'})` → `extrancm-layer-takeover`；3 个主内容节点带 `data-extrancm-takeover-hidden="1"`，`page_pc_home` visibility hidden / aria-hidden=true / inert；unmount 后 hidden 0、visibility visible、aria/inert 清除、节点移除。
+- 清洁：重新启用 RNP（5 v1 loaded）、卸载移除 hello-v2，恢复 v1-only loaded5 / 无 v2 results；关闭调试端口重启 OO。
+
 ## 仍未实机验证 / 限制
 
-- 播放页打开时的 `current()`（vinyl opening/opened/closing）、`back()` 成功路径、fallback 页检测尚未在 OO 实机触发（仅代码移植 + 单测/主页面 live）。
-- `ctx.pages.mount(layer:'takeover')` 的 takeover 隔离在 OO 上未专门实机验证（DOM 与主仓同 id，代码已移植）。
+- fallback 页（`source:'page'`）检测/back 仍未在 OO 实机验证。
+- **v1 RNP 共存限制**：启用 v1 `RefinedNowPlayingNext` 时，点歌/点底栏打开的是 RNP 自己的歌词页（body `rnp-lyric-page-open`），原生 `page:vinylPage` 保持 closed；此时 `ctx.pages.current()` 仍返回 `kind:'main'`。这是 v1 RNP 自绘页与 native page state 的边界；v2 pages 若要覆盖它需要专门适配。
 - 页面状态依赖 OO 的 React fiber store 发现；OO 更新可能改变。
 - `ctx.layers` 是 UI 约定，不是安全沙箱；`ctx.pages` 未新增权限。

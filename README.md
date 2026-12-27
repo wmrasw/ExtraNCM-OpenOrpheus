@@ -2,9 +2,9 @@
 
 # ExtraNCM-OpenOrpheus
 
-**Open Orpheus 上的 BetterNCM v1 兼容层 — alpha 0.1.0-alpha.18**
+**Open Orpheus 上的 ExtraNCM 兼容层（v1 + v2 预览）— alpha 0.2.0-alpha.1**
 
-独立实验仓 · [alpha 0.1.0-alpha.18 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.1.0-alpha.18) · 不进入 ExtraNCM 1.x 主线
+独立实验仓 · [alpha 0.2.0-alpha.1 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.1) · 不进入 ExtraNCM 1.x 主线
 
 [主仓库](https://github.com/wmrasw/ExtraNCM) · [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) · [文档索引](docs/README.md)
 
@@ -21,10 +21,11 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | Alpha 0.1.0-alpha.18（2026-12-27） |
+| 阶段 | Alpha 0.2.0-alpha.1（2026-12-27，Open Orpheus v2 预览） |
+| v2 兼容 | 实验性预览：v2 loader / ctx.theme / config.schema / events+ncm / 权限 host / secrets / pages+layers |
 | 目标宿主 | Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
-| 可安装产物 | `dist/extrancm-openorheus-0.1.0-alpha.18.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
+| 可安装产物 | `dist/extrancm-openorheus-0.2.0-alpha.1.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
 | 支持承诺 | 无；API、文件位置、行为都可能变 |
 
 ## 环境探测（v1）
@@ -34,10 +35,10 @@ v1 插件可读取只读快照 `betterncm.env`：
 ```js
 {
   framework: 'extrancm',
-  frameworkVersion: '0.1.0-alpha.18', // 本仓适配层版本
+  frameworkVersion: '0.2.0-alpha.1', // 本仓适配层版本
   host: 'open-orpheus',
   hostVersion: '0.22.4',
-  adapterVersion: '0.1.0-alpha.18'
+  adapterVersion: '0.2.0-alpha.1'
 }
 ```
 
@@ -46,6 +47,8 @@ v1 插件可读取只读快照 `betterncm.env`：
 已从 PoC 验证的能力（不是本仓重新验证）：外部 main-realm 注入与 `betterncm` 基线、ncm 播放/seek、fs/fetch 桥、多插件加载/生命周期、配置宿主、cleanup、依赖排序、8 插件加载；hijack：startup pre-script + webpackJsonp accessor，manifest 版本门/URL 前缀/四种动作/builtin 展开；RNP now-playing + 55 行歌词。详见 [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) 与主仓 [landscape.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/framework/landscape.md) §8。
 
 ## Alpha 状态
+
+- [x] 2026-12-27 Open Orpheus v2 兼容预览（alpha 0.2.0-alpha.1）：同一个 OO 插件内 v2 loader + ctx.theme/config.schema/events+ncm/权限 host/secrets/pages+layers；详见 [release notes](docs/release-notes-0.2.0-alpha.1.md) 与 [v2-compat-scope.md](docs/v2-compat-scope.md)。
 
 - [x] 2026-12-27 配置页「打开管理器」在便携/非默认路径下也能自动拉起：从 manager-link 的 managerRoot 等字段上溯查找 ExtraNCM.exe。
 - [x] 2026-12-27 空 v1 插件目录也能注入：`readBootstrap` 不再因 no valid .plugin throw，空列表走空 bootstrap，写出 pluginCount:0 的 alpha-results；实机空目录→恢复5插件验证。
@@ -56,7 +59,7 @@ v1 插件可读取只读快照 `betterncm.env`：
 - [x] 六插件 loaded 6；RNP now-playing 55 行歌词（1057×654）；
 - [x] 停用干净 reload；启用前 reload + bridge 等待；
 - [x] v1 兼容 API 补齐：`fs.readFile` / `fs.writeFile` / `fs.unzip` / `app.exec`（BetterMV 场景预览恢复）；
-- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.1.0-alpha.18.zip` + `.sha256` + manifest；
+- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.2.0-alpha.1.zip` + `.sha256` + manifest；
 - [x] 原生配置页 MVP（`configuration` + `plugin-manager` realm，只读）；见 [config-page-evidence.md](docs/config-page-evidence.md)；
 - [x] token 保护的 loopback control channel：`/v1/health`、重载主页面、启用/停用 v1 插件；见 [control-channel-evidence.md](docs/control-channel-evidence.md)；
 - [x] open-config 控制动作：在 Open Orpheus 内打开已有兼容层配置宿主（onConfig）；

@@ -2,7 +2,15 @@
 
 更新：2026-12-27
 
-> 下一步进行中：Open Orpheus v2 适配（主管理器已消费 v2 results / 本地 v2 安装：main `eed17a5`）。Phase 0 范围见 [v2-compat-scope.md](v2-compat-scope.md)；M1 首轮闭环已实机验证 hello-v2 主页面加载 + toggle/uninstall/status（[v2-m1-evidence.md](v2-m1-evidence.md)）；M2 初切已移植 ctx.theme 并实机加载 theme-accent（[v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)）；v2 config.schema 保存/热更新已接（[v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)）；v2 ctx.events/ctx.ncm 初版已接（[v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)）；真实 manager-host HTTP E2E 通过并修复 v2 卸载 app config 残留（[v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)）；v1/v2 主题冲突按「v2 theme 优先，自动停用已加载 v1 theme」策略落地（[v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)）；权限 host 服务（files/net.fetch/local.net/secrets）+ secret 字段已接（[v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)）；ctx.pages/ctx.layers 已接（[v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)）；adapter 72 pass，未发布。当前发布版仍只支持 v1 插件。
+> 当前：0.2.0-alpha.1 发布 Open Orpheus v2 兼容预览；v1 兼容层保持。Phase 0 范围见 [v2-compat-scope.md](v2-compat-scope.md)；M1 首轮闭环已实机验证 hello-v2 主页面加载 + toggle/uninstall/status（[v2-m1-evidence.md](v2-m1-evidence.md)）；M2 初切已移植 ctx.theme 并实机加载 theme-accent（[v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)）；v2 config.schema 保存/热更新已接（[v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)）；v2 ctx.events/ctx.ncm 初版已接（[v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)）；真实 manager-host HTTP E2E 通过并修复 v2 卸载 app config 残留（[v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)）；v1/v2 主题冲突按「v2 theme 优先，自动停用已加载 v1 theme」策略落地（[v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)）；权限 host 服务（files/net.fetch/local.net/secrets）+ secret 字段已接（[v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)）；ctx.pages/ctx.layers 已接（[v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)）；adapter 72 pass，未发布。当前发布版仍只支持 v1 插件。
+
+## Alpha 0.2.0-alpha.1（2026-12-27：Open Orpheus v2 兼容预览）
+
+- 同一个 OO 插件（`com.wmrasw.extrancm-openorpheus`）内新增 v2 兼容预览：manifest_version 2 校验/加载、v2 results / toggle / uninstall / config 状态；v1 loader 与 v1 插件行为保持。
+- `ctx.theme`、config.schema 保存/onConfigChange 热更新、v1/v2 theme 槽位冲突；`ctx.events`/`ctx.ncm`；权限 host 服务（files/net.fetch/local.net/secrets + capability ticket）与 secret 字段；`ctx.pages`/`ctx.layers`。
+- manager 主仓已可显示 v2 row、本地安装 v2 .plugin、配置 secret 字段、启停/卸载；API E2E 与 UI 点击 E2E 均通过。
+- adapter **72 pass**；main **285 pass**；`check` / `check:links` 通过；详见 [release-notes-0.2.0-alpha.1.md](release-notes-0.2.0-alpha.1.md)。
+- 资产：`extrancm-openorheus-0.2.0-alpha.1.zip` — 120,557 B / 36 files / sha256 `5e6ef3ccca41aff214f8093bec340b84c4160f47bcf9fe22efbbfa64bb53938f`。
 
 ## Alpha 0.1.0-alpha.18（2026-12-27：管理器热键回退 + 空插件注入修复）
 

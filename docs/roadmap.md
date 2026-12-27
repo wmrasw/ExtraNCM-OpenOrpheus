@@ -1,5 +1,11 @@
 # 路线：从 scaffold 到 alpha
 
+## Alpha 0.2.0-alpha.1（2026-12-27：Open Orpheus v2 兼容预览）
+
+- [x] v2 loader + manager 消费 + ctx.theme/config.schema/events+ncm/权限 host+secret/pages+layers；
+- [x] adapter 72 pass / main 285 pass；manager-host HTTP E2E + 管理器 UI 点击 E2E + vinyl/back/takeover 实机补测；
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.1.zip（120,557 B / 36 files / sha256 5e6ef3cc…）。
+
 ## 已完成（脚手架）
 
 - [x] 独立仓库与独立发布节奏；
@@ -13,7 +19,7 @@
 - [x] 版本守卫：放行 Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / client 3.1.44.205670；不匹配 `activate()` throw，不注册 bridge；
 - [ ] （可选）按主仓模型展示插件的 `incompatibleWith` / `incompatible` 作者声明警告；不做强制互斥或核心特判。
 
-## v2 兼容适配（进行中，2026-12-27 Phase 0）
+## v2 兼容适配（0.2.0-alpha.1，2026-12-27）
 
 - [x] Phase 0 范围/架构：不直搬主仓 runtime，独立 OO-native v2 loader、v1/v2 并行、hello-v2 → theme-accent；见 [v2-compat-scope.md](v2-compat-scope.md)。
 - [x] M1 首批：v2 manifest 校验 + 独立 bootstrap + hello-v2 主页面加载；adapter 当时 57（当前全量 60）pass，实机 5 v1 + v2 loaded，[evidence](v2-m1-evidence.md)。

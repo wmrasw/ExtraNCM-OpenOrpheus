@@ -13,6 +13,7 @@
 - [zero-plugin-injection-evidence.md](zero-plugin-injection-evidence.md)：空 v1 插件目录不应阻断兼容层注入（2026-12-27）
 - [manager-hotkey-fallback.md](manager-hotkey-fallback.md)：OO-only 启动时管理器热键 fallback + host handoff（2026-12-27）
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
+- [release-notes-0.2.0-alpha.1.md](release-notes-0.2.0-alpha.1.md)：0.2.0-alpha.1 — Open Orpheus v2 兼容预览
 - [release-notes-0.1.0-alpha.18.md](release-notes-0.1.0-alpha.18.md)：0.1.0-alpha.18 候选（热键回退、空插件注入修复、打开管理器路径回退）
 - [release-notes-0.1.0-alpha.17.md](release-notes-0.1.0-alpha.17.md)：0.1.0-alpha.17 发布说明（betterncm.env 环境探测）
 - [release-notes-0.1.0-alpha.16.md](release-notes-0.1.0-alpha.16.md)：0.1.0-alpha.16 发布说明（Open Orpheus 0.22.4 兼容）

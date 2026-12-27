@@ -31,6 +31,7 @@ export function createV2FsService(dataDir) {
     const root = rootFor(slug);
     const raw = String(rel == null ? '' : rel);
     if (raw.indexOf('\0') >= 0) throw new Error('非法插件数据路径');
+    if (/^[A-Za-z]:[\\/]/.test(raw) || raw.startsWith('\\\\') || raw.startsWith('//')) throw new Error('path not allowed: ' + raw);
     const abs = path.resolve(root, raw || '.');
     if (abs !== root && !abs.startsWith(root + path.sep)) throw new Error('path not allowed: ' + raw);
     return abs;

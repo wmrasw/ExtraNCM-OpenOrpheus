@@ -599,7 +599,8 @@ function sortPluginInputs(list) {
 
 function readBootstrap(pageUrl) {
   const loaded = readPluginInputs();
-  if (!loaded.list.length) throw new Error('no valid BetterNCM v1 .plugin in ' + loaded.directory + ': ' + JSON.stringify(loaded.errors));
+  // A fresh install has no v1 .plugin files yet. That is a valid, loaded-0 state:
+  // still run the empty bootstrap so the page is marked injected and alpha-results is written.
   const bootstrap = fs.readFileSync(path.join(HERE, 'bootstrap-multi.js'), 'utf8');
   const orderInfo = sortPluginInputs(loaded.list);
   let sortedPlugins = orderInfo.order;
@@ -623,7 +624,7 @@ function readBootstrap(pageUrl) {
     if (!matched.length) { log('page injects: no plugin entry for extra page', { pageUrl: page.href, pageTarget: page.target, errors: pageErrors }); return null; }
     sortedPlugins = matched;
   }
-  const first = sortedPlugins[0];
+  const first = sortedPlugins[0] || null;
   let configHostCss = '';
   try { configHostCss = fs.readFileSync(path.join(HERE, 'config-host.css'), 'utf8'); } catch (e) { log('config-host.css read error', String(e)); }
   let managerHint = null; try { managerHint = JSON.parse(fs.readFileSync(path.join(HERE, MANAGER_HINT_FILE), 'utf8')); } catch {}
@@ -633,7 +634,7 @@ function readBootstrap(pageUrl) {
     clientVersion: readClientVersion(),
     hostVersion: app.getVersion(),
     dataPath: app.getPath('userData'),
-    pluginPath: first.pluginPath,
+    pluginPath: first ? first.pluginPath : '',
     pluginDirectory: loaded.directory,
     plugins: sortedPlugins,
     loadErrors: isExtraPage ? loaded.errors.concat(pageErrors) : loaded.errors,

@@ -2,12 +2,13 @@
 
 更新：2026-12-27
 
-## 未发布（2026-12-27 管理器热键回退）
+## 未发布 alpha.18（2026-12-27：管理器热键回退 + 空插件注入修复）
 
 - 问题：OO-only 启动（ExtraNCM host/manager 未运行）时，Ctrl+Alt+Shift+M 无人注册，按了没反应；adapter 也不加载官方页 runtime 的 DOM hotkey fallback。
 - 修复：adapter 激活时读 `%LOCALAPPDATA%/ExtraNCM/config.json` 的 `app.managerHotkey`（默认 Ctrl+Alt+Shift+M）；无运行中 host 时用 Electron `globalShortcut` 接管，按下调 `openExtraNcmManager()`（会先找 host，否则 spawn `ExtraNCM.exe --manager`）。host 可达后通过 `/api/app/config` 回写同一热键 → host `onConfigWrite → applyGlobalHotkey()` 接管；hand off 失败自动重新接管，host 消失后按 grace 重新接管；`deactivate()` 注销。新增 `plugin/manager-hotkey.mjs`、`test/manager-hotkey.test.mjs`，并加入 pack 清单。
 - 实机 OO 0.22.4-only：停止 host/manager 后启动 OO → alpha.log `manager hotkey fallback: armed`；模拟 Ctrl+Alt+Shift+M → `triggered` → `open result {ok:true,via:'launcher'}` → ExtraNCM manager 启动 → `handed-off`；host 日志从最初的「全局热键注册失败」变为「全局热键已注册」，再次按快捷键 fallback 不再触发（host 接持）；overview loaded5 / guardOk / injected true。
-- 测试：adapter 45 pass；`npm run check` / `check:links` 通过。未 bump / 未发布 alpha.18。
+- 空插件修复：OO 新装/未安装任何 v1 插件时，`readBootstrap` 不再 throw `no valid BetterNCM v1 .plugin`；空列表仍跑空 bootstrap，`pluginCount:0`/`loadedPluginsAfter:[]`/`runtimeErrors:[]` 写入 `alpha-results.json`，页面正常标记 injected。实机临时清空 plugins → inject start → injection resolved（pluginCount0）→ 恢复5插件 → loaded5。
+- 测试：adapter 46 pass；`npm run check` / `check:links` 通过。版本号 0.1.0-alpha.18 / pack：76,311 B / 23 files / sha256 `e564d448…`；未发布。
 
 ## Alpha 0.1.0-alpha.17（2026-12-26）
 

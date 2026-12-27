@@ -23,7 +23,9 @@
 ## 未发布 alpha.18（2026-12-27）
 
 - [x] manager hotkey fallback：OO-only 启动也能用 Ctrl+Alt+Shift+M 拉起 ExtraNCM 管理器；host 可达后回写热键 handoff；代码 `plugin/manager-hotkey.mjs` + 5 条测试；adapter 45 pass；实机验证。
-- [ ] bump 0.1.0-alpha.18 / pack / 发布。
+- [x] 空 v1 插件目录不再 throw：空 bootstrap 仍写 `pluginCount:0` 的结果并完成注入（实机空目录→恢复5插件验证）。
+- [x] 版本号 0.1.0-alpha.18 / pack：76,311 B / 23 files / sha256 `e564d448…`。
+- [ ] 发布 alpha.18（VM 验证后）。
 
 ## Alpha 0.1.0-alpha.17（2026-12-26）
 

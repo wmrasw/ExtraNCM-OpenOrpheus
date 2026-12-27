@@ -93,3 +93,11 @@ test('bootstrap exposes read-only env probe (framework=extrancm / host=open-orph
   assert.match(bootstrap, /utils: utils, env: pluginEnv/);
   assert.match(main, /hostVersion: app\.getVersion\(\)/);
 });
+
+
+test('zero-plugin fresh install remains injectable (empty v1 plugin directory)', () => {
+  assert.doesNotMatch(main, /if \(!loaded\.list\.length\) throw new Error\('no valid BetterNCM v1/);
+  assert.match(main, /const first = sortedPlugins\[0\] \|\| null;/);
+  assert.match(main, /pluginPath: first \? first\.pluginPath : ''/);
+  assert.match(main, /still run the empty bootstrap/);
+});

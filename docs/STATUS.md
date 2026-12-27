@@ -8,6 +8,8 @@
 
 - [x] 2026-12-27 `ctx.assets.url`：capability loopback 资源 URL；`pluginAssets` capability；实机 `<img>` naturalWidth=256；adapter 75 pass。见 [v2-assets-evidence.md](v2-assets-evidence.md)。
 - [x] 2026-12-27 `config.page`：OO 管理器通过 capability iframe 加载自定义配置页；init/ready/save → OO config + onConfigChange；reload 后预填；见 [v2-config-page-evidence.md](v2-config-page-evidence.md)。
+- [x] 2026-12-27 主题冲突改按“停旧启新”：显式 enable 记录顺序（新启用者胜），无记录按 name/slug 兜底；v2 theme 可被旧 v1 theme 挡住并持久 disabled。
+- [x] 2026-12-27 旧账清理：移除 RNP 封面 selector、rnpDispatchHook/onProcessLyrics 默认探针、rnpDiag/rnpBottom 等旧诊断块、插件名 DOM 探针。
 
 ## Alpha 0.2.0-alpha.1（2026-12-27：Open Orpheus v2 兼容预览）
 

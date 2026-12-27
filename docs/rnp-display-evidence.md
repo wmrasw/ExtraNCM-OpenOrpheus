@@ -1,3 +1,5 @@
+> 历史记录：2026-12-27 WIP 已按“框架不为插件擦屁股”清理 RNP 专属 `.n-single .cdimg img` 封面 selector 与 RNP 探针；本页仅保留当时的验证证据，见 [plugin-specific-cleanup-2026-12-27.md](plugin-specific-cleanup-2026-12-27.md)。
+
 # RNP 3.0.2 now-playing 显示修复证据（2026-12-20）
 
 > 环境：Windows x64 · Open Orpheus 0.22.3 / Electron 45.7.0 · payload 3.1.44.205670 · ExtraNCM 1.1.5 · adapter 0.1.0-alpha.9。

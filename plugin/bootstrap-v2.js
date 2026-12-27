@@ -9,6 +9,7 @@
   var state = window.__bnmCompatV2;
   if (!state || state.__inputEpoch !== input.epoch) state = window.__bnmCompatV2 = { loadedPlugins: {}, records: {}, __inputEpoch: input.epoch };
   var DISABLED_KEY = 'bnm-compat.disabledPlugins.v2';
+  var THEME_ORDER_KEY = 'bnm-compat.themeEnableOrder';
   var CONFIG_PREFIX = 'config.betterncm.';
   var STORAGE_PREFIX = 'storage.betterncm.';
   var pluginInputs = Array.isArray(input.plugins) ? input.plugins : [];
@@ -23,6 +24,8 @@
   }
   function readDisabled() { var v = loadJson(DISABLED_KEY, []); return Array.isArray(v) ? v.map(String) : []; }
   function writeDisabled(list) { saveJson(DISABLED_KEY, Array.from(new Set(list))); }
+  function readThemeOrder() { var v = loadJson(THEME_ORDER_KEY, []); return Array.isArray(v) ? v.map(String) : []; }
+  function rememberThemeEnable(slug) { var order = readThemeOrder().filter(function (x) { return x !== slug; }); order.push(String(slug)); saveJson(THEME_ORDER_KEY, order.slice(-200)); }
   function errText(e) { return String(e && e.stack || e && e.message || e); }
   // v2 ctx.events over OO v1 ncm helpers (500ms polling; same event names/payload shapes as main).
   var playbackEventListeners = new Map();
@@ -108,7 +111,7 @@
     return true;
   };
   state.disablePlugin = function (slug) { var list = readDisabled(); if (list.indexOf(slug) < 0) list.push(slug); writeDisabled(list); state.unloadPlugin(slug); return true; };
-  state.enablePlugin = function (slug) { writeDisabled(readDisabled().filter(function (x) { return x !== slug; })); return true; };
+  state.enablePlugin = function (slug) { rememberThemeEnable(slug); writeDisabled(readDisabled().filter(function (x) { return x !== slug; })); return true; };
   state.getDisabledPlugins = function () { return readDisabled(); };
   state.uninstallPlugin = async function (slug, keepData) {
     var rec = state.records[slug] || null;
@@ -427,31 +430,84 @@ function installThemeApi(ctx, addCleanup) {
 }
 
   var pendingLoads = [];
-  // A v2 theme takes the global theme slot. If a v1 theme is already loaded (v1 bootstrap runs first),
-  // disable it persistently via the v1 compat API (newest theme wins, same intent as main slot-conflict handling).
-  async function disableConflictingV1Themes(v2slug, result) {
-    var compat = window.__bnmCompat;
-    if (!compat || !compat.records) return;
-    var loaded = window.loadedPlugins || compat.loadedPlugins || {};
-    var slugs = Object.keys(compat.records);
-    for (var i = 0; i < slugs.length; i++) {
-      var slug = slugs[i];
-      if (slug === v2slug) continue;
-      var rec = compat.records[slug];
-      if (!rec || (rec.summary && rec.summary.unloaded) || !loaded[slug]) continue;
-      var manifest = (rec.plugin && rec.plugin.manifest) || {};
-      if (String(manifest.type || '').toLowerCase() !== 'theme') continue;
-      try {
-        if (typeof compat.disablePlugin !== 'function') throw new Error('v1 compat.disablePlugin 不可用');
-        var disabled = await compat.disablePlugin(slug);
-        if (disabled && disabled.ok === false) throw new Error('v1 disablePlugin 返回失败');
-        if (out.themesDisabled.indexOf(slug) < 0) out.themesDisabled.push(slug);
-        if (Array.isArray(result.themesDisabled) && result.themesDisabled.indexOf(slug) < 0) result.themesDisabled.push(slug);
-      } catch (e) {
-        out.runtimeErrors.push('theme conflict disable ' + slug + ': ' + errText(e));
+  // Theme slot conflict is resolved by enable order: the most recently enabled theme keeps the slot.
+  // Explicit enable actions append to bnm-compat.themeEnableOrder in localStorage (set by the v1/v2
+  // enablePlugin paths). Without a recorded order, a deterministic name/slug fallback picks one winner.
+  function listLoadedThemes() {
+    var list = [];
+    try {
+      var compat = window.__bnmCompat;
+      var loadedV1 = window.loadedPlugins || (compat && compat.loadedPlugins) || {};
+      if (compat && compat.records) {
+        Object.keys(compat.records).forEach(function (slug) {
+          var rec = compat.records[slug];
+          if (!rec || (rec.summary && rec.summary.unloaded) || !loadedV1[slug]) return;
+          var manifest = (rec.plugin && rec.plugin.manifest) || {};
+          if (String(manifest.type || '').toLowerCase() !== 'theme') return;
+          list.push({ slug: slug, kind: 'v1', name: String(manifest.name || (rec.plugin && rec.plugin.name) || slug) });
+        });
       }
+    } catch (e) {}
+    Object.keys(state.loadedPlugins).forEach(function (slug) {
+      var rec = state.records[slug];
+      var manifest = rec && rec.ctx && rec.ctx.manifest;
+      var isTheme = manifest && (Array.isArray(manifest.slots) ? manifest.slots.indexOf('theme') >= 0 : String(manifest.type || '').toLowerCase() === 'theme');
+      if (!isTheme) return;
+      list.push({ slug: slug, kind: 'v2', name: String(manifest.name || slug) });
+    });
+    return list;
+  }
+  function compareThemeName(a, b) {
+    var an = String(a.name || a.slug).toLowerCase();
+    var bn = String(b.name || b.slug).toLowerCase();
+    if (an < bn) return -1;
+    if (an > bn) return 1;
+    return String(a.slug).localeCompare(String(b.slug));
+  }
+  function pickThemeWinner(candidates) {
+    var order = readThemeOrder();
+    var best = null, bestIndex = -1;
+    for (var i = 0; i < candidates.length; i++) {
+      var oi = order.lastIndexOf(String(candidates[i].slug));
+      if (oi > bestIndex) { bestIndex = oi; best = candidates[i]; }
+    }
+    if (best && bestIndex >= 0) return best;
+    var sorted = candidates.slice().sort(compareThemeName);
+    return sorted[sorted.length - 1] || null;
+  }
+  async function disableThemeCandidate(candidate, result) {
+    try {
+      if (candidate.kind === 'v1') {
+        var compat = window.__bnmCompat;
+        if (typeof compat.disablePlugin !== 'function') throw new Error('v1 compat.disablePlugin 不可用');
+        var disabled = await compat.disablePlugin(candidate.slug);
+        if (disabled && disabled.ok === false) throw new Error('v1 disablePlugin 返回失败');
+      } else {
+        state.disablePlugin(candidate.slug);
+      }
+      if (out.themesDisabled.indexOf(candidate.slug) < 0) out.themesDisabled.push(candidate.slug);
+      if (Array.isArray(result.themesDisabled) && result.themesDisabled.indexOf(candidate.slug) < 0) result.themesDisabled.push(candidate.slug);
+    } catch (e) {
+      out.runtimeErrors.push('theme conflict disable ' + candidate.slug + ': ' + errText(e));
     }
   }
+  async function resolveThemeConflict(p, result) {
+    var others = listLoadedThemes();
+    if (!others.length) return false;
+    var candidates = others.concat([{ slug: p.slug, kind: 'v2', name: String(p.name || p.slug) }]);
+    var winner = pickThemeWinner(candidates);
+    if (!winner) return false;
+    if (winner.slug === p.slug) {
+      for (var i = 0; i < others.length; i++) await disableThemeCandidate(others[i], result);
+      return false;
+    }
+    // This newly-loaded theme is older than the active winner: persist its disable and leave the winner.
+    for (var j = 0; j < others.length; j++) if (others[j].slug !== winner.slug) await disableThemeCandidate(others[j], result);
+    await disableThemeCandidate({ slug: p.slug, kind: 'v2', name: String(p.name || p.slug) }, result);
+    result.state = 'disabled'; result.conflictWinner = winner.slug;
+    return true;
+  }
+
 
   async function loadOne(p) {
     var result = {
@@ -472,13 +528,8 @@ function installThemeApi(ctx, addCleanup) {
     if (readDisabled().indexOf(p.slug) >= 0) { result.state = 'disabled'; return; }
     if (state.loadedPlugins[p.slug]) { result.state = 'duplicate-slug'; return; }
     if (Array.isArray(p.slots) && p.slots.indexOf('theme') >= 0) {
-      await disableConflictingV1Themes(p.slug, result);
-      Object.keys(state.loadedPlugins).forEach(function (other) {
-        if (other === p.slug) return;
-        var orec = state.records[other];
-        var oslots = orec && orec.ctx && orec.ctx.manifest && orec.ctx.manifest.slots;
-        if (Array.isArray(oslots) && oslots.indexOf('theme') >= 0) state.unloadPlugin(other);
-      });
+      var blockedByThemeConflict = await resolveThemeConflict(p, result);
+      if (blockedByThemeConflict) return;
     }
     var domBefore = document.querySelectorAll ? document.querySelectorAll('*').length : 0;
     var ctx = createContext(p), hooks = ctx.__hooks, plugin = createPlugin(p, ctx, hooks);

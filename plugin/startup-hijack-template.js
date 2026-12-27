@@ -7,10 +7,6 @@
   window.__OO_HIJACK_RULE_APPLIED__ = 0;
   window.__OO_HIJACK_RULES_SELECTED__ = 0;
   window.__OO_HIJACK_RULE_STATS__ = {};
-  window.__OO_HIJACK_RNP_HOOK_CALLS__ = 0;
-  window.__OO_ON_PROCESS_LYRICS_CALLS__ = 0;
-  window.onProcessLyrics = function (payload) { try { window.__OO_ON_PROCESS_LYRICS_CALLS__ = (window.__OO_ON_PROCESS_LYRICS_CALLS__ || 0) + 1; } catch (e) {} return payload; };
-  window.rnpDispatchHook = function (action) { try { window.__OO_HIJACK_RNP_HOOK_CALLS__ = (window.__OO_HIJACK_RNP_HOOK_CALLS__ || 0) + 1; if (window.__OO_HIJACK_RNP_HOOK_FIRST__ === undefined) window.__OO_HIJACK_RNP_HOOK_FIRST__ = action && (action.type || action.name) || null; } catch (e) {} return action; };
   var HIJACK_RULES = __OO_HIJACK_RULES_JSON__;
   window.__OO_HIJACK_RULES_SELECTED__ = HIJACK_RULES.length;
   for (var rh = 0; rh < HIJACK_RULES.length; rh++) { var rhk = HIJACK_RULES[rh].key || HIJACK_RULES[rh].id || ('rule-' + rh); window.__OO_HIJACK_RULE_STATS__[rhk] = { urlSeen: false, fromMatched: 0, applied: 0, error: null }; }

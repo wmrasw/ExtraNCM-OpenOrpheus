@@ -31,9 +31,6 @@
     out.hijackRuleModule = window.__OO_HIJACK_RULE_MODULE__ === undefined ? null : window.__OO_HIJACK_RULE_MODULE__;
     out.hijackRuleDelta = window.__OO_HIJACK_RULE_DELTA__ === undefined ? null : window.__OO_HIJACK_RULE_DELTA__;
     out.hijackRuleError = window.__OO_HIJACK_RULE_ERROR__ === undefined ? null : window.__OO_HIJACK_RULE_ERROR__;
-    out.rnpDispatchHookCalls = window.__OO_HIJACK_RNP_HOOK_CALLS__ === undefined ? null : window.__OO_HIJACK_RNP_HOOK_CALLS__;
-    out.rnpDispatchHookFirst = window.__OO_HIJACK_RNP_HOOK_FIRST__ === undefined ? null : window.__OO_HIJACK_RNP_HOOK_FIRST__;
-    out.onProcessLyricsCalls = window.__OO_ON_PROCESS_LYRICS_CALLS__ === undefined ? null : window.__OO_ON_PROCESS_LYRICS_CALLS__;
     out.hijackActionFlags = { prepend: window.__OO_ACTION_PREPEND__ === undefined ? null : window.__OO_ACTION_PREPEND__, append: window.__OO_ACTION_APPEND__ === undefined ? null : window.__OO_ACTION_APPEND__, regex: window.__OO_ACTION_REGEX__ === undefined ? null : window.__OO_ACTION_REGEX__, replace: window.__OO_ACTION_REPLACE__ === undefined ? null : window.__OO_ACTION_REPLACE__ };
     out.webpackPushLog = window.__OO_WEBPACK_PUSH_LOG__ === undefined ? null : window.__OO_WEBPACK_PUSH_LOG__;
     out.webpackPushCount = window.__OO_WEBPACK_PUSH_LOG__ ? window.__OO_WEBPACK_PUSH_LOG__.length : null;
@@ -226,16 +223,13 @@
         });
       };
     } catch (e) { out.fetchWrapError = String(e); }
-    // MaterialYouTheme and RefinedNowPlayingNext create a canvas, draw a cover image,
-    // then call getImageData. Cover images use orpheus://cache/... (cross-origin for
-    // the page), which taints the canvas. The public music.126.net CDN allows CORS,
-    // so load cover candidates from the unwrapped https URL with crossOrigin=anonymous.
-    // RNP 3.0.2 reads `.n-single .cdimg img` (now-playing/lyrics cover) for its accent
-    // palette; without it the derived --rnp-accent-color-* vars are missing and both
-    // lyric colors and the progress bar (rgba(var(--rnp-accent-color-shade-2-rgb))) fail.
+    // Some v1 plugins draw a cover image into a canvas then call getImageData. Cover
+    // images use orpheus://cache/... (cross-origin for the page), which taints the
+    // canvas. The public music.126.net CDN allows CORS, so load cover candidates from
+    // the unwrapped https URL with crossOrigin=anonymous.
     var coverCorsState = out.coverCors = { candidates: 0, rewritten: 0, crossOriginSet: 0, loaded: 0, errors: [] };
     var coverCorsPending = [];
-    var COVER_IMAGE_SELECTOR = '#page_pc_mini_bar img, #VINYL_COVER_ELEMENT_ID img, .cover-container-rotate img, .cover-area img, .TrackInfoContainer img, .n-single .cdimg img';
+    var COVER_IMAGE_SELECTOR = '#page_pc_mini_bar img, #VINYL_COVER_ELEMENT_ID img, .cover-container-rotate img, .cover-area img, .TrackInfoContainer img';
     function coverCorsNormalize(raw) {
       var s = String(raw || '');
       if (!s) return null;
@@ -799,24 +793,7 @@
         styleCount: document.querySelectorAll('style').length,
         bodyClass: document.body && document.body.className || '',
         htmlClass: document.documentElement && document.documentElement.className || '',
-        mdTokenOverride: !!document.getElementById('md-token-override'),
-        mdThemeType: window.mdThemeType == null ? null : String(window.mdThemeType),
-        mdScheme: window.mdScheme == null ? null : String(window.mdScheme),
-        styleIds: Array.prototype.map.call(document.querySelectorAll('style[id]'), function (s) { return s.id; }).slice(0, 40),
-        advancedPlayBar: !!window.__advancedPlayBar,
-        advancedPlayBarStyle: !!document.getElementById('apb-style'),
-        commentFilterStyle: !!document.getElementById('ncmcf-comment-filter-style'),
-        commentFilterGlobal: !!window.NCMCommentFilter,
-        materialYouBody: document.body.classList.contains('material-you-theme'),
-        bgEnhancedBody: document.body.classList.contains('BGEnhanced'),
-        bgEnhancedDom: !!document.querySelector('.BGEnhanced-BackgoundDom'),
-        bgEnhancedStyleCount: document.querySelectorAll('.BGEnhanced-BackgoundDom').length,
-        appleReplaceNativeBody: document.body.classList.contains('apple-now-playing-replace-native'),
-        appleLaunch: !!document.getElementById('apple-now-playing-launch'),
-        applePage: !!document.getElementById('apple-now-playing-page'),
-        applePageClass: document.getElementById('apple-now-playing-page') ? String(document.getElementById('apple-now-playing-page').className || '').slice(0, 200) : null,
-        dailyHistoryNote: !!document.getElementById('bncm-daily-history-note'),
-        globalKeys: Object.keys(window).filter(function (k) { return /^(__advancedPlayBar|TinyNCM|tinyncm|BGEnhanced|__BG|ncmCommentFilter|NCMCommentFilter|__bnm)/i.test(k); }).slice(0, 30)
+        styleIds: Array.prototype.map.call(document.querySelectorAll('style[id]'), function (s) { return s.id; }).slice(0, 40)
       };
     }
     try { out.domAfter = summarizeDom(); } catch (e7) { out.domAfterError = String(e7 && e7.stack || e7); }
@@ -838,7 +815,10 @@
     compat.disablePlugin = async function (slug) {
       var u = await compat.unloadPlugin(slug); setDisabledState(slug, true); return { ok: u.ok, slug: slug, unload: u, disabled: disabledList() };
     };
-    compat.enablePlugin = function (slug) { return setDisabledState(slug, false); };
+    compat.enablePlugin = function (slug) {
+      try { var k = 'bnm-compat.themeEnableOrder'; var o = JSON.parse(localStorage.getItem(k) || '[]'); if (!Array.isArray(o)) o = []; o = o.filter(function (x) { return x !== slug; }); o.push(String(slug)); localStorage.setItem(k, JSON.stringify(o.slice(-200))); } catch (e) {}
+      return setDisabledState(slug, false);
+    };
     compat.uninstallPlugin = async function (slug, keepData) {
       // Manager calls this BEFORE removing the .plugin file: run the plugin's own
       // (async-aware) uninstall hooks while its code is still loaded, unload it, then
@@ -1041,27 +1021,6 @@
     }
     compat.configHost = { open: openConfigHost, close: closeConfigHost, select: openConfigHost, isOpen: function () { return configHostState.open; }, getSnapshot: configHostSnapshot };
     out.configHostInstalled = true;
-    function sleepMs(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
-
-    try { var wj = window.webpackJsonp || []; var wrSeen = 0, wmSeen = 0, wex = []; for (var wi = 0; wi < wj.length; wi++) { var mm = wj[wi] && wj[wi][1]; if (mm && typeof mm === 'object') { var kk = Object.keys(mm); wmSeen += kk.length; for (var wj2 = 0; wj2 < kk.length; wj2++) { if (mm[kk[wj2]] && mm[kk[wj2]].__ooWrapped) { wrSeen++; if (wex.length < 8) wex.push([wi, kk[wj2]]); } } } } out.webpackWrappedRemaining = wrSeen; out.webpackModulesRemaining = wmSeen; out.webpackWrappedExamples = wex; out.hijackModuleProbeEnd = window.__OO_HIJACK_MODULE_PROBE__ === undefined ? null : window.__OO_HIJACK_MODULE_PROBE__; out.hijackRuleAppliedEnd = window.__OO_HIJACK_RULE_APPLIED__ === undefined ? null : window.__OO_HIJACK_RULE_APPLIED__; out.hijackActionFlagsEnd = { prepend: window.__OO_ACTION_PREPEND__ === undefined ? null : window.__OO_ACTION_PREPEND__, append: window.__OO_ACTION_APPEND__ === undefined ? null : window.__OO_ACTION_APPEND__, regex: window.__OO_ACTION_REGEX__ === undefined ? null : window.__OO_ACTION_REGEX__, replace: window.__OO_ACTION_REPLACE__ === undefined ? null : window.__OO_ACTION_REPLACE__ }; } catch (e) { out.webpackInspectError = String(e && e.stack || e); }
-    await sleepMs(1500);
-    try { var mb = document.querySelector('#page_pc_mini_bar'); out.minibarFound = !!mb; out.minibarHtml = mb ? String(mb.outerHTML || '').slice(0, 10000) : null; var ept = document.elementsFromPoint(55, window.innerHeight - 70) || []; out.elementsAtBottomLeft = ept.slice(0, 15).map(function (x) { var r2 = x.getBoundingClientRect(); return { tag: x.tagName, id: x.id || '', cls: String(x.className || '').slice(0, 100), text: String(x.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80), x: Math.round(r2.x), y: Math.round(r2.y), w: Math.round(r2.width), h: Math.round(r2.height) }; }); } catch (eMb) { out.minibarError = String(eMb && eMb.stack || eMb); }
-    try { var qtxt = 'Love (Nu Jazz Mix)'; var thits = []; var tha = document.querySelectorAll('body *'); for (var ti = 0; ti < tha.length; ti++) { var tel = tha[ti]; var tt = String(tel.innerText || ''); if (tt.indexOf(qtxt) >= 0 && tt.length < 650) { var tr = tel.getBoundingClientRect(); thits.push({ tag: tel.tagName, id: tel.id || '', cls: String(tel.className || '').slice(0, 120), textLen: tt.length, text: tt.replace(/\s+/g, ' ').trim().slice(0, 80), testid: tel.getAttribute('data-testid') || '', x: Math.round(tr.x), y: Math.round(tr.y), w: Math.round(tr.width), h: Math.round(tr.height) }); } } thits.sort(function (a, b) { return (a.w * a.h) - (b.w * b.h); }); out.trackTextHits = thits.slice(0, 40); out.apbClassSample = Array.prototype.map.call(document.querySelectorAll('[class*=apb], [class*=APB]'), function (x) { return String(x.className || '').slice(0, 80); }).slice(0, 20); } catch (eTh) { out.trackTextHitsError = String(eTh && eTh.stack || eTh); }
-    try { var fr = []; for (var fi = 0; fi < window.frames.length; fi++) { try { fr.push(String(window.frames[fi].location.href).slice(0, 200)); } catch (eFr) { fr.push('blocked'); } } var sh = []; var sa = document.querySelectorAll('*'); for (var si = 0; si < sa.length; si++) { if (sa[si].shadowRoot) { sh.push({ tag: sa[si].tagName, id: sa[si].id || '', cls: String(sa[si].className || '').slice(0, 80), len: String(sa[si].shadowRoot.innerText || '').length, sample: String(sa[si].shadowRoot.innerText || '').replace(/\s+/g, ' ').slice(0, 200) }); } } out.frameInfo = { frameCount: window.frames.length, frames: fr, iframeCount: document.querySelectorAll('iframe').length, webviewCount: document.querySelectorAll('webview').length, shadowCount: sh.length, shadowHosts: sh.slice(0, 20), htmlLength: document.documentElement.outerHTML.length, bodyChildTags: Array.prototype.map.call(document.body.children, function (x) { return x.tagName + '#' + (x.id || '') + '.' + String(x.className || '').slice(0, 60); }).slice(0, 30) }; } catch (eFr) { out.frameInfoError = String(eFr && eFr.stack || eFr); }
-    try {
-      var rnpEls = document.querySelectorAll('[class*="rnp-"], [id^="refined-now-playing"]');
-      var rc = {}; for (var ri = 0; ri < rnpEls.length && ri < 30; ri++) { var rk = rnpEls[ri].tagName + '.' + String(rnpEls[ri].className || '').slice(0, 60); rc[rk] = (rc[rk] || 0) + 1; }
-      var clickables = []; var ccs = document.querySelectorAll('button, a, [role="button"], [class*="player"], [class*="Player"], [class*="cover"], [class*="Cover"]');
-      for (var ci = 0; ci < ccs.length && clickables.length < 80; ci++) { var cel = ccs[ci]; var ctxt = String((cel.innerText || cel.getAttribute('aria-label') || cel.getAttribute('title') || '')).replace(/\s+/g, ' ').trim(); if (ctxt.length > 80) ctxt = ctxt.slice(0, 80); clickables.push({ tag: cel.tagName, cls: String(cel.className || '').slice(0, 80), text: ctxt, title: cel.getAttribute('title') || '', aria: cel.getAttribute('aria-label') || '' }); }
-      out.rnpDiag = { rnpNodeCount: rnpEls.length, rnpView: document.querySelectorAll('.rnp-view').length, rnpLyrics: document.querySelectorAll('.rnp-lyrics').length, wizard: !!document.querySelector('#refined-now-playing-wizard'), failure: !!document.querySelector('#refined-now-playing-hijack-failure-notice'), hookType: typeof window.rnpDispatchHook, hookLen: String(window.rnpDispatchHook).length, onProcessLyricsType: typeof window.onProcessLyrics, bodyClass: document.body.className, bodyTextLen: document.body.innerText.length, bodyTextSample: document.body.innerText.slice(0, 1200), clickables: clickables, rnpClassTop: rc };
-      out.rnpViewport = { width: window.innerWidth, height: window.innerHeight };
-      out.rnpBodyTail = document.body.innerText.slice(-1200);
-      var rnpBottom = []; var allEl = document.querySelectorAll('body *');
-      for (var bi2 = 0; bi2 < allEl.length && rnpBottom.length < 80; bi2++) { var bel = allEl[bi2]; var bbr = bel.getBoundingClientRect(); if (bbr.width > 0 && bbr.height > 0 && bbr.bottom > window.innerHeight - 230 && bbr.top < window.innerHeight + 5) { rnpBottom.push({ tag: bel.tagName, id: bel.id || '', cls: String(bel.className || '').slice(0, 100), text: String(bel.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 120), title: bel.getAttribute('title') || '', aria: bel.getAttribute('aria-label') || '', x: Math.round(bbr.x), y: Math.round(bbr.y), w: Math.round(bbr.width), h: Math.round(bbr.height) }); } }
-      out.rnpBottom = rnpBottom;
-      var playish = []; var piEls = document.querySelectorAll('[title*="播放"], [aria-label*="播放"], [title*="正在"], [aria-label*="正在"], [class*="now-playing"], [class*="nowPlaying"], [class*="NowPlaying"]'); for (var pi2 = 0; pi2 < piEls.length && playish.length < 60; pi2++) { var pel = piEls[pi2]; var pbr = pel.getBoundingClientRect(); playish.push({ tag: pel.tagName, cls: String(pel.className || '').slice(0, 100), text: String(pel.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 180), title: pel.getAttribute('title') || '', aria: pel.getAttribute('aria-label') || '', x: Math.round(pbr.x), y: Math.round(pbr.y), w: Math.round(pbr.width), h: Math.round(pbr.height) }); }
-      out.rnpPlayish = playish;
-    } catch (eDiag) { out.rnpDiagError = String(eDiag && eDiag.stack || eDiag); }
     /* ---------- official-style default-off 插件 troubleshooting panel ---------- */
     function installClientPanel() {
       if (!input.showClientPanel) { out.clientPanelInstalled = false; return; }

@@ -19,7 +19,7 @@ function makeSandbox(v1) {
     loadedPlugins };
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompat = { records: state, loadedPlugins, async disablePlugin(slug) { disabledCalls.push(slug); delete loadedPlugins[slug]; return { ok: true, slug }; } };
-  return { sandbox, loadedPlugins, disabledCalls };
+  return { sandbox, loadedPlugins, disabledCalls, localStorage };
 }
 async function run(input, sandbox) { vm.createContext(sandbox); return JSON.parse(await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox)); }
 
@@ -48,4 +48,53 @@ test('v2 theme conflict: a v2 extension does not disable a loaded v1 theme', asy
   assert.deepEqual(out.themesDisabled, []);
   assert.deepEqual(disabledCalls, []);
   assert.ok(loadedPlugins['legacy-theme']);
+});
+
+test('v2 theme conflict: a v1 theme enabled most recently wins and the v2 theme is persisted disabled', async () => {
+  const { sandbox, loadedPlugins, disabledCalls } = makeSandbox(['legacy-theme']);
+  sandbox.localStorage.setItem('bnm-compat.themeEnableOrder', JSON.stringify(['new-theme', 'legacy-theme']));
+  const rec = normalizeV2Manifest(manifest);
+  const input = { adapterVersion: '0.2.0-alpha.2', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, code, manifest, config: {}, blockedError: null }] };
+  const out = await run(input, sandbox);
+  assert.equal(out.pluginResults[0].state, 'disabled');
+  assert.equal(out.pluginResults[0].conflictWinner, 'legacy-theme');
+  assert.ok(out.themesDisabled.includes('new-theme'));
+  assert.ok(!out.themesDisabled.includes('legacy-theme'));
+  assert.deepEqual(disabledCalls, []);
+  assert.ok(loadedPlugins['legacy-theme']);
+  assert.deepEqual(out.loadedPluginsAfter, []);
+  assert.ok(sandbox.__bnmCompatV2.getDisabledPlugins().includes('new-theme'));
+  assert.equal(sandbox.__themeLoaded, undefined);
+});
+
+test('v2 theme conflict: explicit v2 enable order is remembered and v2 wins over v1', async () => {
+  const { sandbox, loadedPlugins, disabledCalls } = makeSandbox(['legacy-theme']);
+  sandbox.localStorage.setItem('bnm-compat.themeEnableOrder', JSON.stringify(['legacy-theme']));
+  const rec = normalizeV2Manifest(manifest);
+  // Bypass load first to initialize state, then record the explicit enable action (as the manager does before reload).
+  const input = { adapterVersion: '0.2.0-alpha.2', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, code, manifest, config: {}, blockedError: null }] };
+  const out = await run(input, sandbox);
+  assert.equal(out.pluginResults[0].state, 'disabled');
+  sandbox.__bnmCompatV2.enablePlugin('new-theme');
+  assert.deepEqual(JSON.parse(sandbox.localStorage.getItem('bnm-compat.themeEnableOrder')), ['legacy-theme', 'new-theme']);
+  // Next page load (fresh state but same localStorage) makes the newly-enabled v2 theme win.
+  sandbox.__bnmCompatV2 = undefined; // simulate page reload replacing state
+  const out2 = await run(input, sandbox);
+  assert.equal(out2.pluginResults[0].state, 'loaded');
+  assert.deepEqual(out2.themesDisabled, ['legacy-theme']);
+  assert.deepEqual(disabledCalls, ['legacy-theme']);
+  assert.deepEqual(out2.loadedPluginsAfter, ['new-theme']);
+  assert.equal(loadedPlugins['legacy-theme'], undefined);
+});
+
+test('v2 theme conflict: no enable order falls back to a deterministic name/slug ordering', async () => {
+  const { sandbox, loadedPlugins } = makeSandbox(['zeta-theme']);
+  const rec = normalizeV2Manifest(manifest);
+  const input = { adapterVersion: '0.2.0-alpha.2', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, code, manifest, config: {}, blockedError: null }] };
+  const out = await run(input, sandbox);
+  // new-theme sorts before zeta-theme, so the zeta-theme (name/slug fallback winner) keeps the slot.
+  assert.equal(out.pluginResults[0].state, 'disabled');
+  assert.equal(out.pluginResults[0].conflictWinner, 'zeta-theme');
+  assert.ok(loadedPlugins['zeta-theme']);
+  assert.equal(loadedPlugins['new-theme'], undefined);
 });

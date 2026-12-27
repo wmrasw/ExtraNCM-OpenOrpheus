@@ -34,12 +34,20 @@ test('bootstrap bytesToBase64 round-trips arbitrary bytes', () => {
   assert.deepEqual([...decoded], [...bytes]);
 });
 
-test('cover CORS rewrite includes the RNP now-playing cover image', () => {
+test('cover CORS rewrite uses generic cover selectors, not plugin-specific RNP DOM', () => {
   const m = bootstrap.match(/var COVER_IMAGE_SELECTOR = '([^']+)';/);
   assert.ok(m);
   const selectors = m[1].split(',').map((value) => value.trim());
-  assert.ok(selectors.includes('.n-single .cdimg img'));
   assert.ok(selectors.includes('#page_pc_mini_bar img'));
+  assert.equal(selectors.some((value) => /n-single|rnp|refined-now-playing/i.test(value)), false);
+});
+
+test('v1 bootstrap has no RNP-specific probes or default hook stubs', () => {
+  assert.doesNotMatch(bootstrap, /rnpDiag|rnpViewport|rnpBottom|rnpPlayish|rnpDispatchHook|__OO_HIJACK_RNP_HOOK|onProcessLyricsCalls/);
+  assert.doesNotMatch(bootstrap, /globalKeys|advancedPlayBar|materialYouBody|bgEnhanced|appleNowPlaying|dailyHistoryNote/);
+  assert.doesNotMatch(hijackTemplate, /rnpDispatchHook|onProcessLyrics|__OO_HIJACK_RNP_HOOK|__OO_ON_PROCESS_LYRICS_CALLS/);
+  assert.match(bootstrap, /themeEnableOrder/);
+  assert.match(hijackTemplate, /__ooOriginal/);
 });
 
 test('main re-arms the manifest hijack gate after a main-page reload', () => {

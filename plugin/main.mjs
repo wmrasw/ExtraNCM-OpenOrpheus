@@ -1164,7 +1164,7 @@ function watchForReload(wc) {
     // A normal page reload clears the CDP Page.addScriptToEvaluateOnNewDocument
     // injection (the debugger is detached after startup). Re-arm the manifest
     // hijack gate so the next tick reattaches and reloads once more; otherwise
-    // RNP's dispatch/lyrics hooks disappear after any reload or plugin toggle.
+    // v1 plugin hijack hooks can disappear after any reload or plugin toggle.
     if (hijackConfig && hijackConfig.enabled) hijackStarted = false;
     if (!timer) timer = setInterval(tick, 500);
     setTimeout(tick, 300);

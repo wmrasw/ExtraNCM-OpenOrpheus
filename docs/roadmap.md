@@ -34,6 +34,7 @@
 - [x] M2 收口：v1/v2 theme 冲突策略、config.schema 热更新实机、manager-host HTTP E2E。
 - [x] WIP（0.2.0-alpha.2）：ctx.assets.url（capability loopback URL）+ pluginAssets；adapter 75 pass。
 - [x] WIP（0.2.0-alpha.2）：config.page（capability iframe + init/ready/save）；adapter 75 pass。
+- [x] WIP（0.2.0-alpha.2）：主题冲突改为按启用顺序停旧启新（name/slug 兜底）；清掉 RNP 特判与旧诊断。adapter 79 pass / main 286 pass。
 
 ## M1 — 受支持子集验收
 

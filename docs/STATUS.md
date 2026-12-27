@@ -2,6 +2,8 @@
 
 更新：2026-12-27
 
+> 下一步进行中：Open Orpheus v2 适配 Phase 0（[v2-compat-scope.md](v2-compat-scope.md)）；v2 目前仍未支持，当前仍只支持 v1 插件。
+
 ## Alpha 0.1.0-alpha.18（2026-12-27：管理器热键回退 + 空插件注入修复）
 
 - 问题：OO-only 启动（ExtraNCM host/manager 未运行）时，Ctrl+Alt+Shift+M 无人注册，按了没反应；adapter 也不加载官方页 runtime 的 DOM hotkey fallback。

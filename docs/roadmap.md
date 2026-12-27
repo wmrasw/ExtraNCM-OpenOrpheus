@@ -13,6 +13,12 @@
 - [x] 版本守卫：放行 Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / client 3.1.44.205670；不匹配 `activate()` throw，不注册 bridge；
 - [ ] （可选）按主仓模型展示插件的 `incompatibleWith` / `incompatible` 作者声明警告；不做强制互斥或核心特判。
 
+## v2 兼容适配（进行中，2026-12-27 Phase 0）
+
+- [x] Phase 0 范围/架构：不直搬主仓 runtime，独立 OO-native v2 loader、v1/v2 并行、hello-v2 → theme-accent；见 [v2-compat-scope.md](v2-compat-scope.md)。
+- [ ] M1 harness：v2 manifest 校验 + 最小 bootstrap + hello-v2（目标 0.2.0-alpha.1）。
+- [ ] M2：ctx.theme + theme-accent + config.schema 最小闭环。
+
 ## M1 — 受支持子集验收
 
 - [ ] 全新 OS profile 安装 → 插件加载 → 禁用 → 卸载（已被“清空 adapter 状态”的等价流程覆盖，见 m1-evidence）；

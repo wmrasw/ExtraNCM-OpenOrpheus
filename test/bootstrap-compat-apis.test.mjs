@@ -34,12 +34,22 @@ test('bootstrap bytesToBase64 round-trips arbitrary bytes', () => {
   assert.deepEqual([...decoded], [...bytes]);
 });
 
-test('cover CORS rewrite uses generic cover selectors, not plugin-specific RNP DOM', () => {
+test('cover CORS rewrite is URL-driven across all imgs and not plugin-specific', () => {
   const m = bootstrap.match(/var COVER_IMAGE_SELECTOR = '([^']+)';/);
   assert.ok(m);
-  const selectors = m[1].split(',').map((value) => value.trim());
-  assert.ok(selectors.includes('#page_pc_mini_bar img'));
-  assert.equal(selectors.some((value) => /n-single|rnp|refined-now-playing/i.test(value)), false);
+  assert.equal(m[1], 'img');
+  assert.doesNotMatch(m[1], /n-single|rnp|refined-now-playing/i);
+  assert.match(bootstrap, /Host difference: the official client exposes covers same-origin\/CORS-enabled/);
+});
+
+test('cover CORS normalize accepts orpheus cache and music.126.net only', () => {
+  const m = bootstrap.match(/function coverCorsNormalize\(raw\) \{[\s\S]*?\n    \}/);
+  assert.ok(m);
+  const normalize = new Function('return (' + m[0] + ')')();
+  assert.deepEqual(normalize('orpheus://cache/?https://p1.music.126.net/a.jpg'), { url: 'https://p1.music.126.net/a.jpg', wasCache: true });
+  assert.deepEqual(normalize('http://p1.music.126.net/a.jpg'), { url: 'https://p1.music.126.net/a.jpg', wasCache: false });
+  assert.equal(normalize('https://example.com/a.jpg'), null);
+  assert.equal(normalize(''), null);
 });
 
 test('v1 bootstrap has no RNP-specific probes or default hook stubs', () => {

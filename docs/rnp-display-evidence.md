@@ -1,4 +1,4 @@
-> 历史记录：2026-12-27 WIP 已按“框架不为插件擦屁股”清理 RNP 专属 `.n-single .cdimg img` 封面 selector 与 RNP 探针；本页仅保留当时的验证证据，见 [plugin-specific-cleanup-2026-12-27.md](plugin-specific-cleanup-2026-12-27.md)。
+> 历史记录：2026-12-27 WIP 已按“框架不为插件擦屁股”清理 RNP 专属 `.n-single .cdimg img` 选择器与 RNP 探针；随后把 coverCors 改为 **URL 驱动的 `img` 通用垫片**（只对 music.126.net/orpheus cache 图片改写），不再点名 RNP DOM，也重新覆盖了 RNP 的相同图片 URL。本页保留当时的验证细节，现行机制见 [plugin-specific-cleanup-2026-12-27.md](plugin-specific-cleanup-2026-12-27.md)。
 
 # RNP 3.0.2 now-playing 显示修复证据（2026-12-20）
 

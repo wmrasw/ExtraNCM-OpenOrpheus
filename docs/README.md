@@ -4,7 +4,7 @@
 - [v2-assets-evidence.md](v2-assets-evidence.md)：v2 ctx.assets.url（capability loopback 资源 URL，2026-12-27 WIP）
 - [v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)：v2 ctx.pages / ctx.layers（2026-12-27）
 - [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)：v2 权限 host 服务（files/net/local/secrets）+ secret 字段（2026-12-27）
-- [plugin-specific-cleanup-2026-12-27.md](plugin-specific-cleanup-2026-12-27.md)：插件特判旧账清理（RNP selector / hooks / diag，2026-12-27 WIP）
+- [plugin-specific-cleanup-2026-12-27.md](plugin-specific-cleanup-2026-12-27.md)：插件特判旧账清理（RNP hooks / diag；coverCors 改 URL 驱动，2026-12-27 WIP）
 - [v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)：v1/v2 主题槽位冲突：按启用顺序停旧启新，无记录按 name/slug 兜底（2026-12-27 WIP）
 - [v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)：Open Orpheus v2 真实 manager-host HTTP E2E + 卸载残留修复（2026-12-27）
 - [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)：Open Orpheus v2 ctx.events / ctx.ncm 初版（2026-12-27，0.2.0-alpha.1）

@@ -20,7 +20,7 @@
 - 再 reload：状态保持 v1 loaded5 / v2 theme-accent disabled（themesDisabled 已清空，但 `v2PluginResults.state='disabled'` 持久）。
 - 再 control 启用 `theme-accent` → reload：v2 loaded theme-accent、`themesDisabled:['MaterialYouTheme']`；main overview loaded 4 v1 + theme-accent、disabled ['MaterialYouTheme']。
 - 清场：uninstall theme-accent、enable MaterialYouTheme、清 themeEnableOrder → v1 loaded5；重启无 debug 端口。
-- 测试：`test/v2-theme-conflict.test.mjs` 5 条（含 enable order v1-wins、v2-wins、无记录 name 兜底）；adapter **79 pass**；main **286 pass**（新增 v2 state=disabled → overview disabled 断言）。
+- 测试：`test/v2-theme-conflict.test.mjs` 5 条（含 enable order v1-wins、v2-wins、无记录 name 兜底）；adapter **80 pass**；main **286 pass**（新增 v2 state=disabled → overview disabled 断言）。
 
 ## 历史
 

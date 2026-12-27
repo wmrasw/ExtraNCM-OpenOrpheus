@@ -1,4 +1,4 @@
-# Open Orpheus v2 ctx.assets.url（2026-12-27，0.2.0-alpha.2 WIP）
+# Open Orpheus v2 ctx.assets.url（2026-12-27，0.2.0-alpha.2）
 
 - 主仓 v2 `ctx.assets.url(file)` 的 OO 实现：同步返回 **capability-scoped loopback URL**：
   `http://127.0.0.1:<controlPort>/v1/assets/<capability>/<percent-encoded path>`

@@ -1,21 +1,22 @@
 # 文档索引
 
-- [v2-config-page-evidence.md](v2-config-page-evidence.md)：v2 config.page 自定义配置页（capability iframe、init/ready/save，2026-12-27 WIP）
-- [v2-assets-evidence.md](v2-assets-evidence.md)：v2 ctx.assets.url（capability loopback 资源 URL，2026-12-27 WIP）
+- [v2-config-page-evidence.md](v2-config-page-evidence.md)：v2 config.page 自定义配置页（capability iframe、init/ready/save，2026-12-27）
+- [v2-assets-evidence.md](v2-assets-evidence.md)：v2 ctx.assets.url（capability loopback 资源 URL，2026-12-27）
 - [v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)：v2 ctx.pages / ctx.layers（2026-12-27）
 - [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)：v2 权限 host 服务（files/net/local/secrets）+ secret 字段（2026-12-27）
-- [plugin-specific-cleanup-2026-12-27.md](plugin-specific-cleanup-2026-12-27.md)：插件特判旧账清理（RNP hooks / diag；coverCors 改 URL 驱动，2026-12-27 WIP）
-- [v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)：v1/v2 主题槽位冲突：按启用顺序停旧启新，无记录按 name/slug 兜底（2026-12-27 WIP）
+- [plugin-specific-cleanup-2026-12-27.md](plugin-specific-cleanup-2026-12-27.md)：插件特判旧账清理（RNP hooks / diag；coverCors 改 URL 驱动，2026-12-27）
+- [v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)：v1/v2 主题槽位冲突：按启用顺序停旧启新，无记录按 name/slug 兜底（2026-12-27）
 - [v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)：Open Orpheus v2 真实 manager-host HTTP E2E + 卸载残留修复（2026-12-27）
 - [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)：Open Orpheus v2 ctx.events / ctx.ncm 初版（2026-12-27，0.2.0-alpha.1）
 - [v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)：Open Orpheus v2 config.schema 保存/热更新（2026-12-27，0.2.0-alpha.1）
 - [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)：Open Orpheus v2 M2 初切证据：ctx.theme + theme-accent（2026-12-27，0.2.0-alpha.1）
 - [v2-m1-evidence.md](v2-m1-evidence.md)：Open Orpheus v2 M1 首切证据：hello-v2 主页面加载（2026-12-27，0.2.0-alpha.1）
-- [v2-compat-scope.md](v2-compat-scope.md)：Open Orpheus v2 兼容适配 · Phase 0 范围与架构（2026-12-27，进行中）
+- [v2-compat-scope.md](v2-compat-scope.md)：Open Orpheus v2 兼容适配 · Phase 0 范围与架构（2026-12-27）
 - [open-manager-hint-evidence.md](open-manager-hint-evidence.md)：OO 配置页「打开管理器」在 host 未运行时从 manager-link 找 launcher（2026-12-27）
 - [zero-plugin-injection-evidence.md](zero-plugin-injection-evidence.md)：空 v1 插件目录不应阻断兼容层注入（2026-12-27）
 - [manager-hotkey-fallback.md](manager-hotkey-fallback.md)：OO-only 启动时管理器热键 fallback + host handoff（2026-12-27）
 - [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
+- [release-notes-0.2.0-alpha.2.md](release-notes-0.2.0-alpha.2.md)：0.2.0-alpha.2 — ctx.assets.url、config.page、主题冲突顺序化、插件特判清理
 - [release-notes-0.2.0-alpha.1.md](release-notes-0.2.0-alpha.1.md)：0.2.0-alpha.1 — Open Orpheus v2 兼容预览
 - [release-notes-0.1.0-alpha.18.md](release-notes-0.1.0-alpha.18.md)：0.1.0-alpha.18 候选（热键回退、空插件注入修复、打开管理器路径回退）
 - [release-notes-0.1.0-alpha.17.md](release-notes-0.1.0-alpha.17.md)：0.1.0-alpha.17 发布说明（betterncm.env 环境探测）

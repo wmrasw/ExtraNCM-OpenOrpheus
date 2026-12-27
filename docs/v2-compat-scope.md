@@ -1,6 +1,6 @@
 # Open Orpheus v2 兼容适配 · Phase 0 范围与架构
 
-> 状态：Phase 0 完成（2026-12-27）；M1 首轮闭环见 [v2-m1-evidence.md](v2-m1-evidence.md)，M2 初切 ctx.theme/theme-accent 见 [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)。实施目标 `0.2.0-alpha.1`；v2 随 0.2.0-alpha.1 发布预览。
+> 状态：Phase 0 完成（2026-12-27）；M1 首轮闭环见 [v2-m1-evidence.md](v2-m1-evidence.md)，M2 初切 ctx.theme/theme-accent 见 [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)。现行发布 `0.2.0-alpha.2`；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
 > 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.21、v2 API 2.0。
 
 ## 结论
@@ -65,7 +65,7 @@
 
 ## 4. 分阶段范围
 
-### M1：v2 最小闭环（目标 `0.2.0-alpha.1`）
+### M1：v2 最小闭环（`0.2.0-alpha.1` 起）
 
 验收：
 
@@ -90,9 +90,9 @@
 - [ ] 其余权限：`helper.overlay` / `audio.fft` / `process.spawn` / `market.sources` / `client.launch` / `client.hijack`。
 - [x] 初版 `ctx.events` / `ctx.ncm`：用 OO 既有 v1 ncm snapshot helpers 500ms 轮询；见 [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)。
 - [x] `ctx.pages` / `ctx.layers`：移植主仓实现；OO DOM id 与 store `page:vinylPage` 兼容，主页面 current/region/watchRegion/content mount/player-content 隔离实机；见 [v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)。
-- [x] WIP `ctx.assets.url`：capability loopback URL（`/v1/assets/<cap>/<path>`）；见 [v2-assets-evidence.md](v2-assets-evidence.md)。
-- [x] WIP `config.page`：OO 管理器自定义配置页（capability iframe，init/ready/save）；见 [v2-config-page-evidence.md](v2-config-page-evidence.md)。
-- `ctx.audio.openFFT` / `ctx.host.overlay` / `ctx.process.spawn` / `ctx.market` / `ctx.library` / `config.page` / `client.hijack` 等。
+- [x] `ctx.assets.url`：capability loopback URL（`/v1/assets/<cap>/<path>`）；见 [v2-assets-evidence.md](v2-assets-evidence.md)。
+- [x] `config.page`：OO 管理器自定义配置页（capability iframe，init/ready/save）；见 [v2-config-page-evidence.md](v2-config-page-evidence.md)。
+- `ctx.audio.openFFT` / `ctx.host.overlay` / `ctx.process.spawn` / `ctx.market` / `ctx.library` / `client.hijack` 等。
 
 ## 5. 验证矩阵
 

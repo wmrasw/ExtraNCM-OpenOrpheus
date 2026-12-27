@@ -1,4 +1,4 @@
-# Open Orpheus v1/v2 主题槽位冲突（2026-12-27，0.2.0-alpha.2 WIP）
+# Open Orpheus v1/v2 主题槽位冲突（2026-12-27，0.2.0-alpha.2）
 
 ## 策略：新启用的 theme 获胜（停旧启新）
 

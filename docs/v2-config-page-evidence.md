@@ -1,4 +1,4 @@
-# Open Orpheus v2 config.page（2026-12-27，0.2.0-alpha.2 WIP）
+# Open Orpheus v2 config.page（2026-12-27，0.2.0-alpha.2）
 
 - OO 管理器 v2 插件的自定义 `config.page` 已可打开：manifest `config.page` → v2 results 带 `configPage` + `configPageUrl`（capability loopback URL）→ OO overview / snapshot → 管理器 iframe。
 - 主仓：`open-orpheus-host.mjs` v2 row 保留 `configPage` / 新增 `configPageUrl`；`hasConfig` 也考虑 config.page；snapshot 透传 `configPageUrl`。`ui/src/App.jsx` 在 OO 模式优先用 `selectedConfig.configPageUrl`，官方路径仍用同源 `/local/plugins/...`。`npm run build:ui` 已重建。

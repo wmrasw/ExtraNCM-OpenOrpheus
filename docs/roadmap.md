@@ -1,5 +1,11 @@
 # 路线：从 scaffold 到 alpha
 
+## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
+
+- [x] ctx.assets.url + pluginAssets；config.page capability iframe；theme 冲突停旧启新；插件特判旧账清理；URL 驱动 coverCors 宿主差异垫片。
+- [x] adapter **80 pass** / main **286 pass**；实机 assets/config.page/theme/coverCors 验证。
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.2.zip（120,334 B / 37 files / sha256 1bd585b5…）。
+
 ## Alpha 0.2.0-alpha.1（2026-12-27：Open Orpheus v2 兼容预览）
 
 - [x] v2 loader + manager 消费 + ctx.theme/config.schema/events+ncm/权限 host+secret/pages+layers；
@@ -32,9 +38,9 @@
 - [x] v1/v2 theme 冲突：v2 theme 优先，加载前 disable 已 loaded 的 v1 theme 并记 themesDisabled；main 过滤 loaded/loadOrder。实机两轮 reload 验证。adapter 72 pass。
 - [x] M2 初切：ctx.theme 移植；theme-accent 实机 loaded，强调色生效；adapter 72 pass。
 - [x] M2 收口：v1/v2 theme 冲突策略、config.schema 热更新实机、manager-host HTTP E2E。
-- [x] WIP（0.2.0-alpha.2）：ctx.assets.url（capability loopback URL）+ pluginAssets；adapter 75 pass。
-- [x] WIP（0.2.0-alpha.2）：config.page（capability iframe + init/ready/save）；adapter 75 pass。
-- [x] WIP（0.2.0-alpha.2）：主题冲突改为按启用顺序停旧启新（name/slug 兜底）；清掉 RNP 特判与旧诊断；coverCors 改为 URL 驱动通用垫片。adapter 80 pass / main 286 pass。
+- [x] 0.2.0-alpha.2：ctx.assets.url（capability loopback URL）+ pluginAssets；adapter 75 pass。
+- [x] 0.2.0-alpha.2：config.page（capability iframe + init/ready/save）；adapter 75 pass。
+- [x] 0.2.0-alpha.2：主题冲突改为按启用顺序停旧启新（name/slug 兜底）；清掉 RNP 特判与旧诊断；coverCors 改为 URL 驱动通用垫片。adapter 80 pass / main 286 pass。
 
 ## M1 — 受支持子集验收
 

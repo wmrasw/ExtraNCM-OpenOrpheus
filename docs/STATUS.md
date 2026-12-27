@@ -2,14 +2,18 @@
 
 更新：2026-12-27
 
-> 当前：0.2.0-alpha.1 发布 Open Orpheus v2 兼容预览；v1 兼容层保持。Phase 0 范围见 [v2-compat-scope.md](v2-compat-scope.md)；M1 首轮闭环已实机验证 hello-v2 主页面加载 + toggle/uninstall/status（[v2-m1-evidence.md](v2-m1-evidence.md)）；M2 初切已移植 ctx.theme 并实机加载 theme-accent（[v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)）；v2 config.schema 保存/热更新已接（[v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)）；v2 ctx.events/ctx.ncm 初版已接（[v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)）；真实 manager-host HTTP E2E 通过并修复 v2 卸载 app config 残留（[v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)）；v1/v2 主题冲突按「v2 theme 优先，自动停用已加载 v1 theme」策略落地（[v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)）；权限 host 服务（files/net.fetch/local.net/secrets）+ secret 字段已接（[v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)）；ctx.pages/ctx.layers 已接（[v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)）；adapter 72 pass，未发布。当前发布版仍只支持 v1 插件。
+> 当前：0.2.0-alpha.2 发布（ctx.assets.url、config.page、主题冲突停旧启新、插件特判清理、URL 驱动 coverCors）；0.2.0-alpha.1 是首次 v2 预览。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-assets-evidence.md](v2-assets-evidence.md)、[v2-config-page-evidence.md](v2-config-page-evidence.md)、[v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)。
 
-## WIP（0.2.0-alpha.2）
 
-- [x] 2026-12-27 `ctx.assets.url`：capability loopback 资源 URL；`pluginAssets` capability；实机 `<img>` naturalWidth=256；adapter 75 pass。见 [v2-assets-evidence.md](v2-assets-evidence.md)。
-- [x] 2026-12-27 `config.page`：OO 管理器通过 capability iframe 加载自定义配置页；init/ready/save → OO config + onConfigChange；reload 后预填；见 [v2-config-page-evidence.md](v2-config-page-evidence.md)。
-- [x] 2026-12-27 主题冲突改按“停旧启新”：显式 enable 记录顺序（新启用者胜），无记录按 name/slug 兜底；v2 theme 可被旧 v1 theme 挡住并持久 disabled。
-- [x] 2026-12-27 旧账清理：移除 RNP 封面 selector、rnpDispatchHook/onProcessLyrics 默认探针、rnpDiag/rnpBottom 等旧诊断块、插件名 DOM 探针；coverCors 改为 URL 驱动（全 img，仅 music.126.net/orpheus cache），按宿主差异保留通用垫片，实机 naturalWidth=447；adapter 80 pass。
+## Alpha 0.2.0-alpha.2（2026-12-27：ctx.assets.url + config.page + 主题冲突顺序化）
+
+- [x] `ctx.assets.url`：capability loopback URL；`pluginAssets` capability；实机 `<img>` naturalWidth=256；见 [v2-assets-evidence.md](v2-assets-evidence.md)。
+- [x] `config.page`：管理器通过 capability sandbox iframe 加载自定义配置页；init/ready/save → OO config + onConfigChange；reload 后预填；见 [v2-config-page-evidence.md](v2-config-page-evidence.md)。
+- [x] 主题冲突改按“停旧启新”：显式 enable 顺序（新启用者胜），无记录按 name/slug 兜底；落选 v2 theme 持久 disabled + conflictWinner；main overview 纳入 v2 disabled。
+- [x] 旧账清理：移除 RNP 专属 cover selector、`rnpDispatchHook`/`onProcessLyrics` 默认探针、rnpDiag/rnpBottom 等旧诊断块、插件名 DOM 探针；`coverCors` 改为 URL 驱动（`img`，仅 music.126.net/orpheus cache）宿主差异垫片，实机 naturalWidth=447。
+- [x] main：`list-plugin-secrets` 只对声明 secrets 权限的 v2 插件调用。
+- adapter **80 pass**；main **286 pass**；`check` / `check:links` 通过；详见 [release-notes-0.2.0-alpha.2.md](release-notes-0.2.0-alpha.2.md)。
+- 资产：`extrancm-openorheus-0.2.0-alpha.2.zip` — 120,334 B / 37 files / sha256 `1bd585b57fe001f0b7298a774f898075433b4b206e5f14f4ee7d06a462af24f7`。
 
 ## Alpha 0.2.0-alpha.1（2026-12-27：Open Orpheus v2 兼容预览）
 

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { exec as childProcessExec } from 'node:child_process';
 import { readZipEntries, unzipToDirectory } from './zip-utils.mjs';
+import { readV2PluginInput, configDefaultsFromSchema, engineErrorForV2 } from './v2-manifest.mjs';
 import { pageInfo, isExtraPageUrl, isPetDesktopPageUrl, injectFilesForPage } from './page-injects.mjs';
 import { createAppConfigStore } from './app-config.mjs';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,7 @@ let appConfigStore = null;
 function getAppConfigStore() { if (!appConfigStore) appConfigStore = createAppConfigStore(path.join(app.getPath('userData'), APP_CONFIG_FILE_NAME)); return appConfigStore; }
 const LOG_FILE = path.join(HERE, 'alpha.log');
 const RESULTS_FILE = path.join(HERE, 'alpha-results.json');
+const RESULTS_V2_FILE = path.join(HERE, 'alpha-results-v2.json');
 const GUARD_FILE = path.join(HERE, 'alpha-guard.json');
 let timer = null;
 let extraTimer = null;
@@ -254,6 +256,7 @@ function readPluginInput(zipPath, index) {
   const entries = readZipEntries(fs.readFileSync(zipPath));
   if (!entries['manifest.json']) throw new Error('manifest.json missing');
   const manifest = JSON.parse(entries['manifest.json'].toString('utf8'));
+  if (Number(manifest.manifest_version) === 2) return null; // v2 has its own scanner (readV2PluginInputs)
   if (manifest.manifest_version !== 1) throw new Error('not a BetterNCM manifest v1 package');
   const injects = manifest.injects && manifest.injects.Main;
   const files = Array.isArray(injects) ? injects : (injects ? [injects] : [{ file: 'main.js' }]);
@@ -469,6 +472,7 @@ function readPluginInputs() {
   for (let i = 0; i < zipPaths.length; i++) {
     let item = null;
     try { item = readPluginInput(zipPaths[i], i); } catch (e) { errors.push({ zip: path.basename(zipPaths[i]), error: String(e && e.message || e) }); continue; }
+    if (!item) continue; // manifest_version 2 -> v2 path
     if (seen.has(item.slug)) { errors.push({ zip: item.zipName, error: 'duplicate slug: ' + item.slug + ' (already from ' + seen.get(item.slug) + ')' }); continue; }
     seen.set(item.slug, item.zipName);
     try { item.pluginPath = extractPlugin(item.entries, String(i).padStart(2, '0') + '-' + item.slug); } catch (e) { errors.push({ zip: item.zipName, error: 'extract: ' + String(e && e.message || e) }); continue; }
@@ -595,6 +599,68 @@ function sortPluginInputs(list) {
   if (cyclic.length) warnings.push({ kind: 'cycle', slugs: cyclic.slice() });
   if (missing.size) warnings.push({ kind: 'missing', slugs: Array.from(missing) });
   return { order: result, cyclic, missing: Array.from(missing), warnings, scanned: items.map((p) => p.slug), sorted: result.map((p) => p.slug) };
+}
+
+
+// ---- v2 plugins (M1): separate scanner + bootstrap while v1 paths above stay unchanged ----
+function readV2PluginInputs() {
+  const dir = pluginInputDir();
+  let zipPaths = [];
+  if (fs.existsSync(dir)) {
+    zipPaths = fs.readdirSync(dir)
+      .filter((f) => { if (!/\.plugin$/i.test(f)) return false; try { return fs.statSync(path.join(dir, f)).isFile(); } catch { return false; } })
+      .sort()
+      .map((f) => path.join(dir, f));
+  }
+  const list = []; const errors = []; const seen = new Map();
+  for (let i = 0; i < zipPaths.length; i++) {
+    let item = null;
+    try { item = readV2PluginInput(zipPaths[i], i); }
+    catch (e) {
+      if (e && e.code === 'NOT_V2') continue;
+      errors.push({ zip: path.basename(zipPaths[i]), error: String(e && e.message || e) });
+      continue;
+    }
+    if (seen.has(item.slug)) { errors.push({ zip: item.zipName, error: 'duplicate v2 slug: ' + item.slug + ' (already from ' + seen.get(item.slug) + ')' }); continue; }
+    seen.set(item.slug, item.zipName);
+    try { item.pluginPath = extractPlugin(item.entries, String(i).padStart(2, '0') + '-' + item.slug); }
+    catch (e) { errors.push({ zip: item.zipName, error: 'extract v2: ' + String(e && e.message || e) }); continue; }
+    delete item.entries;
+    list.push(item);
+  }
+  return { list, errors, directory: dir };
+}
+
+function readV2Config(rec) {
+  let saved = null;
+  try { saved = getAppConfigStore().read('plugin.' + rec.slug, null); } catch (e) {}
+  const defaults = configDefaultsFromSchema(rec.configSchema);
+  return Object.assign({}, defaults, (saved && typeof saved === 'object' && !Array.isArray(saved)) ? saved : {});
+}
+
+function readV2Bootstrap() {
+  const loaded = readV2PluginInputs();
+  if (!loaded.list.length) { try { fs.rmSync(RESULTS_V2_FILE, { force: true }); } catch (e) {} return ''; }
+  const ordered = sortPluginInputs(loaded.list).order;
+  const meta = readJsonFileSafe(path.join(HERE, 'metadata.json')) || {};
+  const clientVersion = readClientVersion();
+  const plugins = ordered.map((p) => {
+    let blockedError = null;
+    if (Array.isArray(p.permissions) && p.permissions.length) blockedError = 'v2 权限暂未支持: ' + p.permissions.join(', ');
+    else blockedError = engineErrorForV2(p, clientVersion);
+    return {
+      slug: p.slug, name: p.name, version: p.version, type: p.type, slots: p.slots,
+      manifest: p.manifest, manifestVersion: 2, apiVersion: 2,
+      engines: p.engines, permissions: p.permissions, configSchema: p.configSchema, configPage: p.configPage,
+      config: readV2Config(p), code: p.code, entry: p.entry, file: p.file, pluginPath: p.pluginPath, blockedError,
+    };
+  });
+  const input = { adapterVersion: String(meta.version || ''), hostVersion: app.getVersion(), clientVersion, epoch: pageEpoch, plugins, errors: loaded.errors };
+  let guardSource = '';
+  try { guardSource = fs.readFileSync(path.join(HERE, 'v2-compat-guard.js'), 'utf8'); } catch (e) { log('v2 guard source missing', String(e && e.message || e)); }
+  const bootstrap = fs.readFileSync(path.join(HERE, 'bootstrap-v2.js'), 'utf8');
+  log('v2 plugin inputs', { directory: loaded.directory, count: plugins.length, plugins: plugins.map((p) => ({ slug: p.slug, version: p.version, blocked: p.blockedError || null })), errors: loaded.errors });
+  return 'window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + guardSource + '\n' + bootstrap;
 }
 
 function readBootstrap(pageUrl) {
@@ -965,6 +1031,8 @@ async function tick() {
   if (injected) return;
   let script;
   try { script = readBootstrap(); } catch (e) { if (tickCount <= 12 || tickCount % 20 === 0) log('read plugin inputs/bootstrap failed', String(e && e.stack || e)); return; }
+  let v2Script = '';
+  try { v2Script = readV2Bootstrap(); } catch (e) { log('read v2 bootstrap failed', String(e && e.stack || e)); }
   injected = true;
   if (timer) { clearInterval(timer); timer = null; }
   const run = ++injectionRun;
@@ -973,7 +1041,7 @@ async function tick() {
     const bootMaskSource = readBootMaskSource();
     if (bootMaskSource) await wc.executeJavaScript(bootMaskSource, true);
   } catch (e) { log('boot mask show error', String(e && e.stack || e)); }
-  Promise.resolve().then(() => wc.executeJavaScript(script, true)).then((returned) => {
+  Promise.resolve().then(() => wc.executeJavaScript(script, true)).then(async (returned) => {
     let results = returned;
     if (typeof returned === 'string') { try { results = JSON.parse(returned); } catch {} }
     try {
@@ -986,6 +1054,20 @@ async function tick() {
     if (results && typeof results === 'object') {
       if (Array.isArray(results.pluginResults)) log('multi summary', { pluginCount: results.pluginCount, loadedPlugins: results.loadedPluginsAfter, loadOrder: results.multiLoadOrder, runtimeErrors: results.runtimeErrors, fatal: results.fatal });
       log('summary', { onLoadCalled: results.onLoadCalled, onConfigInvoked: results.onConfigInvoked, ncmCallOk: results.ncmCallOk, callRaw: results.callRaw, call: results.call, configHtml: results.configHtml, sourceError: results.sourceError, fatal: results.fatal });
+    }
+    if (v2Script) {
+      try {
+        const v2Returned = await wc.executeJavaScript(v2Script, true);
+        let v2Results = v2Returned;
+        if (typeof v2Returned === 'string') { try { v2Results = JSON.parse(v2Returned); } catch {} }
+        try {
+          const v2json = JSON.stringify(v2Results, null, 2);
+          fs.writeFileSync(RESULTS_V2_FILE, v2json, 'utf8');
+          fs.writeFileSync(path.join(HERE, 'alpha-results-v2-run' + run + '.json'), v2json, 'utf8');
+          log('v2 results written', { run, file: 'alpha-results-v2-run' + run + '.json' });
+        } catch (e) { log('v2 results write error', String(e && e.stack || e)); }
+        if (v2Results && typeof v2Results === 'object') log('v2 summary', { pluginCount: v2Results.pluginCount, loadedPluginsAfter: v2Results.loadedPluginsAfter, runtimeErrors: v2Results.runtimeErrors, fatal: v2Results.fatal });
+      } catch (e) { log('v2 injection error', String(e && e.stack || e)); }
     }
     startExtraPageWatch();
     setTimeout(() => { try { Promise.resolve(wc.capturePage()).then((img) => { const png = img.toPNG(); const out = path.join(HERE, 'alpha-screen.png'); fs.writeFileSync(out, png); log('screenshot saved', { bytes: png.length, size: img.getSize() }); }).catch((e) => log('screenshot error', String(e && e.stack || e))); } catch (e) { log('screenshot call error', String(e)); } }, 2500);

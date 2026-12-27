@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const main = readFileSync(new URL('../plugin/main.mjs', import.meta.url), 'utf8');
+const pack = readFileSync(new URL('../scripts/pack.mjs', import.meta.url), 'utf8');
+
+test('v2 main wiring: v1 scanner skips v2, v2 has its own scanner/bootstrap after v1', () => {
+  assert.match(main, /Number\(manifest\.manifest_version\) === 2\) return null/);
+  assert.match(main, /if \(!item\) continue; \/\/ manifest_version 2/);
+  assert.match(main, /function readV2PluginInputs\(\)/);
+  assert.match(main, /function readV2Bootstrap\(\)/);
+  assert.match(main, /v2Script = readV2Bootstrap\(\)/);
+  assert.match(main, /wc\.executeJavaScript\(v2Script, true\)/);
+  assert.match(main, /RESULTS_V2_FILE/);
+  assert.match(main, /collectManifestHijackRules[\s\S]{0,5000}readPluginInputs\(\)/);
+});
+
+test('v2 main wiring: pack allowlist carries all v2 runtime modules (single OO plugin)', () => {
+  for (const f of ['bootstrap-v2.js', 'v2-manifest.mjs', 'v2-validate.mjs', 'v2-semver.mjs', 'v2-slots.mjs', 'v2-launch-args.mjs', 'v2-incompatible.mjs', 'v2-compat-guard.js']) assert.ok(pack.includes("'" + f + "'"), f);
+  assert.match(main, /import \{ readV2PluginInput, configDefaultsFromSchema, engineErrorForV2 \} from '\.\/v2-manifest\.mjs'/);
+});

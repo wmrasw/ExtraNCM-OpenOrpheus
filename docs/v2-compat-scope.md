@@ -1,11 +1,12 @@
 # Open Orpheus v2 兼容适配 · Phase 0 范围与架构
 
-> 状态：Phase 0 设计草案（2026-12-27），实施目标 `0.2.0-alpha.1`。本文只定范围与接缝，不代表 v2 已可用。
+> 状态：Phase 0 完成（2026-12-27），M1 首个切片已实现并实机验证（[evidence](v2-m1-evidence.md)），实施目标 `0.2.0-alpha.1`。本文定范围与接缝；v2 尚未发布。
 > 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.21、v2 API 2.0。
 
 ## 结论
 
 - **不把主仓 `build/runtime.js` 直接注入 OO。** 采用 OO 原生的精简 v2 loader，继续走现有的 preload 桥（`__bnmCompatBridge`）；v1 路径保持原样。
+- **只在现有兼容层插件内加能力。** Open Orpheus 始终只安装 `com.wmrasw.extrancm-openorheus` 一个插件（一份 `metadata.json`、一个 main/preload realm）；v2 是同一插件的新 loader，不是第二个 OO 插件。
 - **v1 / v2 并行，不合流。** v1 扫描、`bootstrap-multi.js`、hijack、`window.__bnmCompat`、结果文件结构都不改；v2 使用独立的 manifest 记录、bootstrap 和 loaded 表。
 - **先做 `hello-v2` 最小闭环，再做 `theme-accent`。** 两者都不需要权限；在权限 host 服务（ticket / 路径约束 / 网络策略）完成前，带非空 `permissions` 的 v2 插件直接拒绝，不能假装放行。
 - **Windows-only。** 不做跨平台 fallback；可以直接用 Electron / Node API 与 Windows 路径习惯，不引入跨平台抽象。

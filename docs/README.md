@@ -1,5 +1,6 @@
 # 文档索引
 
+- [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)：Open Orpheus v2 M2 初切证据：ctx.theme + theme-accent（2026-12-27，未发布）
 - [v2-m1-evidence.md](v2-m1-evidence.md)：Open Orpheus v2 M1 首切证据：hello-v2 主页面加载（2026-12-27，未发布）
 - [v2-compat-scope.md](v2-compat-scope.md)：Open Orpheus v2 兼容适配 · Phase 0 范围与架构（2026-12-27，进行中）
 - [open-manager-hint-evidence.md](open-manager-hint-evidence.md)：OO 配置页「打开管理器」在 host 未运行时从 manager-link 找 launcher（2026-12-27）

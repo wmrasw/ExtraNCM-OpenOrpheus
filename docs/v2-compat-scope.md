@@ -1,6 +1,6 @@
 # Open Orpheus v2 兼容适配 · Phase 0 范围与架构
 
-> 状态：Phase 0 完成（2026-12-27），M1 首个切片已实现并实机验证（[evidence](v2-m1-evidence.md)），实施目标 `0.2.0-alpha.1`。本文定范围与接缝；v2 尚未发布。
+> 状态：Phase 0 完成（2026-12-27）；M1 首轮闭环见 [v2-m1-evidence.md](v2-m1-evidence.md)，M2 初切 ctx.theme/theme-accent 见 [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)。实施目标 `0.2.0-alpha.1`；v2 尚未发布。
 > 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.21、v2 API 2.0。
 
 ## 结论
@@ -79,8 +79,8 @@
 
 ### M2：theme-accent + config.schema 最小闭环
 
-- [ ] 移植 `ctx.theme`：`registerStyle/update/remove`、`isActive()`、`onOwnerChange(fn)`；托管 style 属性与清理；v2 theme slot 单例冲突按主仓规则处理。
-- [ ] `theme-accent` 默认浅色：强调色/背景/圆角/播放栏变量生效；`enabled:false` 移除根类与样式；disable/unload 清理无残留。
+- [x] 移植 `ctx.theme`：`registerStyle/update/remove`、`isActive()`、`onOwnerChange(fn)`；托管 style 属性与清理；v2 theme slot 单例冲突（v2 内）按主仓规则处理。
+- [x] `theme-accent` 默认浅色：强调色/背景/圆角/播放栏变量生效（实机截图）；use ctx.theme update/unload 清理在 VM 通过；`enabled:false` 与 v1 theme 冲突待验。
 - [ ] 配置：`config.schema` 默认值 + 至少一个内部可调的 config 写入路径，触发 `ctx.config` 更新与 `onConfigChange`；管理器中的 schema 表单可以后置。
 - [ ] v1 主题（例：MaterialYouTheme）不在新 theme 注册表中；与 v2 theme 同时存在时的冲突行为明确记录并测试。
 

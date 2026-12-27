@@ -87,7 +87,8 @@
 ### M3 及以后（先不展开）
 
 - ticket-bound v2 host 服务：`ctx.fs`（`plugin-data/<slug>` + 路径约束）、`ctx.http.fetch`（HTTPS 公网）、`ctx.local.fetch`、`ctx.secrets`、`ctx.hasPermission` 的 host 侧执行。
-- `ctx.events` / `ctx.ncm` / `ctx.pages` / `ctx.layers`：先在 OO 验证对应 DOM/store/AudioPlayer 结构，不在 M1/M2 假定它们与官方一致。
+- [x] 初版 `ctx.events` / `ctx.ncm`：用 OO 既有 v1 ncm snapshot helpers 500ms 轮询；见 [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)。
+- [ ] `ctx.pages` / `ctx.layers`：仍需在 OO 验证对应 DOM/store 结构。
 - `ctx.audio.openFFT` / `ctx.host.overlay` / `ctx.process.spawn` / `ctx.market` / `ctx.library` / `config.page` / `client.hijack` 等。
 
 ## 5. 验证矩阵

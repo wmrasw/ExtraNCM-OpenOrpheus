@@ -23,6 +23,65 @@
   function readDisabled() { var v = loadJson(DISABLED_KEY, []); return Array.isArray(v) ? v.map(String) : []; }
   function writeDisabled(list) { saveJson(DISABLED_KEY, Array.from(new Set(list))); }
   function errText(e) { return String(e && e.stack || e && e.message || e); }
+  // v2 ctx.events over OO v1 ncm helpers (500ms polling; same event names/payload shapes as main).
+  var playbackEventListeners = new Map();
+  var playbackEventTimer = null;
+  var playbackEventLastSong = null;
+  var playbackEventLastState = null;
+  var playbackEventLastProgress = '';
+  function eventStateName(value) { return value === 2 ? 'playing' : value === 1 ? 'paused' : value === -1 ? 'ended' : value === 0 ? 'stopped' : 'unknown'; }
+  function emitPlaybackEvent(type, payload) {
+    var set = playbackEventListeners.get(type); if (!set) return;
+    Array.from(set).forEach(function (fn) { try { fn(payload); } catch (e) { try { console.warn('playback event handler failed', type, e); } catch (e2) {} } });
+  }
+  function playbackEventTick() {
+    if (!playbackEventListeners.size) return;
+    try {
+      var ncm = window.betterncm && window.betterncm.ncm;
+      if (!ncm) return;
+      if (playbackEventListeners.has('song-changed') && typeof ncm.getPlayingSong === 'function') {
+        var song = ncm.getPlayingSong();
+        var sid = song && song.data && song.data.id != null ? String(song.data.id) : '';
+        if (sid !== playbackEventLastSong) { playbackEventLastSong = sid; emitPlaybackEvent('song-changed', song); }
+      }
+      if (playbackEventListeners.has('playback-state') && typeof ncm.getPlaybackState === 'function') {
+        var st = ncm.getPlaybackState() || {};
+        var ps = st.playingState == null ? null : Number(st.playingState);
+        if (ps !== playbackEventLastState) { playbackEventLastState = ps; emitPlaybackEvent('playback-state', { state: eventStateName(ps), playingState: ps }); }
+      }
+      if (playbackEventListeners.has('progress') && typeof ncm.getPlayingProgress === 'function') {
+        var pg = ncm.getPlayingProgress();
+        if (pg) {
+          var pos = Number(pg.position != null ? pg.position : pg.current); if (!isFinite(pos)) pos = 0;
+          var key = String(pg.playId || '') + ':' + String(pos);
+          if (key !== playbackEventLastProgress) {
+            playbackEventLastProgress = key;
+            emitPlaybackEvent('progress', { position: pos, duration: Number(pg.duration) || 0, ratio: Number(pg.ratio) || 0, playId: pg.playId || null });
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  function ensurePlaybackEventTimer() {
+    if (playbackEventTimer) return;
+    playbackEventTimer = setInterval(playbackEventTick, 500);
+    playbackEventTick();
+  }
+  function maybeStopPlaybackEventTimer() {
+    if (playbackEventListeners.size || !playbackEventTimer) return;
+    clearInterval(playbackEventTimer); playbackEventTimer = null;
+  }
+  function addPlaybackEvent(type, fn) {
+    type = String(type || '');
+    if (['song-changed', 'playback-state', 'progress'].indexOf(type) < 0) throw new Error('未知播放事件: ' + type);
+    if (typeof fn !== 'function') throw new Error('事件回调必须是函数');
+    var set = playbackEventListeners.get(type); if (!set) { set = new Set(); playbackEventListeners.set(type, set); }
+    set.add(fn);
+    ensurePlaybackEventTimer();
+    playbackEventTick();
+    var off = function () { var s = playbackEventListeners.get(type); if (s) { s.delete(fn); if (!s.size) playbackEventListeners.delete(type); } maybeStopPlaybackEventTimer(); };
+    return off;
+  }
 
   var out = window.__EXTRANCM_V2_RESULTS__ = {
     pagePath: String(location.pathname || ''), pageTarget: 'main',
@@ -105,6 +164,14 @@
       remove: function (key) { var s = loadJson(STORAGE_PREFIX + p.slug, {}); delete s[key]; return saveJson(STORAGE_PREFIX + p.slug, s); }
     };
     ctx.hasPermission = function (perm) { return Promise.resolve((ctx.manifest.permissions || []).indexOf(String(perm)) >= 0); };
+    ctx.ncm = (window.betterncm && window.betterncm.ncm) || null;
+    ctx.services = (window.betterncm && window.betterncm.services) || null;
+    var eventOffs = [];
+    ctx.events = {
+      on: function (type, fn) { var off = addPlaybackEvent(type, fn); eventOffs.push(off); return off; },
+      once: function (type, fn) { var off; off = ctx.events.on(type, function (payload) { try { off(); } catch (e) {} fn(payload); }); return off; }
+    };
+    hooks.unload.push(function () { while (eventOffs.length) { try { eventOffs.pop()(); } catch (e) {} } });
     ctx.__hooks = hooks;
     if (hasThemeSlot(ctx)) installThemeApi(ctx, function (fn) { if (typeof fn === 'function') hooks.unload.push(fn); });
     return ctx;

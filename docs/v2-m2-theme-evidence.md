@@ -3,7 +3,7 @@
 - 仍在同一个 `com.wmrasw.extrancm-openorheus` 插件内；v1 loader 不变。
 - `bootstrap-v2.js` 移植主仓 1.1.21 `src/page/runtime/theme.js`：`ctx.theme.registerStyle/update/remove`、`isActive`、`owner`、`onOwnerChange`；`<style data-extrancm-theme-style ...>` 托管、owner 通知、`ctx.dispose`/unload 清理。
 - 仅 `slots: ["theme"]` 的 v2 插件获得 `ctx.theme`；同轮加载第二个 v2 theme 时先 unload 前一个（v2 内单 theme 槽位；v1 主题不参与此注册表）。
-- 自动测试：`test/v2-theme.test.mjs` 3 条（registerStyle/update/owner/unload 清理；非 theme 插件无 ctx.theme；第二个 theme unload 第一个）。adapter **61 pass**。
+- 自动测试：`test/v2-theme.test.mjs` 3 条（registerStyle/update/owner/unload 清理；非 theme 插件无 ctx.theme；第二个 theme unload 第一个）。adapter **63 pass**。
 
 ## 实机 OO 0.22.4
 

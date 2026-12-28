@@ -9,7 +9,7 @@
 - [x] 移植 main 1.1.32 的 `ctx.menu`：onOpen(menu) hide/update/addAfter/addBefore/append/prepend、iconColor CSS↔AABBGGRR、setIconColor、onClick（追加 pc-new winhelper.onmenuclick，不覆盖 websdk）；不渲染 HTML、默认透传、卸载清理。
 - [x] adapter **99 pass** / main **307 pass**；OO bootstrap VM 覆盖；main 官方 3.1.44 真机 add/hide/icon color/onClick 验证。
 - [x] 资产：`extrancm-openorheus-0.2.0-alpha.8.zip` — 136,699 B / 41 files / sha256 `4946c5f2327967fdd61fb933f51ec74ce9dcafaa432be062587abaf75ec96536`。
-- [ ] 已发布 GitHub pre-release：待填。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.8（tag `v0.2.0-alpha.8` → 6df6bd9；zip 136,699 B / 41 files，sha256 4946c5f2…，发布于 2026-12-28T13:28:54Z）。
 
 ## Alpha 0.2.0-alpha.7（2026-12-28：overlay 位置记忆 opt-in）
 

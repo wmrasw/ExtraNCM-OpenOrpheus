@@ -5,7 +5,7 @@
 - [x] 移植 main ctx.menu：onOpen hide/update/addAfter、iconColor、setIconColor、pc-new onClick；payload-only，不自绘。
 - [x] adapter **99 pass** / main **307 pass**；OO bootstrap VM；main 官方 3.1.44 实机。
 - [x] 资产：extrancm-openorheus-0.2.0-alpha.8.zip（136,699 B / 41 files / sha256 4946c5f2…）。
-- [ ] 已发布 GitHub pre-release：待填。
+- [x] 已发布 GitHub pre-release：`v0.2.0-alpha.8` → 6df6bd9，发布于 2026-12-28T13:28:54Z；见 [release notes](release-notes-0.2.0-alpha.8.md)。
 
 ## Alpha 0.2.0-alpha.7（2026-12-28：overlay 位置记忆 opt-in）
 

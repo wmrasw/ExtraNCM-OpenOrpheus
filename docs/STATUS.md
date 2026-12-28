@@ -9,7 +9,7 @@
 - [x] `onClick(info).appMode` 更正（原 hotkey）；early `channel.call` hook 让 v1 theme wrapper 在外；OO 0.22.4 真机（alpha.8 同核心）歌曲/托盘菜单 add/hide/onClick 通过。
 - [x] adapter **99 pass** / main **308 pass**；OO bootstrap VM 覆盖。
 - [x] 资产：`extrancm-openorheus-0.2.0-alpha.9.zip` — 136,940 B / 41 files / sha256 `0191fc614b7a05d170aa0ca8da7f9ae418731e3d57dd2deae28ecb630b34a444`。
-- [ ] 已发布 GitHub pre-release：待填。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.9（tag `v0.2.0-alpha.9` → 40658cd；zip 136,940 B / 41 files，sha256 0191fc61…，发布于 2026-12-28T14:27:59Z）。
 
 ## Alpha 0.2.0-alpha.8（2026-12-28：v2 ctx.menu payload-only 原生右键菜单）
 

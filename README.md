@@ -2,16 +2,16 @@
 
 # ExtraNCM-OpenOrpheus
 
-**Open Orpheus 上的 ExtraNCM 兼容层（v1 + v2）— 0.2.0**
+**Open Orpheus 上的 ExtraNCM 兼容层（v1 + v2）— 0.2.1**
 
-独立兼容层仓 · [0.2.0 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0) · 不进入 ExtraNCM 1.x 主线
+独立兼容层仓 · [0.2.1 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.1) · 不进入 ExtraNCM 1.x 主线
 
 [主仓库](https://github.com/wmrasw/ExtraNCM) · [文档索引](docs/README.md)
 
 </div>
 
 > [!IMPORTANT]
-> 这是主仓库 ExtraNCM 的独立兼容层仓，不是网易云音乐官方客户端版 ExtraNCM 的发行物。**0.2.0 是首个非预发布版本**：支持范围限定 Open Orpheus 0.22.3/0.22.4、Windows x64、payload 3.1.44.205670；不承诺 1.x 全量 BetterNCM 兼容。安装、更新与插件市场走 ExtraNCM 主管理器的 Open Orpheus 模式（本仓不单独发 installer）。
+> 这是主仓库 ExtraNCM 的独立兼容层仓，不是网易云音乐官方客户端版 ExtraNCM 的发行物。**0.2.0 是首个非预发布版本，当前 0.2.1 为维护补丁**：支持范围限定 Open Orpheus 0.22.3/0.22.4、Windows x64、payload 3.1.44.205670；不承诺 1.x 全量 BetterNCM 兼容。安装、更新与插件市场走 ExtraNCM 主管理器的 Open Orpheus 模式（本仓不单独发 installer）。
 
 ## 这是什么
 
@@ -21,20 +21,20 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | **0.2.0**（2026-12-28，首个非预发布；v2 兼容基线 ExtraNCM 1.1.34） |
+| 阶段 | **0.2.1**（2026-12-29 维护补丁；0.2.0 首个非预发布；v2 兼容基线 ExtraNCM 1.1.34） |
 | v2 兼容 | v2 loader / ctx.theme / ctx.menu / config.schema / config.page / ctx.assets.url / events+ncm / 权限 host / secrets / pages+layers / overlay / process（限定支持） |
 | 目标宿主 | Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
-| 可安装产物 | `dist/extrancm-openorheus-0.2.0.zip`（`npm run pack`；有 sha256 + manifest）；dev 脚本仍保留 |
+| 可安装产物 | `dist/extrancm-openorheus-0.2.1.zip`（`npm run pack`；有 sha256 + manifest）；dev 脚本仍保留 |
 | 安装/更新 | ExtraNCM 主管理器 → 设置 → 管理模式「Open Orpheus」→「兼容层」页：本地 zip 或 GitHub release 检查更新；OO 插件市场/插件页复用主管理器。本仓不单独发 installer |
-| 支持承诺 | 0.2.0 限定支持：OO 0.22.3/0.22.4 + Windows x64 + payload 3.1.44.205670；范围与已知边界见 [docs/scope.md](docs/scope.md)，不是 1.x 全量承诺 |
+| 支持承诺 | 0.2.x 限定支持：OO 0.22.3/0.22.4 + Windows x64 + payload 3.1.44.205670；范围与已知边界见 [docs/scope.md](docs/scope.md)，不是 1.x 全量承诺 |
 
 ## 安装 / 更新
 
 在 ExtraNCM 主管理器里：设置 → 管理模式「Open Orpheus」→「兼容层」页。
 
 - 点「检查更新」只会查询最新 release，不会开始安装；
-- 未安装时用「安装最新版本 v0.2.0」；已有旧版时用「更新到 v0.2.0」；也可用「从本地 ZIP 安装…」选择 zip；
+- 未安装时用「安装最新版本 v0.2.1」；已有旧版时用「更新到 v0.2.1」；也可用「从本地 ZIP 安装…」选择 zip；
 - 安装/更新/卸载后需完整退出并重启 Open Orpheus；
 - 手动解压 zip 的备选方式会绕过主管理器校验，只在管理器不可用时使用。
 
@@ -47,10 +47,10 @@ v1 插件可读取只读快照 `betterncm.env`：
 ```js
 {
   framework: 'extrancm',
-  frameworkVersion: '0.2.0', // 本仓适配层版本
+  frameworkVersion: '0.2.1', // 本仓适配层版本
   host: 'open-orpheus',
   hostVersion: '0.22.4',
-  adapterVersion: '0.2.0'
+  adapterVersion: '0.2.1'
 }
 ```
 
@@ -78,6 +78,7 @@ v1 插件可读取只读快照 `betterncm.env`：
 
 ## 版本记录
 
+- **0.2.1（2026-12-29，维护补丁）**：同步 main 1.1.35 的 `ctx.menu.setIconColor(null)` 清除修复；非 alpha metadata 描述/文档整理；详见 [0.2.1 release notes](docs/release-notes-0.2.1.md)。
 - **0.2.0（2026-12-28，首个非预发布）**：v2 `engines.extrancm` 兼容基线 1.1.25 → **1.1.34**（含 ctx.menu / overlay / 1.1.32–1.1.34 收口）；自 0.2.0-alpha.1 起的全部 v2 能力汇入本版。详见 [0.2.0 release notes](docs/release-notes-0.2.0.md)。
 - 0.1.0-alpha.1 – 0.1.0-alpha.18、0.2.0-alpha.1 – 0.2.0-alpha.10 的历史发布说明、验收与证据在内部归档（不随仓库发布）；已发布 tag 与资产仍见 [Releases](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases)。
 
@@ -86,7 +87,7 @@ v1 插件可读取只读快照 `betterncm.env`：
 - Hijack 依赖 startup reload + `webpackJsonp.push` accessor + 当前 payload，版本变化可能失效；
 - 本仓不单独构建 installer / 市场 / 自动更新器；这些由主 ExtraNCM 管理器提供：安装器可选 Open Orpheus 宿主，设置 → 管理模式「Open Orpheus」→「兼容层」页支持本地 zip 与 GitHub release 检查更新，插件/市场页复用。Open Orpheus 只在启动时扫描插件，安装/更新后需完整重启；无 dry-run/回滚；完整 v1 hijacks 规则未实现；
 - `wrap-export` 未做；RNP core 规则无匹配；`onProcessLyrics` 未触发；1057px 宽下 RNP 版面裁切；
-- 0.2.0 验收是已有 profile 的覆盖升级；全新 OS profile 的安装/卸载全流程未做（见 [docs/scope.md](docs/scope.md) 验收项）；
+- 0.2.0 验收是已有 profile 的覆盖升级；0.2.1 沿用同基线、未重做完整验收；全新 OS profile 的安装/卸载全流程未做（见 [docs/scope.md](docs/scope.md) 验收项）；
 - 已知旧错：TinyNCM `skin.ls.css` 404；MaterialYou / RNP 跨域 `getImageData` 已通过封面 CORS 适配修复（2026-12-19；2026-12-20 扩到 RNP `.n-single .cdimg img`，修复歌词颜色与进度条）；
 - 启用时先 reload 已加载主页面、再等 preload bridge 就绪后注入；停用时清 listener/timer 并 reload 主页面（已实测）；已注入后的 reload 会重新走 hijack 启动 reload；
 - 无官方关系：与 NetEase、Open Orpheus、BetterNCM/chromatic 均无隶属或背书。
@@ -94,8 +95,8 @@ v1 插件可读取只读快照 `betterncm.env`：
 ## 仓库结构
 
 ```
-plugin/    兼容层运行时源码（0.2.0 zip 的唯一内容来源）
-docs/      公开文档（安装、范围、v2 范围、0.2.0 发布说明）
+plugin/    兼容层运行时源码（0.2.1 zip 的唯一内容来源）
+docs/      公开文档（安装、范围、v2 范围、发布说明）
 scripts/   check / check:links / install-dev / pack
 test/      node --test 单测
 .github/   CI

@@ -1,6 +1,6 @@
 # Open Orpheus v2 兼容适配 · Phase 0 范围与架构
 
-> **历史文档（Phase 0，2026-12-27）**：以下范围、阻塞项与 M1 边界是 v2 首切前的原始判断，**不是 0.2.0 的现行状态**。M1–M3 后续已落地（hello-v2 / ctx.theme / config.schema / config.page / events+ncm / pages+layers / ctx.menu / overlay / process / 权限 host 等）；现行支持范围以 [scope.md](scope.md) 为准，逐项证据在内部归档（`v2-*-evidence.md`）。本文保留设计理由，并就地标注已解决项。
+> **历史文档（Phase 0，2026-12-27）**：以下范围、阻塞项与 M1 边界是 v2 首切前的原始判断，**不是当前 0.2.x 的现行状态**。M1–M3 后续已落地（hello-v2 / ctx.theme / config.schema / config.page / events+ncm / pages+layers / ctx.menu / overlay / process / 权限 host 等）；现行支持范围以 [scope.md](scope.md) 为准，逐项证据在内部归档（`v2-*-evidence.md`）。本文保留设计理由，并就地标注已解决项。
 > 现行发布 `0.2.0`；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
 > 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.34、v2 API 2.0。
 

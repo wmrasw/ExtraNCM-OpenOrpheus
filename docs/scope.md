@@ -1,6 +1,6 @@
-# 0.2.0 支持范围
+# 0.2.x 支持范围（当前 0.2.1）
 
-目标：一个**可安装、可禁用、可回退**的 Open Orpheus 兼容层 0.2.0（首个非预发布），而不是全量 BetterNCM 承诺。
+目标：一个**可安装、可禁用、可回退**的 Open Orpheus 兼容层 0.2.x（0.2.0 首个非预发布；0.2.1 为维护补丁），而不是全量 BetterNCM 承诺。
 
 > 安装、更新与插件市场走 ExtraNCM 主管理器的 Open Orpheus 模式：安装器可选 Open Orpheus 宿主；设置 → 管理模式 →「兼容层」页支持本地 zip / GitHub release 更新；OO 插件页与市场复用主管理器。本仓只发布兼容层 zip。
 
@@ -8,8 +8,8 @@
 
 - Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64；
 - 外部 main-realm 插件（现有 `plugin/` 基线）；
-- 0.2.0 最新验收的 v1 插件子集（loaded5）：MaterialYouTheme 1.0.4、RefinedNowPlayingNext 3.0.2、TinyNCM 1.0.3、advanced-playbar 1.3.0、ncm-comment-filter 0.2.5；
-  - 更早 M1/alpha 阶段还加载过 BGEnhanced 0.3.8、daily-recommend-history-30 2.2.1（曾 loaded6）；它们不在 0.2.0 最新验收中，只作历史 PoC 证据，不是 0.2.0 验收承诺；
+- 0.2.x 最新验收的 v1 插件子集（loaded5）：MaterialYouTheme 1.0.4、RefinedNowPlayingNext 3.0.2、TinyNCM 1.0.3、advanced-playbar 1.3.0、ncm-comment-filter 0.2.5；
+  - 更早 M1/alpha 阶段还加载过 BGEnhanced 0.3.8、daily-recommend-history-30 2.2.1（曾 loaded6）；它们不在 0.2.x 最新验收中，只作历史 PoC 证据，不是 0.2.0 验收承诺；
 - RefinedNowPlayingNext 3.0.2：只有在未启用 AppleNowPlaying 时（实测冲突；两者 manifest 未声明对方，按主仓模型不由框架兜底）；
 - 主管理器提供的兼容层安装/更新/卸载、v1/v2 插件启停/配置与 OO 插件市场；版本守卫、可回退开关；
 - v2 `engines.extrancm` 兼容基线 **1.1.34**（含 ctx.menu / overlay / 1.1.32–1.1.34 收口）；
@@ -23,7 +23,7 @@
 - 自动冲突裁决/强制互斥；框架只透传作者 `incompatibleWith` 声明（不阻止启用/禁用）；
 - 改动客户端/宿主本体、绕过签名/DRM/会员。
 
-## 0.2.0 验收
+## 0.2.x 验收（0.2.0 基线，0.2.1 沿用）
 
 - [ ] 干净 profile 下按文档安装、启用、禁用、卸载后无残留 —— **未完成**：0.2.0 验收是已有 profile 上 0.2.0-alpha.10 → 0.2.0 覆盖升级，全新 OS profile 未做；
 - [x] 不匹配的 Open Orpheus/payload 被拒绝且不会破坏宿主；

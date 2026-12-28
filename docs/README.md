@@ -2,10 +2,11 @@
 
 公开文档（随仓库）：
 
-- [install.md](install.md)：0.2.0 安装、更新、卸载与 dev 脚本；
-- [scope.md](scope.md)：0.2.0 支持范围与验收项；
+- [release-notes-0.2.1.md](release-notes-0.2.1.md)：0.2.1 维护补丁（iconColor:null 修复、非 alpha metadata、文档整理）；
+- [install.md](install.md)：0.2.x 安装、更新、卸载与 dev 脚本；
+- [scope.md](scope.md)：0.2.x 支持范围与验收项；
 - [v2-compat-scope.md](v2-compat-scope.md)：v2 兼容适配的 Phase 0 范围与架构（历史决定 + 后续落地注记）；
-- [release-notes-0.2.0.md](release-notes-0.2.0.md)：0.2.0 发布说明；
+- [release-notes-0.2.0.md](release-notes-0.2.0.md)：0.2.0（首个非预发布）发布说明；
 - [../README.md](../README.md)：项目总览；
 - [../CONTRIBUTING.md](../CONTRIBUTING.md)：贡献指南；
 - [../AGENTS.md](../AGENTS.md)：仓库操作指引。

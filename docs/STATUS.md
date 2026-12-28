@@ -11,6 +11,7 @@
 - [x] overlay-board 示例（歌词条+控制条双窗口）在 OO 0.22.4 经真实 DOM 按钮 next/through/close 验证；`alpha-results-v2` loaded。
 - adapter **95 pass** / main **299 pass**；详见 [release notes](release-notes-0.2.0-alpha.5.md) 与 main [overlay-board-dogfood-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-board-dogfood-2026-12-28.md)。
 - 资产：`extrancm-openorheus-0.2.0-alpha.5.zip` — 130,770 B / 40 files / sha256 `9a354c58236c4715c7b1d57064e2049a7c04548348adeea3e790a87c66409786`。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.5（tag `v0.2.0-alpha.5` → e9b8953；zip 130,770 B / 40 files，sha256 9a354c58…，发布于 2026-12-28T06:16:35Z）。
 
 ## Alpha 0.2.0-alpha.4（2026-12-28：overlay 生命周期 + 多窗口）
 

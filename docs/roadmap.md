@@ -5,6 +5,7 @@
 - [x] `V2_EXTRA_BASELINE` 1.1.21→1.1.25；overlay-board 示例在 OO 通过真实 DOM 按钮验证。
 - [x] adapter 95 pass / main 299 pass。
 - [x] 资产：extrancm-openorheus-0.2.0-alpha.5.zip（130,770 B / 40 files / sha256 9a354c58…）。
+- [x] 已发布 GitHub pre-release：`v0.2.0-alpha.5` → e9b8953，发布于 2026-12-28T06:16:35Z；见 [release notes](release-notes-0.2.0-alpha.5.md)。
 
 ## Alpha 0.2.0-alpha.4（2026-12-28：overlay 生命周期 + 多窗口）
 

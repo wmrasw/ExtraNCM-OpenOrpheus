@@ -2,7 +2,14 @@
 
 更新：2026-12-28
 
-> 当前：0.2.0-alpha.6 发布（2026-12-28：overlay partial setBounds 150% 漂移修复、拖动 hardening；详见 [release notes](release-notes-0.2.0-alpha.6.md)）。0.2.0-alpha.5 是 v2 兼容基线 1.1.25、overlay-board 示例。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+> 当前：0.2.0-alpha.7 发布（2026-12-28：overlay 位置记忆 rememberPosition 显式 opt-in（ctx.storage，仅 x/y）；详见 [release notes](release-notes-0.2.0-alpha.7.md)）。0.2.0-alpha.6 是 overlay partial setBounds 150% 漂移修复、拖动 hardening。0.2.0-alpha.5 是 v2 兼容基线 1.1.25、overlay-board 示例。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+
+## Alpha 0.2.0-alpha.7（2026-12-28：overlay 位置记忆 opt-in）
+
+- [x] 2026-12-28 bootstrap-v2 showPage 支持 `rememberPosition: true | string`：true 按 page key、字符串自定义 key；从 `ctx.storage` 的 `__extrancm.overlayPositions` 恢复上次 x/y，setBounds/showPage 后回写；不传则每次按请求位置显示（不读不写）。
+- [x] adapter **97 pass** / main **302 pass**；OO bootstrap 行为测试通过；main 官方客户端实机拖动 + reload 记忆 + 越界（99999/-9999 → 1287,0）钳制通过。
+- [x] 资产：`extrancm-openorheus-0.2.0-alpha.7.zip` — 131,417 B / 40 files / sha256 `cf336904e4d06733ddb6eb8a5ed14460f887a7c51a7daae5b98f55e75cdbd50b`。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.7（tag `v0.2.0-alpha.7` → 待填；发布于 待填）。
 
 ## Alpha 0.2.0-alpha.6（2026-12-28：overlay partial setBounds 150% 漂移修复）
 

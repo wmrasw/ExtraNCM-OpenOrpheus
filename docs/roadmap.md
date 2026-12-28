@@ -1,5 +1,12 @@
 # 路线：从 scaffold 到 alpha
 
+## Alpha 0.2.0-alpha.7（2026-12-28：overlay 位置记忆 opt-in）
+
+- [x] bootstrap-v2 `rememberPosition`（true|string）经 ctx.storage 记忆 x/y；默认不记忆。
+- [x] adapter **97 pass** / main **302 pass**；main 官方 helper 实机：拖动 → host reload 恢复，越界被钳制。
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.7.zip（131,417 B / 40 files / sha256 cf336904…）。
+- [ ] 已发布 GitHub pre-release：待填。
+
 ## Alpha 0.2.0-alpha.6（2026-12-28：overlay partial setBounds 漂移修复）
 
 - [x] `v2-overlay.setBounds` partial x/y 用 `cur.bounds`（上次请求 DIP）作基准，修复 150% 缩放下连续拖动窗口逐次放大；regression test。

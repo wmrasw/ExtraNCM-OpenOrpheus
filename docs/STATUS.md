@@ -11,6 +11,7 @@
 - [x] 2026-12-28 overlay 多窗口：同 owner 最多 4 个 page 窗口，handle 带 `id`，message/lifecycle 与窗口方法逐窗口隔离；只关单个窗口时保留 owner，最后一个关闭才释放；page 与 legacy `showText` 互斥。
 - adapter **95 pass** / main **297 pass**；OO 0.22.4 两窗口实机 + helper 直连多窗口验证；见 [overlay-lifecycle-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-lifecycle-2026-12-28.md)、[overlay-multiwindow-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-multiwindow-2026-12-28.md)。
 - 资产：`extrancm-openorheus-0.2.0-alpha.4.zip` — 130,768 B / 40 files / sha256 `32ae518d1d9228d4659e9ddda22eb411ce1e922bc39031bd9ffe9bd6bd3788df`。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.4（tag `v0.2.0-alpha.4` → dc2fb64；zip 130,768 B / 40 files，sha256 32ae518d…，发布于 2026-12-28T05:05:40Z）。
 
 ## Alpha 0.2.0-alpha.3（2026-12-28：HTML overlay + page↔host 消息 + 跨宿主一致 + process.spawn）
 

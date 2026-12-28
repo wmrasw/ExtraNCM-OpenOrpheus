@@ -6,6 +6,7 @@
 - [x] overlay 多窗口：同 owner 最多 4 个 page 窗口（id 隔离），只关一个窗口保留 owner，最后关闭才释放。
 - [x] adapter 95 pass / main 297 pass；OO 0.22.4 两窗口实机 + helper 直连验证。
 - [x] 资产：extrancm-openorheus-0.2.0-alpha.4.zip（130,768 B / 40 files / sha256 32ae518d…）。
+- [x] 已发布 GitHub pre-release：`v0.2.0-alpha.4` → dc2fb64，发布于 2026-12-28T05:05:40Z；见 [release notes](release-notes-0.2.0-alpha.4.md)。
 
 ## Alpha 0.2.0-alpha.3（2026-12-28）
 

@@ -1,5 +1,12 @@
 # 路线：从 scaffold 到 alpha
 
+## Alpha 0.2.0-alpha.6（2026-12-28：overlay partial setBounds 漂移修复）
+
+- [x] `v2-overlay.setBounds` partial x/y 用 `cur.bounds`（上次请求 DIP）作基准，修复 150% 缩放下连续拖动窗口逐次放大；regression test。
+- [x] adapter **96 pass** / main **299 pass**；OO 0.22.4 真实 OS 拖动尺寸保持 420×92。
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.6.zip（130,901 B / 40 files / sha256 3d0648ed…）。
+- [ ] 已发布 GitHub pre-release：待填。
+
 ## Alpha 0.2.0-alpha.5（2026-12-28：v2 兼容基线 1.1.25）
 
 - [x] `V2_EXTRA_BASELINE` 1.1.21→1.1.25；overlay-board 示例在 OO 通过真实 DOM 按钮验证。

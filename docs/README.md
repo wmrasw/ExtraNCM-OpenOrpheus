@@ -1,5 +1,6 @@
 # 文档索引
 
+- [release-notes-0.2.0-alpha.6.md](release-notes-0.2.0-alpha.6.md)：0.2.0-alpha.6 — overlay partial setBounds 150% 漂移修复、拖动 hardening
 - [release-notes-0.2.0-alpha.5.md](release-notes-0.2.0-alpha.5.md)：0.2.0-alpha.5 — v2 engines.extrancm 基线 1.1.25、overlay-board 示例
 - [release-notes-0.2.0-alpha.4.md](release-notes-0.2.0-alpha.4.md)：0.2.0-alpha.4 — overlay 生命周期、多窗口
 - [release-notes-0.2.0-alpha.3.md](release-notes-0.2.0-alpha.3.md)：0.2.0-alpha.3 — HTML overlay、page↔host 消息、跨宿主一致

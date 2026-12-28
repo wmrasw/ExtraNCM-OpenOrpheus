@@ -1,6 +1,6 @@
 # Open Orpheus v2 兼容适配 · Phase 0 范围与架构
 
-> 状态：Phase 0 完成（2026-12-27）；M1 首轮闭环见 [v2-m1-evidence.md](v2-m1-evidence.md)，M2 初切 ctx.theme/theme-accent 见 [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)。现行发布 `0.2.0-alpha.5`；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
+> 状态：Phase 0 完成（2026-12-27）；M1 首轮闭环见 [v2-m1-evidence.md](v2-m1-evidence.md)，M2 初切 ctx.theme/theme-accent 见 [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)。现行发布 `0.2.0-alpha.6`；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
 > 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.25、v2 API 2.0。
 
 ## 结论

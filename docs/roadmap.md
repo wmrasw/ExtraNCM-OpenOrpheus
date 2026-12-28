@@ -1,5 +1,12 @@
 # 路线：从 scaffold 到 alpha
 
+## Alpha 0.2.0-alpha.10（2026-12-28：ctx.menu 回归修复）
+
+- [x] channel.call 原调用抛错单调用；channel 对象替换 rehook；主仓 1.1.34 回归（smoke17/17, P0 10/10）。
+- [x] adapter **99 pass** / main **309 pass**。
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.10.zip（137,216 B / 41 files / sha256 3a1ccac2…）。
+- [ ] 已发布 GitHub pre-release：待填。
+
 ## Alpha 0.2.0-alpha.9（2026-12-28：ctx.menu 收口）
 
 - [x] onClick.info.appMode 更正；early channel.call hook 修复与 v1 theme 顺序；OO 真机歌曲/托盘 ctx.menu。

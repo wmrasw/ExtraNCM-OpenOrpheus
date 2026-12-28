@@ -2,7 +2,14 @@
 
 更新：2026-12-28
 
-> 当前：0.2.0-alpha.9 发布（2026-12-28：ctx.menu 收口——onClick.info.appMode 更正、early channel.call 与 v1 主题顺序；详见 [release notes](release-notes-0.2.0-alpha.9.md)）。0.2.0-alpha.8 是 2026-12-28：v2 ctx.menu payload-only 原生右键菜单改写（onOpen hide/update/add、iconColor、setIconColor、pc-new onClick）；详见 [release notes](release-notes-0.2.0-alpha.8.md)。0.2.0-alpha.7 是 2026-12-28：overlay 位置记忆 rememberPosition 显式 opt-in（ctx.storage，仅 x/y）；详见 [release notes](release-notes-0.2.0-alpha.7.md)。0.2.0-alpha.6 是 overlay partial setBounds 150% 漂移修复、拖动 hardening。0.2.0-alpha.5 是 v2 兼容基线 1.1.25、overlay-board 示例。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+> 当前：0.2.0-alpha.10 发布（2026-12-28：ctx.menu 回归修复——原调用抛错不双调、channel 对象替换 rehook；详见 [release notes](release-notes-0.2.0-alpha.10.md)）。0.2.0-alpha.9 是 2026-12-28：ctx.menu 收口——onClick.info.appMode 更正、early channel.call 与 v1 主题顺序；详见 [release notes](release-notes-0.2.0-alpha.9.md)。0.2.0-alpha.8 是 2026-12-28：v2 ctx.menu payload-only 原生右键菜单改写（onOpen hide/update/add、iconColor、setIconColor、pc-new onClick）；详见 [release notes](release-notes-0.2.0-alpha.8.md)。0.2.0-alpha.7 是 2026-12-28：overlay 位置记忆 rememberPosition 显式 opt-in（ctx.storage，仅 x/y）；详见 [release notes](release-notes-0.2.0-alpha.7.md)。0.2.0-alpha.6 是 overlay partial setBounds 150% 漂移修复、拖动 hardening。0.2.0-alpha.5 是 v2 兼容基线 1.1.25、overlay-board 示例。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+
+## Alpha 0.2.0-alpha.10（2026-12-28：ctx.menu 回归修复）
+
+- [x] 同步 main 1.1.34：channel.call 原调用同步抛错不再重复；window.channel 对象替换后 rehook；新增回归测试。
+- [x] adapter **99 pass** / main **309 pass**；main 官方 smoke 17/17 / P0 10/10。
+- [x] 资产：`extrancm-openorheus-0.2.0-alpha.10.zip` — 137,216 B / 41 files / sha256 `3a1ccac2f54433ae6fd72e01d31a536c19b1884f0cfdbd84d1aebe44ce7942c8`。
+- [ ] 已发布 GitHub pre-release：待填。
 
 ## Alpha 0.2.0-alpha.9（2026-12-28：ctx.menu 收口）
 

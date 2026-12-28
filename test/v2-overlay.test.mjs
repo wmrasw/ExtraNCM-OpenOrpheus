@@ -224,3 +224,18 @@ test('v2 overlay: bootstrap multiple handles send their own id and filter callba
   assert.ok(acts.some((a) => a[0] === 'setBounds' && a[1] === 'w-multi-2'));
   assert.ok(acts.some((a) => a[0] === 'hide' && a[1] === 'w-multi-1'));
 });
+
+test('v2 overlay: repeated partial setBounds keeps DIP size stable even if win.getBounds drifts', async () => {
+  FakeWindow.instances = [];
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs' });
+  await svc.showPage('probe', 'http://127.0.0.1:1/x.html', 'x.html', { width: 500, height: 110 });
+  const w = FakeWindow.instances[0];
+  assert.equal(w.bounds.width, 500); assert.equal(w.bounds.height, 110);
+  // Windows 150% Electron can report a drifted getBounds after a move; partial x/y setBounds must not grow from it.
+  w.bounds = { ...w.bounds, width: w.bounds.width + 2, height: w.bounds.height + 4 };
+  const s = svc.setBounds('probe', { x: 120, y: 130 });
+  assert.equal(s.width, 500); assert.equal(s.height, 110);
+  assert.equal(w.bounds.x, 120); assert.equal(w.bounds.y, 130);
+  assert.equal(w.bounds.width, 500); assert.equal(w.bounds.height, 110);
+  svc.close('probe');
+});

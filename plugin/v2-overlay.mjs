@@ -211,7 +211,11 @@ export function createV2OverlayService(options = {}) {
     if (r.clickThrough != null) setClickThrough(cur.slug, r.clickThrough === true, cur.id);
   }
   function setBounds(slug, input, id) {
-    const cur = resolveWindow(slug, id); const b = normalizeOverlayBounds(input, cur.win.getBounds(), screen); cur.win.setBounds(b); cur.bounds = b; return snapshotOf(cur);
+    const cur = resolveWindow(slug, id);
+    // Use the last requested DIP bounds for partial setBounds; win.getBounds() can drift by 1-2px
+    // per move on Windows 150% scaling and would make repeated x/y-only moves grow the window.
+    const prev = cur.bounds && Number.isFinite(Number(cur.bounds.width)) ? cur.bounds : cur.win.getBounds();
+    const b = normalizeOverlayBounds(input, prev, screen); cur.win.setBounds(b); cur.bounds = b; return snapshotOf(cur);
   }
   function setOpacity(slug, value, id) {
     const cur = resolveWindow(slug, id); const op = parseOpacity(value, cur.opacity); cur.opacity = op; cur.win.setOpacity(op); return snapshotOf(cur);

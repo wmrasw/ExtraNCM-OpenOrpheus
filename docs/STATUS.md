@@ -5,6 +5,10 @@
 > 当前：0.2.0-alpha.5 发布（2026-12-28：v2 兼容基线 1.1.25、overlay-board 示例；详见 [release notes](release-notes-0.2.0-alpha.5.md)）。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
 
 
+## WIP（未发布）
+
+- [x] 2026-12-28 overlay 拖动 hardening：OO partial `setBounds({x,y})` 在 150% 缩放因 `win.getBounds()` 漂移而放大窗口（420×92→494×156）；`v2-overlay.setBounds` 改用 `cur.bounds`（上次请求 DIP）后稳定；新增 regression test，adapter **96 pass** / main **299 pass**；OO 真实 OS 拖动 40,40→160,70 后 inner 保持 420×92；见 main 仓 [overlay-hardening-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-hardening-2026-12-28.md)。
+
 ## Alpha 0.2.0-alpha.5（2026-12-28：v2 兼容基线 1.1.25）
 
 - [x] 2026-12-28 `V2_EXTRA_BASELINE` **1.1.21 → 1.1.25**；overlay 生命周期/多窗口已移植，engines.extrancm >=1.1.25 的插件可加载。

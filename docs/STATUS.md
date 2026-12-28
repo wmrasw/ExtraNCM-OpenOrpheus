@@ -7,7 +7,7 @@
 
 ## WIP（未发布）
 
-- [x] 2026-12-28 overlay 生命周期：`handle.onReady/onClosed/onError`、页面 `window.extrancmOverlay.close()`（onClosed reason=page/plugin）、状态粘性补发、helper loader.evalPage 事件与 page-close owner 释放；adapter **92 pass** / main **295 pass**；见 [overlay-lifecycle-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-lifecycle-2026-12-28.md)。
+- [x] 2026-12-28 overlay 生命周期：`handle.onReady/onClosed/onError`、页面 `window.extrancmOverlay.close()`（onClosed reason=page/plugin）、状态粘性补发、helper loader.evalPage 事件与 page-close owner 释放；adapter **95 pass** / main **297 pass**；同轮含多窗口（最多 4 个 page 窗口，id 隔离，owner 最后一个窗口关闭才释放）；见 [overlay-lifecycle-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-lifecycle-2026-12-28.md)。
 
 ## Alpha 0.2.0-alpha.3（2026-12-28：HTML overlay + page↔host 消息 + 跨宿主一致 + process.spawn）
 

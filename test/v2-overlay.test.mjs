@@ -98,11 +98,11 @@ test('v2 overlay: bootstrap ctx.host.overlay bridges showPage handle methods and
 test('v2 overlay: page postMessage reaches the service onMessage callback with parsed data', async () => {
   FakeWindow.instances = [];
   const got = [];
-  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs', onMessage: (slug, data) => got.push([slug, data]) });
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs', onMessage: (slug, windowId, data) => got.push([slug, windowId, data]) });
   await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/overlay.html', 'overlay.html', {});
   const w = FakeWindow.instances[0];
   w.webContents.emit('ipc-message', {}, 'extrancm-overlay:message', JSON.stringify({ click: 1, nested: { a: 2 } }));
-  assert.deepEqual(got, [['probe', { click: 1, nested: { a: 2 } }]]);
+  assert.deepEqual(got, [['probe', 'w1', { click: 1, nested: { a: 2 } }]]);
   w.webContents.emit('ipc-message', {}, 'other-channel', 'ignored');
   w.webContents.emit('ipc-message', {}, 'extrancm-overlay:message', 'not-json');
   assert.equal(got.length, 1);
@@ -115,39 +115,39 @@ test('v2 overlay: bootstrap handle.onMessage queues early messages and returns a
   const manifest = { manifest_version: 2, api_version: '2.0', slug: 'overlay-msg-probe', name: 'Overlay Msg Probe', version: '1.0.0', permissions: ['helper.overlay'], injects: { Main: [{ file: 'main.js' }] } };
   const sandbox = { console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, EventTarget, document: { querySelectorAll: () => [] }, location: { pathname: '/pub/app.html' }, localStorage: { getItem: (k) => store.has(String(k)) ? store.get(String(k)) : null, setItem: (k, v) => store.set(String(k), String(v)), removeItem: (k) => store.delete(String(k)) } };
   sandbox.window = sandbox; sandbox.top = sandbox;
-  sandbox.__bnmCompatBridge = { request: (op, args) => Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html' }) };
+  sandbox.__bnmCompatBridge = { request: (op, args) => Promise.resolve(args[1] === 'showPage' ? { ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-msg' } : { ok: true }) };
   const rec = normalizeV2Manifest(manifest);
   const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-msg', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
-  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-msg-probe']({ early: true });", sandbox);
+  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-msg-probe']('w-msg', { early: true });", sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__msgs', sandbox))), [{ early: true }]);
-  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-msg-probe']({ later: 2 });", sandbox);
+  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-msg-probe']('w-msg', { later: 2 });", sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__msgs', sandbox))), [{ early: true }, { later: 2 }]);
-  vm.runInContext('window.__off(); window.__extrancmV2OverlayDispatch["overlay-msg-probe"]({ ignored: true });', sandbox);
+  vm.runInContext('window.__off(); window.__extrancmV2OverlayDispatch["overlay-msg-probe"]("w-msg", { ignored: true });', sandbox);
   assert.equal(vm.runInContext('window.__msgs.length', sandbox), 2);
 });
 
 test('v2 overlay: lifecycle ready/closed/error and page close request', async () => {
   FakeWindow.instances = [];
   const life = [];
-  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs', onLifecycle: (slug, event, data) => life.push([slug, event, data]) });
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs', onLifecycle: (slug, windowId, event, data) => life.push([slug, windowId, event, data]) });
   await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/overlay.html', 'overlay.html', {});
   const w = FakeWindow.instances[0];
   w.webContents.emit('ipc-message', {}, 'extrancm-overlay:ready');
-  assert.deepEqual(life, [['probe', 'ready', {}]]);
+  assert.deepEqual(life[0], ['probe', 'w1', 'ready', {}]);
   w.webContents.emit('ipc-message', {}, 'extrancm-overlay:close-request');
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(w.destroyed, true);
-  assert.deepEqual(life.at(-1), ['probe', 'closed', { reason: 'page' }]);
+  assert.equal(life.at(-1)[2], 'closed'); assert.equal(life.at(-1)[3].reason, 'page'); assert.equal(life.at(-1)[3].remaining, 0);
 
   await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/overlay.html', 'overlay.html', {});
   svc.close('probe');
-  assert.deepEqual(life.at(-1), ['probe', 'closed', { reason: 'plugin' }]);
+  assert.equal(life.at(-1)[2], 'closed'); assert.equal(life.at(-1)[3].reason, 'plugin');
 
   await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/overlay.html', 'overlay.html', {});
   FakeWindow.instances.at(-1).webContents.emit('render-process-gone');
-  assert.deepEqual(life.at(-2), ['probe', 'error', { message: 'render-process-gone' }]);
-  assert.deepEqual(life.at(-1), ['probe', 'closed', { reason: 'crashed' }]);
+  assert.equal(life.at(-2)[2], 'error'); assert.equal(life.at(-2)[3].message, 'render-process-gone');
+  assert.equal(life.at(-1)[2], 'closed'); assert.equal(life.at(-1)[3].reason, 'crashed');
 });
 
 test('v2 overlay: bootstrap lifecycle state queues early events and fires late listeners', async () => {
@@ -156,10 +156,71 @@ test('v2 overlay: bootstrap lifecycle state queues early events and fires late l
   const manifest = { manifest_version: 2, api_version: '2.0', slug: 'overlay-life-probe', name: 'Overlay Life Probe', version: '1.0.0', permissions: ['helper.overlay'], injects: { Main: [{ file: 'main.js' }] } };
   const sandbox = { console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, EventTarget, document: { querySelectorAll: () => [] }, location: { pathname: '/pub/app.html' }, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } };
   sandbox.window = sandbox; sandbox.top = sandbox;
-  sandbox.__bnmCompatBridge = { request: () => Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html' }) };
+  sandbox.__bnmCompatBridge = { request: (op, args) => Promise.resolve(args[1] === 'showPage' ? { ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-life' } : { ok: true }) };
   const rec = normalizeV2Manifest(manifest);
   const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-life', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
-  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-life-probe'](null, 'ready'); window.__extrancmV2OverlayDispatch['overlay-life-probe']({reason:'page'}, 'closed'); window.__extrancmV2OverlayDispatch['overlay-life-probe']({message:'boom'}, 'error');", sandbox);
+  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', null, 'ready'); window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', {reason:'page'}, 'closed'); window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', {message:'boom'}, 'error');", sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__s', sandbox))), { ready: [1], closed: ['page'], error: ['boom'] });
+});
+
+test('v2 overlay: multiple page windows get ids, isolated messages/lifecycle and close-one/all', async () => {
+  FakeWindow.instances = [];
+  const msgs = []; const life = [];
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs', onMessage: (slug, id, data) => msgs.push([slug, id, data]), onLifecycle: (slug, id, ev, data) => life.push([slug, id, ev, data]) });
+  const a = await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/a.html', 'a.html', { x: 10, y: 10, width: 300, height: 100, data: { n: 1 } });
+  const b = await svc.showPage('probe', 'http://127.0.0.1:1/v1/assets/cap/b.html', 'b.html', { x: 40, y: 40, width: 320, height: 120 });
+  assert.notEqual(a.id, b.id); assert.equal(a.windowCount, 1); assert.equal(b.windowCount, 2);
+  assert.equal(FakeWindow.instances.length, 2);
+  await svc.updatePage('probe', { n: 2 }, a.id);
+  assert.deepEqual(FakeWindow.instances[0].webContents.sent.at(-1), ['extrancm-overlay:data', { n: 2 }]);
+  assert.equal(FakeWindow.instances[1].webContents.sent.filter((x) => x[0] === 'extrancm-overlay:data').length, 0);
+  svc.setOpacity('probe', 0.5, b.id); assert.equal(FakeWindow.instances[0].opacity, 1); assert.equal(FakeWindow.instances[1].opacity, 0.5);
+  assert.throws(() => svc.updatePage('probe', { n: 9 }), /多个 overlay|handle/);
+  await assert.rejects(() => svc.showPage('other', 'http://127.0.0.1:1/x.html', 'x.html', {}), /占用/);
+  await assert.rejects(() => svc.showText('probe', 'x'), /页面 overlay/);
+  FakeWindow.instances[0].webContents.emit('ipc-message', {}, 'extrancm-overlay:message', JSON.stringify({ from: 'a' }));
+  assert.deepEqual(msgs, [['probe', a.id, { from: 'a' }]]);
+  FakeWindow.instances[0].webContents.emit('ipc-message', {}, 'extrancm-overlay:ready');
+  assert.equal(life.at(-1)[1], a.id); assert.equal(life.at(-1)[2], 'ready');
+  svc.close('probe', a.id);
+  assert.equal(FakeWindow.instances[0].destroyed, true); assert.equal(FakeWindow.instances[1].destroyed, false);
+  assert.equal(svc.state().windowCount, 1);
+  assert.equal(life.at(-1)[3].reason, 'plugin'); assert.equal(life.at(-1)[3].remaining, 1);
+  await assert.rejects(() => svc.showPage('other', 'http://127.0.0.1:1/x.html', 'x.html', {}), /占用/);
+  svc.close('probe', b.id);
+  assert.equal(life.at(-1)[3].remaining, 0);
+  await svc.showPage('other', 'http://127.0.0.1:1/x.html', 'x.html', {});
+  svc.close('other');
+});
+
+test('v2 overlay: page windows are capped at 4 per owner and do not mix with legacy text', async () => {
+  FakeWindow.instances = [];
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs' });
+  await svc.showText('probe', 'legacy');
+  await assert.rejects(() => svc.showPage('probe', 'http://127.0.0.1:1/x.html', 'x.html', {}), /文本 overlay/);
+  svc.close('probe');
+  for (let i = 0; i < 4; i++) await svc.showPage('probe', 'http://127.0.0.1:1/x.html', 'x.html', {});
+  await assert.rejects(() => svc.showPage('probe', 'http://127.0.0.1:1/x.html', 'x.html', {}), /最多.*4/);
+  svc.close('probe');
+  await svc.showText('probe', 'legacy again');
+});
+
+test('v2 overlay: bootstrap multiple handles send their own id and filter callbacks per window', async () => {
+  const calls = []; let seq = 0;
+  const code = "plugin.onLoad(async function(ctx){ window.__h1=await ctx.host.overlay.showPage({page:'overlay.html'}); window.__h2=await ctx.host.overlay.showPage({page:'overlay.html'}); window.__arr=[]; window.__h1.onMessage(function(d){window.__arr.push(['one',d])}); window.__h2.onMessage(function(d){window.__arr.push(['two',d])}); window.__h1.onReady(function(){window.__arr.push(['one-ready'])}); window.__h2.onReady(function(){window.__arr.push(['two-ready'])}); });";
+  const manifest = { manifest_version: 2, api_version: '2.0', slug: 'overlay-multi-probe', name: 'Overlay Multi Probe', version: '1.0.0', permissions: ['helper.overlay'], injects: { Main: [{ file: 'main.js' }] } };
+  const sandbox = { console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, EventTarget, document: { querySelectorAll: () => [] }, location: { pathname: '/pub/app.html' }, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } };
+  sandbox.window = sandbox; sandbox.top = sandbox;
+  sandbox.__bnmCompatBridge = { request: (op, args) => { calls.push([op, ...args]); if (args[1] === 'showPage') return Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-multi-' + (++seq) }); return Promise.resolve({ ok: true }); } };
+  const rec = normalizeV2Manifest(manifest);
+  const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-multi', code, manifest, config: {}, blockedError: null }] };
+  vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
+  assert.equal(vm.runInContext('window.__h1.id', sandbox), 'w-multi-1'); assert.equal(vm.runInContext('window.__h2.id', sandbox), 'w-multi-2');
+  vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-1', {only:'one'}, undefined); window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-2', {only:'two'}, undefined); window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-1', null, 'ready');", sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__arr', sandbox))), [['one', { only: 'one' }], ['two', { only: 'two' }], ['one-ready']]);
+  await vm.runInContext('window.__h2.setBounds({x:1}); window.__h1.hide();', sandbox);
+  const acts = calls.filter((c) => c[0] === 'v2Overlay').map((c) => [c[2], c[3] && c[3].id]);
+  assert.ok(acts.some((a) => a[0] === 'setBounds' && a[1] === 'w-multi-2'));
+  assert.ok(acts.some((a) => a[0] === 'hide' && a[1] === 'w-multi-1'));
 });

@@ -43,20 +43,20 @@ function getV2Secrets() { if (!v2Secrets) v2Secrets = createV2SecretStore(path.j
 function getV2NetFetch() { if (!v2NetFetch) v2NetFetch = createNetProxy({}); return v2NetFetch; }
 function getV2LocalNetFetch() { if (!v2LocalNetFetch) v2LocalNetFetch = createLocalNetProxy({}); return v2LocalNetFetch; }
 function getV2ProcessService() { if (!v2ProcessService) v2ProcessService = createV2ProcessService({ dataDir: path.join(v2DataRoot(), 'plugin-data'), log }); return v2ProcessService; }
-function v2OverlayMessageExpression(slug, data, kind) {
-  return '(function(){try{var f=window.__extrancmV2OverlayDispatch&&window.__extrancmV2OverlayDispatch[' + JSON.stringify(String(slug || '')) + '];if(typeof f==="function")f(' + JSON.stringify(data === undefined ? null : data) + (kind ? ', ' + JSON.stringify(String(kind)) : '') + ');}catch(e){}})()';
+function v2OverlayMessageExpression(slug, windowId, data, kind) {
+  return '(function(){try{var f=window.__extrancmV2OverlayDispatch&&window.__extrancmV2OverlayDispatch[' + JSON.stringify(String(slug || '')) + '];if(typeof f==="function")f(' + JSON.stringify(String(windowId || '')) + ', ' + JSON.stringify(data === undefined ? null : data) + (kind ? ', ' + JSON.stringify(String(kind)) : '') + ');}catch(e){}})()';
 }
-function deliverV2OverlayDispatch(slug, data, kind) {
+function deliverV2OverlayDispatch(slug, windowId, data, kind) {
   try {
     const wc = findMainWebContents();
     if (!wc) return false;
-    const expr = v2OverlayMessageExpression(slug, data, kind);
+    const expr = v2OverlayMessageExpression(slug, windowId, data, kind);
     wc.executeJavaScript(expr, true).catch(function (e) { log('v2 overlay dispatch error', String(e && e.message || e)); });
     return true;
   } catch (e) { log('v2 overlay dispatch error', String(e && e.message || e)); return false; }
 }
-function deliverV2OverlayPageMessage(slug, data) { return deliverV2OverlayDispatch(slug, data); }
-function deliverV2OverlayLifecycle(slug, event, data) { return deliverV2OverlayDispatch(slug, data === undefined ? null : data, event); }
+function deliverV2OverlayPageMessage(slug, windowId, data) { return deliverV2OverlayDispatch(slug, windowId, data); }
+function deliverV2OverlayLifecycle(slug, windowId, event, data) { return deliverV2OverlayDispatch(slug, windowId, data === undefined ? null : data, event); }
 function getV2OverlayService() { if (!v2OverlayService) v2OverlayService = createV2OverlayService({ BrowserWindow, screen, preloadPath: path.join(HERE, 'overlay-preload.cjs'), log, onMessage: deliverV2OverlayPageMessage, onLifecycle: deliverV2OverlayLifecycle }); return v2OverlayService; }
 function stopV2OverlayForSlug(slug) { try { return v2OverlayService ? v2OverlayService.stopSlug(slug) : false; } catch (e) { log('v2 overlay cleanup error', String(e && e.stack || e)); return false; } }
 function stopAllV2Overlays() { try { return v2OverlayService ? v2OverlayService.stopAll() : false; } catch (e) { log('v2 overlay cleanup all error', String(e && e.stack || e)); return false; } }
@@ -919,13 +919,13 @@ async function handleV2OverlayAction(capability, action, payload) {
   }
   if (action === 'showText') return svc.showText(slug, p.text, p);
   if (action === 'updateText') return svc.updateText(slug, p.text, p);
-  if (action === 'updatePage') return svc.updatePage(slug, p.data);
-  if (action === 'setBounds') return svc.setBounds(slug, p);
-  if (action === 'setOpacity') return svc.setOpacity(slug, p.opacity);
-  if (action === 'setClickThrough') return svc.setClickThrough(slug, p.enabled === true);
-  if (action === 'hide') return svc.hide(slug);
-  if (action === 'show') return svc.show(slug);
-  if (action === 'close') return svc.close(slug);
+  if (action === 'updatePage') return svc.updatePage(slug, p.data, p.id);
+  if (action === 'setBounds') return svc.setBounds(slug, p, p.id);
+  if (action === 'setOpacity') return svc.setOpacity(slug, p.opacity, p.id);
+  if (action === 'setClickThrough') return svc.setClickThrough(slug, p.enabled === true, p.id);
+  if (action === 'hide') return svc.hide(slug, p.id);
+  if (action === 'show') return svc.show(slug, p.id);
+  if (action === 'close') return svc.close(slug, p.id, p.reason);
   throw new Error('未知 overlay 操作: ' + action);
 }
 

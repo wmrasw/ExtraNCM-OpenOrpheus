@@ -1,5 +1,6 @@
 # 文档索引
 
+- [release-notes-0.2.0-alpha.9.md](release-notes-0.2.0-alpha.9.md)：0.2.0-alpha.9 — ctx.menu 收口：appMode、v1 theme 顺序、OO 真机
 - [release-notes-0.2.0-alpha.8.md](release-notes-0.2.0-alpha.8.md)：0.2.0-alpha.8 — v2 ctx.menu payload-only 原生右键菜单（onOpen/iconColor/onClick）
 - [release-notes-0.2.0-alpha.7.md](release-notes-0.2.0-alpha.7.md)：0.2.0-alpha.7 — overlay 位置记忆 rememberPosition opt-in（ctx.storage，x/y）
 - [release-notes-0.2.0-alpha.6.md](release-notes-0.2.0-alpha.6.md)：0.2.0-alpha.6 — overlay partial setBounds 150% 漂移修复、拖动 hardening

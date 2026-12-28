@@ -1,5 +1,12 @@
 # 路线：从 scaffold 到 alpha
 
+## Alpha 0.2.0-alpha.9（2026-12-28：ctx.menu 收口）
+
+- [x] onClick.info.appMode 更正；early channel.call hook 修复与 v1 theme 顺序；OO 真机歌曲/托盘 ctx.menu。
+- [x] adapter **99 pass** / main **308 pass**。
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.9.zip（136,940 B / 41 files / sha256 0191fc61…）。
+- [ ] 已发布 GitHub pre-release：待填。
+
 ## Alpha 0.2.0-alpha.8（2026-12-28：v2 ctx.menu payload-only 右键菜单）
 
 - [x] 移植 main ctx.menu：onOpen hide/update/addAfter、iconColor、setIconColor、pc-new onClick；payload-only，不自绘。

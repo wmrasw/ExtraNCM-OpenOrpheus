@@ -2,7 +2,14 @@
 
 更新：2026-12-28
 
-> 当前：0.2.0-alpha.8 发布（2026-12-28：v2 ctx.menu payload-only 原生右键菜单改写（onOpen hide/update/add、iconColor、setIconColor、pc-new onClick）；详见 [release notes](release-notes-0.2.0-alpha.8.md)）。0.2.0-alpha.7 是 2026-12-28：overlay 位置记忆 rememberPosition 显式 opt-in（ctx.storage，仅 x/y）；详见 [release notes](release-notes-0.2.0-alpha.7.md)。0.2.0-alpha.6 是 overlay partial setBounds 150% 漂移修复、拖动 hardening。0.2.0-alpha.5 是 v2 兼容基线 1.1.25、overlay-board 示例。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+> 当前：0.2.0-alpha.9 发布（2026-12-28：ctx.menu 收口——onClick.info.appMode 更正、early channel.call 与 v1 主题顺序；详见 [release notes](release-notes-0.2.0-alpha.9.md)）。0.2.0-alpha.8 是 2026-12-28：v2 ctx.menu payload-only 原生右键菜单改写（onOpen hide/update/add、iconColor、setIconColor、pc-new onClick）；详见 [release notes](release-notes-0.2.0-alpha.8.md)。0.2.0-alpha.7 是 2026-12-28：overlay 位置记忆 rememberPosition 显式 opt-in（ctx.storage，仅 x/y）；详见 [release notes](release-notes-0.2.0-alpha.7.md)。0.2.0-alpha.6 是 overlay partial setBounds 150% 漂移修复、拖动 hardening。0.2.0-alpha.5 是 v2 兼容基线 1.1.25、overlay-board 示例。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+
+## Alpha 0.2.0-alpha.9（2026-12-28：ctx.menu 收口）
+
+- [x] `onClick(info).appMode` 更正（原 hotkey）；early `channel.call` hook 让 v1 theme wrapper 在外；OO 0.22.4 真机（alpha.8 同核心）歌曲/托盘菜单 add/hide/onClick 通过。
+- [x] adapter **99 pass** / main **308 pass**；OO bootstrap VM 覆盖。
+- [x] 资产：`extrancm-openorheus-0.2.0-alpha.9.zip` — 136,940 B / 41 files / sha256 `0191fc614b7a05d170aa0ca8da7f9ae418731e3d57dd2deae28ecb630b34a444`。
+- [ ] 已发布 GitHub pre-release：待填。
 
 ## Alpha 0.2.0-alpha.8（2026-12-28：v2 ctx.menu payload-only 原生右键菜单）
 

@@ -2,9 +2,9 @@
 
 # ExtraNCM-OpenOrpheus
 
-**Open Orpheus 上的 ExtraNCM 兼容层（v1 + v2 预览）— alpha 0.2.0-alpha.8**
+**Open Orpheus 上的 ExtraNCM 兼容层（v1 + v2 预览）— alpha 0.2.0-alpha.9**
 
-独立实验仓 · [alpha 0.2.0-alpha.8 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.8) · 不进入 ExtraNCM 1.x 主线
+独立实验仓 · [alpha 0.2.0-alpha.9 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.9) · 不进入 ExtraNCM 1.x 主线
 
 [主仓库](https://github.com/wmrasw/ExtraNCM) · [PoC 归档](https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12) · [文档索引](docs/README.md)
 
@@ -21,11 +21,11 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | Alpha 0.2.0-alpha.8（2026-12-28，Open Orpheus v2 预览） |
+| 阶段 | Alpha 0.2.0-alpha.9（2026-12-28，Open Orpheus v2 预览） |
 | v2 兼容 | 实验性预览：v2 loader / ctx.theme / ctx.menu / config.schema / config.page / ctx.assets.url / events+ncm / 权限 host / secrets / pages+layers |
 | 目标宿主 | Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
-| 可安装产物 | `dist/extrancm-openorheus-0.2.0-alpha.8.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
+| 可安装产物 | `dist/extrancm-openorheus-0.2.0-alpha.9.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |
 | 支持承诺 | 无；API、文件位置、行为都可能变 |
 
 ## 环境探测（v1）
@@ -35,10 +35,10 @@ v1 插件可读取只读快照 `betterncm.env`：
 ```js
 {
   framework: 'extrancm',
-  frameworkVersion: '0.2.0-alpha.8', // 本仓适配层版本
+  frameworkVersion: '0.2.0-alpha.9', // 本仓适配层版本
   host: 'open-orpheus',
   hostVersion: '0.22.4',
-  adapterVersion: '0.2.0-alpha.8'
+  adapterVersion: '0.2.0-alpha.9'
 }
 ```
 
@@ -59,7 +59,7 @@ v1 插件可读取只读快照 `betterncm.env`：
 - [x] 六插件 loaded 6；RNP now-playing 55 行歌词（1057×654）；
 - [x] 停用干净 reload；启用前 reload + bridge 等待；
 - [x] v1 兼容 API 补齐：`fs.readFile` / `fs.writeFile` / `fs.unzip` / `app.exec`（BetterMV 场景预览恢复）；
-- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.2.0-alpha.8.zip` + `.sha256` + manifest；
+- [x] alpha zip：`npm run pack:alpha` → `dist/extrancm-openorheus-0.2.0-alpha.9.zip` + `.sha256` + manifest；
 - [x] 原生配置页 MVP（`configuration` + `plugin-manager` realm，只读）；见 [config-page-evidence.md](docs/config-page-evidence.md)；
 - [x] token 保护的 loopback control channel：`/v1/health`、重载主页面、启用/停用 v1 插件；见 [control-channel-evidence.md](docs/control-channel-evidence.md)；
 - [x] open-config 控制动作：在 Open Orpheus 内打开已有兼容层配置宿主（onConfig）；

@@ -1,5 +1,11 @@
 # 路线：从 scaffold 到 alpha
 
+## Alpha 0.2.0-alpha.5（2026-12-28：v2 兼容基线 1.1.25）
+
+- [x] `V2_EXTRA_BASELINE` 1.1.21→1.1.25；overlay-board 示例在 OO 通过真实 DOM 按钮验证。
+- [x] adapter 95 pass / main 299 pass。
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.5.zip（130,770 B / 40 files / sha256 9a354c58…）。
+
 ## Alpha 0.2.0-alpha.4（2026-12-28：overlay 生命周期 + 多窗口）
 
 - [x] overlay 生命周期：onReady/onClosed/onError、页面 close、状态粘性、helper 事件与 owner 释放。

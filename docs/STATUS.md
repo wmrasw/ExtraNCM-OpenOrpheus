@@ -2,12 +2,15 @@
 
 更新：2026-12-28
 
-> 当前：0.2.0-alpha.4 发布（2026-12-28：overlay 生命周期、多窗口；详见 [release notes](release-notes-0.2.0-alpha.4.md)）。0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+> 当前：0.2.0-alpha.5 发布（2026-12-28：v2 兼容基线 1.1.25、overlay-board 示例；详见 [release notes](release-notes-0.2.0-alpha.5.md)）。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
 
 
-## WIP（未发布）
+## Alpha 0.2.0-alpha.5（2026-12-28：v2 兼容基线 1.1.25）
 
-- [x] 2026-12-28 v2 `engines.extrancm` 兼容基线 **1.1.21 → 1.1.25**（overlay 生命周期/多窗口已在 OO 移植）；overlay-board 多窗口示例在 OO 0.22.4 加载并通过真实 DOM 按钮（next/through/close）验证；adapter **95 pass**；见 main 仓 [overlay-board-dogfood-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-board-dogfood-2026-12-28.md)。
+- [x] 2026-12-28 `V2_EXTRA_BASELINE` **1.1.21 → 1.1.25**；overlay 生命周期/多窗口已移植，engines.extrancm >=1.1.25 的插件可加载。
+- [x] overlay-board 示例（歌词条+控制条双窗口）在 OO 0.22.4 经真实 DOM 按钮 next/through/close 验证；`alpha-results-v2` loaded。
+- adapter **95 pass** / main **299 pass**；详见 [release notes](release-notes-0.2.0-alpha.5.md) 与 main [overlay-board-dogfood-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-board-dogfood-2026-12-28.md)。
+- 资产：`extrancm-openorheus-0.2.0-alpha.5.zip` — 130,770 B / 40 files / sha256 `9a354c58236c4715c7b1d57064e2049a7c04548348adeea3e790a87c66409786`。
 
 ## Alpha 0.2.0-alpha.4（2026-12-28：overlay 生命周期 + 多窗口）
 

@@ -1,5 +1,6 @@
 # 文档索引
 
+- [release-notes-0.2.0.md](release-notes-0.2.0.md)：**0.2.0 — 首个非预发布**（v2 baseline 1.1.34；升级验收见 [0.2.0-acceptance-2026-12-28.md](0.2.0-acceptance-2026-12-28.md)）
 - [release-notes-0.2.0-alpha.10.md](release-notes-0.2.0-alpha.10.md)：0.2.0-alpha.10 — ctx.menu 回归修复（throw 单调用、channel rehook）
 - [release-notes-0.2.0-alpha.9.md](release-notes-0.2.0-alpha.9.md)：0.2.0-alpha.9 — ctx.menu 收口：appMode、v1 theme 顺序、OO 真机
 - [release-notes-0.2.0-alpha.8.md](release-notes-0.2.0-alpha.8.md)：0.2.0-alpha.8 — v2 ctx.menu payload-only 原生右键菜单（onOpen/iconColor/onClick）

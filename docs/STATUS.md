@@ -2,7 +2,16 @@
 
 更新：2026-12-28
 
-> 当前：0.2.0-alpha.10 发布（2026-12-28：ctx.menu 回归修复——原调用抛错不双调、channel 对象替换 rehook；详见 [release notes](release-notes-0.2.0-alpha.10.md)）。0.2.0-alpha.9 是 2026-12-28：ctx.menu 收口——onClick.info.appMode 更正、early channel.call 与 v1 主题顺序；详见 [release notes](release-notes-0.2.0-alpha.9.md)。0.2.0-alpha.8 是 2026-12-28：v2 ctx.menu payload-only 原生右键菜单改写（onOpen hide/update/add、iconColor、setIconColor、pc-new onClick）；详见 [release notes](release-notes-0.2.0-alpha.8.md)。0.2.0-alpha.7 是 2026-12-28：overlay 位置记忆 rememberPosition 显式 opt-in（ctx.storage，仅 x/y）；详见 [release notes](release-notes-0.2.0-alpha.7.md)。0.2.0-alpha.6 是 overlay partial setBounds 150% 漂移修复、拖动 hardening。0.2.0-alpha.5 是 v2 兼容基线 1.1.25、overlay-board 示例。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+> 当前：**0.2.0**（2026-12-28，首个非预发布；v2 baseline 1.1.34）— 详 [release notes](release-notes-0.2.0.md)、[验收](0.2.0-acceptance-2026-12-28.md)。历史：0.2.0-alpha.10 发布（2026-12-28：ctx.menu 回归修复——原调用抛错不双调、channel 对象替换 rehook；详见 [release notes](release-notes-0.2.0-alpha.10.md)）。0.2.0-alpha.9 是 2026-12-28：ctx.menu 收口——onClick.info.appMode 更正、early channel.call 与 v1 主题顺序；详见 [release notes](release-notes-0.2.0-alpha.9.md)。0.2.0-alpha.8 是 2026-12-28：v2 ctx.menu payload-only 原生右键菜单改写（onOpen hide/update/add、iconColor、setIconColor、pc-new onClick）；详见 [release notes](release-notes-0.2.0-alpha.8.md)。0.2.0-alpha.7 是 2026-12-28：overlay 位置记忆 rememberPosition 显式 opt-in（ctx.storage，仅 x/y）；详见 [release notes](release-notes-0.2.0-alpha.7.md)。0.2.0-alpha.6 是 overlay partial setBounds 150% 漂移修复、拖动 hardening。0.2.0-alpha.5 是 v2 兼容基线 1.1.25、overlay-board 示例。0.2.0-alpha.4 是 overlay 生命周期、多窗口；0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+
+## 0.2.0（2026-12-28：首个非预发布）
+
+- [x] `V2_EXTRA_BASELINE` 1.1.25 → **1.1.34**；v2 engine gate 测试接受 >=1.1.33/1.1.34、拒绝 >=1.1.35。
+- [x] 版本 0.2.0（去 alpha）；README/scope/install 改为 0.2.0 限定范围，并写清安装/更新/市场由主 ExtraNCM 管理器的 Open Orpheus 模式提供。
+- [x] 升级验收：alpha.10→0.2.0（OO 0.22.4）guard ok，v1 loaded5 / v2 `menu-custom` loaded1，errors []；见 [0.2.0-acceptance-2026-12-28.md](0.2.0-acceptance-2026-12-28.md)。
+- [x] adapter **99 pass** / main **310 pass**；`check` / `check:links`。
+- [x] 资产：`extrancm-openorheus-0.2.0.zip` — 137,210 B / 41 files / sha256 `fde602dd0b647f66a17f6b2a3e80e987273141b06fce08044baa36bffad83e34`。
+- [ ] 已发布 GitHub 正式 release（非 pre-release）：待填。
 
 ## Alpha 0.2.0-alpha.10（2026-12-28：ctx.menu 回归修复）
 

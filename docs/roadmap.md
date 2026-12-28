@@ -1,5 +1,12 @@
 # 路线：从 scaffold 到 alpha
 
+## 0.2.0（2026-12-28：首个非预发布）
+
+- [x] v2 baseline 1.1.25 → 1.1.34（ctx.menu 等 1.1.32–1.1.34 收口）；版本 0.2.0。
+- [x] 升级验收：OO 0.22.4 guard ok、v1 loaded5、v2 menu-custom loaded1。
+- [x] adapter 99 pass / main 310 pass；资产 137,210 B / 41 files / sha256 fde602dd…。
+- [ ] 已发布 GitHub 正式 release：待填。
+
 ## Alpha 0.2.0-alpha.10（2026-12-28：ctx.menu 回归修复）
 
 - [x] channel.call 原调用抛错单调用；channel 对象替换 rehook；主仓 1.1.34 回归（smoke17/17, P0 10/10）。

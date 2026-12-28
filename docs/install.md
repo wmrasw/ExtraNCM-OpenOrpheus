@@ -1,6 +1,8 @@
-# 安装与卸载（0.2.0-alpha.10）
+# 安装与卸载（0.2.0）
 
-> 当前没有 installer / 自动更新。alpha 通过 `npm run pack:alpha` 生成的 zip 分发；启用/停用仍由 **Manage Open Orpheus → Plugin Manager** 完成。
+> 通过 **ExtraNCM 主管理器** 的 Open Orpheus 模式安装/更新/卸载本兼容层：设置 → 管理模式「Open Orpheus」→「兼容层」页（本地 zip 或 GitHub release 检查更新）。
+> 本仓只发布兼容层 zip，不单独构建 installer；OO 插件市场/插件管理页也复用主管理器。
+> 启用/停用由 **Manage Open Orpheus → Plugin Manager** 完成（或主管理器兼容层页的启停控件）。
 > **Open Orpheus 只在启动时扫描插件目录**：安装或覆盖后必须完整退出并重新启动。
 
 ## 要求
@@ -10,7 +12,14 @@
 - zip 安装不需要 Node.js；从源码构建/开发脚本需要 Node.js 20+；
 - 安装/更新前先关闭 Open Orpheus。
 
-## Alpha zip 安装（推荐）
+## 主管理器安装 / 更新（推荐）
+
+1. 启动 ExtraNCM 主管理器 → **设置 → 管理模式 → Open Orpheus**；
+2. 打开 **兼容层** 页：点击「检查更新」安装 0.2.0，或用「本地安装」选择 `dist/extrancm-openorheus-0.2.0.zip`；
+3. 安装/更新后按提示完整重启 Open Orpheus，确认兼容层已启用；
+4. 启用状态的插件列表、启停、配置与 OO 插件市场在复用页面中管理。
+
+## 手动 zip 安装（无管理器时备选）
 
 在仓库根目录生成发布包（发布后则直接下载同名 zip）：
 
@@ -21,21 +30,21 @@ npm run pack:alpha
 
 产物在 `dist/`：
 
-- `extrancm-openorheus-0.2.0-alpha.10.zip`
-- `extrancm-openorheus-0.2.0-alpha.10.zip.sha256`
-- `extrancm-openorheus-0.2.0-alpha.10.manifest.json`
+- `extrancm-openorheus-0.2.0.zip`
+- `extrancm-openorheus-0.2.0.zip.sha256`
+- `extrancm-openorheus-0.2.0.manifest.json`
 
 可以先校 SHA-256：
 
 ```powershell
-Get-FileHash .\dist\extrancm-openorheus-0.2.0-alpha.10.zip -Algorithm SHA256
-Get-Content .\dist\extrancm-openorheus-0.2.0-alpha.10.zip.sha256
+Get-FileHash .\dist\extrancm-openorheus-0.2.0.zip -Algorithm SHA256
+Get-Content .\dist\extrancm-openorheus-0.2.0.zip.sha256
 ```
 
 安装步骤（确保 Open Orpheus 已完全退出）：
 
 ```powershell
-Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.2.0-alpha.10.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
+Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.2.0.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
 ```
 
 zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压后为：
@@ -56,7 +65,7 @@ zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压
 
 ## 用户插件目录
 
-`install-dev` 和 alpha zip 共用 **adapter 自己的用户插件目录**（不随插件包复制）：
+`install-dev` 和 0.2.0 zip 共用 **adapter 自己的用户插件目录**（不随插件包复制）：
 
 ```text
 %APPDATA%\open-orpheus\extrancm-openorheus\plugins\
@@ -92,5 +101,5 @@ zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压
 ## 卸载
 
 1. 先在 Plugin Manager 里禁用插件并关闭 Open Orpheus；
-2. 执行 `node scripts/uninstall-dev.mjs`（它会删除 `%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorheus`；alpha zip 安装同一路径，因此也适用），或手动删除该目录；
+2. 执行 `node scripts/uninstall-dev.mjs`（它会删除 `%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorheus`；0.2.0 zip 安装同一路径，因此也适用），或手动删除该目录；
 3. 脚本不改 Open Orpheus settings 数据库；用户插件目录 `...\extrancm-openorheus\plugins` 也会保留。

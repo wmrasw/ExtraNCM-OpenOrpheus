@@ -58,10 +58,12 @@ test('v2 manifest: rejects invalid version/slug/entry/permissions/slots/config',
   assert.ok(validateV2Manifest(helloManifest, (f) => f === 'other.js').some((e) => /入口文件不存在/.test(e)));
 });
 
-test('v2 manifest: engines use ExtraNCM 1.1.25 compatibility baseline and API 2.0', () => {
+test('v2 manifest: engines use ExtraNCM 1.1.34 compatibility baseline and API 2.0', () => {
   assert.equal(engineErrorForV2(normalizeV2Manifest(helloManifest), '3.1.44.205670'), null);
   assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.25' } }), '3.1.44.205670'), null);
-  assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.26' } }), '3.1.44.205670'), /ExtraNCM/);
+  assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.33' } }), '3.1.44.205670'), null);
+  assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.34' } }), '3.1.44.205670'), null);
+  assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.35' } }), '3.1.44.205670'), /ExtraNCM/);
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=2.0.0' } }), '3.1.44.205670'), /ExtraNCM/);
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { ncm: '>=9.0.0' } }), '3.1.44.205670'), /网易云/);
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { api: '>=3.0.0' } }), '3.1.44.205670'), /API/);

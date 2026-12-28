@@ -1,5 +1,6 @@
 # 文档索引
 
+- [release-notes-0.2.0-alpha.8.md](release-notes-0.2.0-alpha.8.md)：0.2.0-alpha.8 — v2 ctx.menu payload-only 原生右键菜单（onOpen/iconColor/onClick）
 - [release-notes-0.2.0-alpha.7.md](release-notes-0.2.0-alpha.7.md)：0.2.0-alpha.7 — overlay 位置记忆 rememberPosition opt-in（ctx.storage，x/y）
 - [release-notes-0.2.0-alpha.6.md](release-notes-0.2.0-alpha.6.md)：0.2.0-alpha.6 — overlay partial setBounds 150% 漂移修复、拖动 hardening
 - [release-notes-0.2.0-alpha.5.md](release-notes-0.2.0-alpha.5.md)：0.2.0-alpha.5 — v2 engines.extrancm 基线 1.1.25、overlay-board 示例

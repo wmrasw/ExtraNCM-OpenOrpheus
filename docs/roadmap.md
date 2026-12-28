@@ -5,7 +5,7 @@
 - [x] `v2-overlay.setBounds` partial x/y 用 `cur.bounds`（上次请求 DIP）作基准，修复 150% 缩放下连续拖动窗口逐次放大；regression test。
 - [x] adapter **96 pass** / main **299 pass**；OO 0.22.4 真实 OS 拖动尺寸保持 420×92。
 - [x] 资产：extrancm-openorheus-0.2.0-alpha.6.zip（130,901 B / 40 files / sha256 3d0648ed…）。
-- [ ] 已发布 GitHub pre-release：待填。
+- [x] 已发布 GitHub pre-release：`v0.2.0-alpha.6` → 82417f6，发布于 2026-12-28T07:51:57Z；见 [release notes](release-notes-0.2.0-alpha.6.md)。
 
 ## Alpha 0.2.0-alpha.5（2026-12-28：v2 兼容基线 1.1.25）
 

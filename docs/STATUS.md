@@ -9,7 +9,7 @@
 - [x] 2026-12-28 `v2-overlay.setBounds` 的 partial x/y 基准改用上次请求的 DIP `cur.bounds`（不再用会漂移的 `win.getBounds()`），避免连续拖动后窗口尺寸逐次放大；regression test 加入，adapter **96 pass** / main **299 pass**。
 - [x] OO 0.22.4 实机：真实 OS 拖动控制条 40,40→160,70 后 inner 仍 420×92；窗口开着时 disable/reload 释放 owner；Page.crash lyric → onError render-process-gone + onClosed crashed 联动清理。
 - [x] 资产：`extrancm-openorheus-0.2.0-alpha.6.zip` — 130,901 B / 40 files / sha256 `3d0648ed7cff59c2f13106015f62fb2b3654c65d39f4ea88f29741ef7259e578`。
-- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.6（tag `v0.2.0-alpha.6` → 待填；发布于 待填）。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.6（tag `v0.2.0-alpha.6` → 82417f6；zip 130,901 B / 40 files，sha256 3d0648ed…，发布于 2026-12-28T07:51:57Z）。
 
 ## Alpha 0.2.0-alpha.5（2026-12-28：v2 兼容基线 1.1.25）
 

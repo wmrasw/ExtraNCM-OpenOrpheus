@@ -1,7 +1,7 @@
 # Open Orpheus v2 兼容适配 · Phase 0 范围与架构
 
 > 状态：Phase 0 完成（2026-12-27）；M1 首轮闭环见 [v2-m1-evidence.md](v2-m1-evidence.md)，M2 初切 ctx.theme/theme-accent 见 [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)。现行发布 `0.2.0-alpha.4`；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
-> 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.21、v2 API 2.0。
+> 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.25、v2 API 2.0。
 
 ## 结论
 
@@ -56,7 +56,7 @@
 
 ### 3.3 重要策略（Phase 0 决定）
 
-- **`engines.extrancm`**：OO v2 loader 的兼容基线固定为 **ExtraNCM 1.1.21**（`1.x` 语义），`engines.api` 对照 `2.0`，`engines.ncm` 对照 OO 实际 payload `3.1.44.205670`。`ctx.env.frameworkVersion` 仍报 adapter 版本，不把两件事混在一起；`hello-v2` / `theme-accent` 的 `>=1.0.0` 会通过。
+- **`engines.extrancm`**：OO v2 loader 的兼容基线为 **ExtraNCM 1.1.25**（`1.x` 语义；2026-12-28 随 overlay 生命周期/多窗口对齐上调），`engines.api` 对照 `2.0`，`engines.ncm` 对照 OO 实际 payload `3.1.44.205670`。`ctx.env.frameworkVersion` 仍报 adapter 版本，不把两件事混在一起；`hello-v2` / `theme-accent` 的 `>=1.0.0` 会通过。
 - **权限**：M1 没有 ticket 绑定的 host 服务，所以只接受 `permissions: []`。后续 2026-12-27 实现：在既有 IPC 通道新增 v2-only ops，调用必须带 per-load random capability → slug → manifest 权限的 host 端检查；不是沙箱（旧 bridge 仍对页面可见）。
 - **v2 guard**：必须给 v2 插件传入被遮蔽的 `betterncm` / `betterncm_native` / `betterncmFetch`；直接 `window.betterncm` 仍可绕过，文档明确这是契约不是 sandbox。
 - **hijack**：M1 的 v2 manifest 若有 `hijacks`：不应用，记录 `unsupported`；不要让它走 v1 的 startup reload 路径。

@@ -10,7 +10,7 @@ import { incompatibleSlugs } from './v2-incompatible.mjs';
 import { normalizeLaunchArgs } from './v2-launch-args.mjs';
 import { parseVersion, satisfies } from './v2-semver.mjs';
 
-export const V2_EXTRA_BASELINE = '1.1.21';
+export const V2_EXTRA_BASELINE = '1.1.25';
 export const V2_API_BASELINE = '2.0.0';
 
 function normalizeRelPath(value) {
@@ -138,7 +138,7 @@ function normalizeEngineRange(range) {
   }).join(' ');
 }
 
-// OO's v2 compatibility baseline is ExtraNCM 1.1.21 / API 2.0; ctx.env.frameworkVersion
+// OO's v2 compatibility baseline is ExtraNCM 1.1.25 / API 2.0; ctx.env.frameworkVersion
 // remains the adapter version. Returns null or a user-facing engine error.
 export function engineErrorForV2(rec, clientVersion) {
   const eng = rec && rec.engines ? rec.engines : null;

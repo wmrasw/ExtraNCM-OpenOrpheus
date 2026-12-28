@@ -5,7 +5,7 @@
 - [x] bootstrap-v2 `rememberPosition`（true|string）经 ctx.storage 记忆 x/y；默认不记忆。
 - [x] adapter **97 pass** / main **302 pass**；main 官方 helper 实机：拖动 → host reload 恢复，越界被钳制。
 - [x] 资产：extrancm-openorheus-0.2.0-alpha.7.zip（131,417 B / 40 files / sha256 cf336904…）。
-- [ ] 已发布 GitHub pre-release：待填。
+- [x] 已发布 GitHub pre-release：`v0.2.0-alpha.7` → e11c09d，发布于 2026-12-28T12:35:58Z；见 [release notes](release-notes-0.2.0-alpha.7.md)。
 
 ## Alpha 0.2.0-alpha.6（2026-12-28：overlay partial setBounds 漂移修复）
 

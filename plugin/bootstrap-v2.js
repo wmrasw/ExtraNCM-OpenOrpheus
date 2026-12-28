@@ -299,13 +299,64 @@
         }
       };
     }
+    var OVERLAY_POSITION_STORAGE_KEY = '__extrancm.overlayPositions';
+    function overlayPositionKey(options) {
+      var rp = options && options.rememberPosition;
+      if (!rp) return '';
+      if (typeof rp === 'string') return rp;
+      return String((options && options.page) || '');
+    }
+    function readOverlayPosition(storage, options) {
+      var key = overlayPositionKey(options);
+      if (!key || !storage || typeof storage.get !== 'function') return null;
+      try {
+        var map = storage.get(OVERLAY_POSITION_STORAGE_KEY, {});
+        var p = map && typeof map === 'object' && !Array.isArray(map) ? map[key] : null;
+        if (p && isFinite(Number(p.x)) && isFinite(Number(p.y))) return { x: Math.round(Number(p.x)), y: Math.round(Number(p.y)) };
+      } catch (e) {}
+      return null;
+    }
+    function rememberOverlayPosition(storage, options, state) {
+      var key = overlayPositionKey(options);
+      if (!key || !storage || typeof storage.get !== 'function' || typeof storage.set !== 'function') return false;
+      if (!state || !isFinite(Number(state.x)) || !isFinite(Number(state.y))) return false;
+      try {
+        var old = storage.get(OVERLAY_POSITION_STORAGE_KEY, {});
+        var map = old && typeof old === 'object' && !Array.isArray(old) ? Object.assign({}, old) : {};
+        map[key] = { x: Math.round(Number(state.x)), y: Math.round(Number(state.y)) };
+        return storage.set(OVERLAY_POSITION_STORAGE_KEY, map) !== false;
+      } catch (e) { return false; }
+    }
+    function rememberedOverlayOptions(storage, options) {
+      var opts = Object.assign({}, options || {});
+      var saved = readOverlayPosition(storage, opts);
+      if (saved) { opts.x = saved.x; opts.y = saved.y; }
+      return opts;
+    }
     ctx.host = {
       overlay: {
         showText: function (text, options) { return v2OverlayCall('showText', Object.assign({}, options || {}, { text: String(text == null ? '' : text) })); },
         update: function (text, options) { return v2OverlayCall('updateText', Object.assign({}, options || {}, { text: String(text == null ? '' : text) })); },
         hide: function () { return v2OverlayCall('hide', {}); },
         close: function () { return v2OverlayCall('close', {}); },
-        showPage: function (options) { return v2OverlayCall('showPage', options || {}).then(makeOverlayPageHandle); }
+        showPage: function (options) {
+          var opts = rememberedOverlayOptions(ctx.storage, options);
+          var posKey = overlayPositionKey(opts);
+          return v2OverlayCall('showPage', opts).then(function (initial) {
+            var handle = makeOverlayPageHandle(initial);
+            if (posKey) {
+              rememberOverlayPosition(ctx.storage, opts, initial);
+              var originalSetBounds = handle.setBounds;
+              handle.setBounds = function (bounds) {
+                return originalSetBounds(bounds).then(function (state) {
+                  if (state) rememberOverlayPosition(ctx.storage, opts, state);
+                  return state;
+                });
+              };
+            }
+            return handle;
+          });
+        }
       }
     };
     ctx.assets = {

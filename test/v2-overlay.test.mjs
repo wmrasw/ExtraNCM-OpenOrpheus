@@ -239,3 +239,37 @@ test('v2 overlay: repeated partial setBounds keeps DIP size stable even if win.g
   assert.equal(w.bounds.width, 500); assert.equal(w.bounds.height, 110);
   svc.close('probe');
 });
+
+test('v2 overlay: bootstrap rememberPosition opts in via ctx.storage; default uses requested x/y', async () => {
+  const store = new Map();
+  const manifest = { manifest_version: 2, api_version: '2.0', slug: 'overlay-memory', name: 'Overlay Memory', version: '1.0.0', permissions: ['helper.overlay'], injects: { Main: [{ file: 'main.js' }] } };
+  function bridge(calls) {
+    return { request: (op, args) => {
+      if (op !== 'v2Overlay') return Promise.reject(new Error('unexpected op ' + op));
+      const action = args[1]; const payload = JSON.parse(JSON.stringify(args[2] || {})); calls.push([action, payload]);
+      if (action === 'showPage') return Promise.resolve({ ok: true, open: true, visible: true, id: 'w1', page: 'overlay.html', x: payload.x, y: payload.y, width: payload.width || 300, height: payload.height || 100 });
+      if (action === 'setBounds') return Promise.resolve({ ok: true, id: 'w1', x: payload.x, y: payload.y, width: 300, height: 100 });
+      return Promise.resolve({ ok: true });
+    } };
+  }
+  async function boot(code) {
+    const calls = [];
+    const sandbox = { console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, EventTarget, document: { querySelectorAll: () => [] }, location: { pathname: '/pub/app.html' }, localStorage: { getItem: (k) => store.has(String(k)) ? store.get(String(k)) : null, setItem: (k, v) => store.set(String(k), String(v)), removeItem: (k) => store.delete(String(k)) } };
+    sandbox.window = sandbox; sandbox.top = sandbox; sandbox.__bnmCompatBridge = bridge(calls);
+    const rec = normalizeV2Manifest(manifest);
+    const input = { adapterVersion: '0.2.0-alpha.6', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-memory', code, manifest, config: {}, blockedError: null }] };
+    vm.createContext(sandbox);
+    JSON.parse(await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox));
+    return calls;
+  }
+  let calls = await boot("plugin.onLoad(async function(ctx){ var h=await ctx.host.overlay.showPage({page:'overlay.html',x:10,y:20,width:300,height:100,rememberPosition:true}); await h.setBounds({x:444,y:333}); window.__mem=h.state; });");
+  assert.deepEqual(calls.map(c => c[0]), ['showPage', 'setBounds']);
+  assert.equal(calls[0][1].x, 10); assert.equal(calls[0][1].y, 20);
+  assert.equal(calls[1][1].x, 444); assert.equal(calls[1][1].y, 333);
+  calls = await boot("plugin.onLoad(async function(ctx){ var h=await ctx.host.overlay.showPage({page:'overlay.html',x:10,y:20,width:300,height:100,rememberPosition:true}); window.__mem=h.state; });");
+  assert.equal(calls[0][1].x, 444, 'rememberPosition:true restores last setBounds x');
+  assert.equal(calls[0][1].y, 333, 'rememberPosition:true restores last setBounds y');
+  calls = await boot("plugin.onLoad(async function(ctx){ var h=await ctx.host.overlay.showPage({page:'overlay.html',x:10,y:20,width:300,height:100}); window.__mem=h.state; });");
+  assert.equal(calls[0][1].x, 10, 'without opt-in requested x is used');
+  assert.equal(calls[0][1].y, 20, 'without opt-in requested y is used');
+});

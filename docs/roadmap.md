@@ -5,7 +5,7 @@
 - [x] v2 baseline 1.1.25 → 1.1.34（ctx.menu 等 1.1.32–1.1.34 收口）；版本 0.2.0。
 - [x] 升级验收：OO 0.22.4 guard ok、v1 loaded5、v2 menu-custom loaded1。
 - [x] adapter 99 pass / main 310 pass；资产 137,210 B / 41 files / sha256 fde602dd…。
-- [ ] 已发布 GitHub 正式 release：待填。
+- [x] 已发布 GitHub 正式 release（非 pre-release）：`v0.2.0` → 6248373，2026-12-28T15:53:09Z，latest；zip 137,210 B / 41 files / sha256 fde602dd…。
 
 ## Alpha 0.2.0-alpha.10（2026-12-28：ctx.menu 回归修复）
 

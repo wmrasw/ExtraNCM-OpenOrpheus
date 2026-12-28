@@ -22,7 +22,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | Alpha 0.2.0-alpha.7（2026-12-28，Open Orpheus v2 预览） |
-| v2 兼容 | 实验性预览：v2 loader / ctx.theme / config.schema / config.page / ctx.assets.url / events+ncm / 权限 host / secrets / pages+layers |
+| v2 兼容 | 实验性预览：v2 loader / ctx.theme / ctx.menu / config.schema / config.page / ctx.assets.url / events+ncm / 权限 host / secrets / pages+layers |
 | 目标宿主 | Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
 | 可安装产物 | `dist/extrancm-openorheus-0.2.0-alpha.7.zip`（`npm run pack:alpha`；有 sha256 + manifest）；dev 脚本仍保留 |

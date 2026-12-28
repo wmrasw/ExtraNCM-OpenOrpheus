@@ -92,6 +92,7 @@
 - [ ] 其余权限：`audio.fft` / `market.sources` / `client.launch` / `client.hijack`。
 - [x] 初版 `ctx.events` / `ctx.ncm`：用 OO 既有 v1 ncm snapshot helpers 500ms 轮询；见 [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)。
 - [x] `ctx.pages` / `ctx.layers`：移植主仓实现；OO DOM id 与 store `page:vinylPage` 兼容，主页面 current/region/watchRegion/content mount/player-content 隔离实机；见 [v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)。
+- [x] `ctx.menu`：payload-only `winhelper.popupMenu` 改写（onOpen/hide/update/add/iconColor/setIconColor/onClick pc-new 监听），v2 任意插件可用；VM 与主仓 3.1.44 实机证据见 [main native-menu evidence](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/native-menu-2026-12-28.md)。
 - [x] `ctx.assets.url`：capability loopback URL（`/v1/assets/<cap>/<path>`）；见 [v2-assets-evidence.md](v2-assets-evidence.md)。
 - [x] `config.page`：OO 管理器自定义配置页（capability iframe，init/ready/save）；见 [v2-config-page-evidence.md](v2-config-page-evidence.md)。
 - `ctx.audio.openFFT` / `ctx.market` / `ctx.library` / `client.hijack` 等。

@@ -413,6 +413,9 @@
     }
     ctx.__hooks = hooks;
     if (hasThemeSlot(ctx)) installThemeApi(ctx, function (fn) { if (typeof fn === 'function') hooks.unload.push(fn); });
+    if (window.__extrancmNativeMenu && typeof window.__extrancmNativeMenu.install === 'function') {
+      window.__extrancmNativeMenu.install(ctx, function (fn) { if (typeof fn === 'function') hooks.unload.push(fn); });
+    }
     return ctx;
   }
   function createPlugin(p, ctx, hooks) {

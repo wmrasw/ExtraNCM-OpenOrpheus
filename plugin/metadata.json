@@ -2,7 +2,7 @@
   "id": "com.wmrasw.extrancm-openorpheus",
   "name": "ExtraNCM OpenOrpheus",
   "version": "0.2.0",
-  "description": "Open Orpheus compatibility layer for ExtraNCM (alpha).",
+  "description": "Open Orpheus compatibility layer for ExtraNCM.",
   "author": "wmrasw",
   "license": "Apache-2.0",
   "realms": {

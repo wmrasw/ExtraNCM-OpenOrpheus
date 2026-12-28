@@ -1,6 +1,6 @@
-# 贡献指南（草案）
+# 贡献指南
 
-这是一个 pre-alpha 的 Open Orpheus 适配实验仓，不是 ExtraNCM 主线。请先在 issue 里讨论范围。
+这是一个 Open Orpheus 兼容层仓，不是 ExtraNCM 主线。请先在 issue 里讨论范围。
 
 ## 欢迎
 
@@ -21,9 +21,10 @@
 ```
 npm run check
 npm run check:links
+npm test
 ```
 
-PoC 背景与全量证据在主仓库归档：<https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12>。
+PoC 背景与全量证据已随内部资料归档，不随公开仓库发布。
 
 ## 许可与 DCO
 

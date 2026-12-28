@@ -8,23 +8,25 @@
 
 - Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64；
 - 外部 main-realm 插件（现有 `plugin/` 基线）；
-- 已由 PoC 验证的插件子集：MaterialYouTheme 1.0.4、advanced-playbar 1.3.0、ncm-comment-filter 0.2.5、BGEnhanced 0.3.8、TinyNCM 1.0.3、daily-recommend-history-30 2.2.1；
+- 0.2.0 最新验收的 v1 插件子集（loaded5）：MaterialYouTheme 1.0.4、RefinedNowPlayingNext 3.0.2、TinyNCM 1.0.3、advanced-playbar 1.3.0、ncm-comment-filter 0.2.5；
+  - 更早 M1/alpha 阶段还加载过 BGEnhanced 0.3.8、daily-recommend-history-30 2.2.1（曾 loaded6）；它们不在 0.2.0 最新验收中，只作历史 PoC 证据，不是 0.2.0 验收承诺；
 - RefinedNowPlayingNext 3.0.2：只有在未启用 AppleNowPlaying 时（实测冲突；两者 manifest 未声明对方，按主仓模型不由框架兜底）；
 - 主管理器提供的兼容层安装/更新/卸载、v1/v2 插件启停/配置与 OO 插件市场；版本守卫、可回退开关；
-- v2 `engines.extrancm` 兼容基线 **1.1.34**（含 ctx.menu / overlay / 1.1.32–1.1.34 收口）。
+- v2 `engines.extrancm` 兼容基线 **1.1.34**（含 ctx.menu / overlay / 1.1.32–1.1.34 收口）；
+- v1 manifest 的 `incompatibleWith`（含旧 `incompatible`）作者声明由主管理器在 Open Orpheus 模式显示为提示，不阻止启用/禁用。
 
 ## Out of scope
 
 - 全部 BetterNCM 插件 / 完整 v1 API 覆盖；
 - wrap-export、完整 hijacks 规则引擎、dry-run/回滚诊断；
 - 跨平台；本仓不单独构建 installer / 市场 / 自动更新器（这些由主 ExtraNCM 管理器提供）；
-- 自动冲突裁决/强制互斥；框架只透传作者 `incompatibleWith` 声明（不阻止启用/禁用）。
+- 自动冲突裁决/强制互斥；框架只透传作者 `incompatibleWith` 声明（不阻止启用/禁用）；
 - 改动客户端/宿主本体、绕过签名/DRM/会员。
 
 ## 0.2.0 验收
 
-- 干净 profile 下按文档安装、启用、禁用、卸载后无残留；
-- 不匹配的 Open Orpheus/payload 被拒绝且不会破坏宿主；
-- 支持插件子集加载成功，无新增 runtimeErrors（已知 MaterialYou getImageData 除外）；
-- RNP now-playing 流程（Apple 未启用时）通过；
-- 一条回退路径：停用适配器后宿主仍正常。
+- [ ] 干净 profile 下按文档安装、启用、禁用、卸载后无残留 —— **未完成**：0.2.0 验收是已有 profile 上 0.2.0-alpha.10 → 0.2.0 覆盖升级，全新 OS profile 未做；
+- [x] 不匹配的 Open Orpheus/payload 被拒绝且不会破坏宿主；
+- [x] 支持插件子集加载成功，无新增 runtimeErrors（0.2.0 验收 loaded5，runtimeErrors []；早期 MaterialYou getImageData 问题已由封面 CORS 修复，不是豁免项）；
+- [x] RNP now-playing 流程（Apple 未启用时）通过；
+- [x] 一条回退路径：停用适配器后宿主仍正常。

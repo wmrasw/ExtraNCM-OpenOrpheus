@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import zlib from 'node:zlib';
 import { validateV2Manifest } from '../plugin/v2-validate.mjs';
-import { normalizeV2Manifest, readV2PluginInput, configDefaultsFromSchema, engineErrorForV2 } from '../plugin/v2-manifest.mjs';
+import { normalizeV2Manifest, readV2PluginInput, configDefaultsFromSchema, engineErrorForV2, V2_EXTRA_BASELINE } from '../plugin/v2-manifest.mjs';
 
 const helloManifest = {
   manifest_version: 2, api_version: '2.0', slug: 'hello-v2', name: 'Hello V2', version: '1.0.0', author: 'example', description: 'v2 hello world',
@@ -67,6 +67,43 @@ test('v2 manifest: engines use ExtraNCM 1.1.34 compatibility baseline and API 2.
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=2.0.0' } }), '3.1.44.205670'), /ExtraNCM/);
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { ncm: '>=9.0.0' } }), '3.1.44.205670'), /网易云/);
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { api: '>=3.0.0' } }), '3.1.44.205670'), /API/);
+});
+
+test('v2 manifest: V2_EXTRA_BASELINE is exactly 1.1.34 and ^1.1.34 / ~1.1.34 / <1.2.0 are accepted', () => {
+  assert.equal(V2_EXTRA_BASELINE, '1.1.34');
+  for (const range of ['1.1.34', '=1.1.34', '^1.1.34', '~1.1.34', '<1.2.0', '>=1.1.34', '>=1.1.33']) {
+    const rec = normalizeV2Manifest({ ...helloManifest, engines: { ...helloManifest.engines, extrancm: range } });
+    assert.equal(engineErrorForV2(rec, '3.1.44.205670'), null, range + ' should accept baseline 1.1.34');
+  }
+  for (const range of ['1.1.33', '>1.1.34', '^1.1.35', '~1.1.35', '>=1.1.35', '^1.2.0']) {
+    const rec = normalizeV2Manifest({ ...helloManifest, engines: { ...helloManifest.engines, extrancm: range } });
+    assert.match(engineErrorForV2(rec, '3.1.44.205670'), /ExtraNCM/, range + ' should reject baseline 1.1.34');
+  }
+});
+
+const menuCustomManifest = {
+  manifest_version: 2, api_version: '2.0', slug: 'menu-custom', name: '右键菜单示例（ctx.menu）', version: '1.0.0',
+  author: 'ExtraNCM Examples',
+  description: 'ctx.menu payload 级右键菜单示例：按 menu.kind 隐藏/改文案/改图标颜色，并新增带 onClick 的菜单项；不渲染 HTML。',
+  injects: { Main: [{ file: 'main.js' }] }, permissions: [],
+  engines: { ncm: '>=3.1.41', extrancm: '>=1.1.33', api: '>=2.0' }
+};
+
+test('v2 manifest: menu-custom example manifest passes validation, zip read, and the 1.1.34 gate', () => {
+  assert.deepEqual(validateV2Manifest(menuCustomManifest, (f) => f === 'main.js'), []);
+  const rec = normalizeV2Manifest(menuCustomManifest);
+  assert.equal(rec.slug, 'menu-custom');
+  assert.equal(rec.entry, 'main.js');
+  assert.equal(rec.apiVersion, 2);
+  assert.equal(engineErrorForV2(rec, '3.1.44.205670'), null);
+  const root = mkdtempSync(join(tmpdir(), 'oo-menu-custom-'));
+  try {
+    const zipPath = join(root, 'menu-custom-1.0.0.plugin');
+    writeFileSync(zipPath, makeZip({ 'manifest.json': JSON.stringify(menuCustomManifest), 'main.js': 'plugin.onLoad(function(ctx){ ctx.dispose(function(){}); });' }));
+    const zipped = readV2PluginInput(zipPath, 0);
+    assert.equal(zipped.slug, 'menu-custom');
+    assert.equal(engineErrorForV2(zipped, '3.1.44.205670'), null);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('v2 manifest: reads a v2 zip with ZIP limits and rejects traversal', () => {

@@ -1,74 +1,15 @@
 # 文档索引
 
-- [release-notes-0.2.0.md](release-notes-0.2.0.md)：**0.2.0 — 首个非预发布**（v2 baseline 1.1.34；升级验收见 [0.2.0-acceptance-2026-12-28.md](0.2.0-acceptance-2026-12-28.md)）
-- [release-notes-0.2.0-alpha.10.md](release-notes-0.2.0-alpha.10.md)：0.2.0-alpha.10 — ctx.menu 回归修复（throw 单调用、channel rehook）
-- [release-notes-0.2.0-alpha.9.md](release-notes-0.2.0-alpha.9.md)：0.2.0-alpha.9 — ctx.menu 收口：appMode、v1 theme 顺序、OO 真机
-- [release-notes-0.2.0-alpha.8.md](release-notes-0.2.0-alpha.8.md)：0.2.0-alpha.8 — v2 ctx.menu payload-only 原生右键菜单（onOpen/iconColor/onClick）
-- [release-notes-0.2.0-alpha.7.md](release-notes-0.2.0-alpha.7.md)：0.2.0-alpha.7 — overlay 位置记忆 rememberPosition opt-in（ctx.storage，x/y）
-- [release-notes-0.2.0-alpha.6.md](release-notes-0.2.0-alpha.6.md)：0.2.0-alpha.6 — overlay partial setBounds 150% 漂移修复、拖动 hardening
-- [release-notes-0.2.0-alpha.5.md](release-notes-0.2.0-alpha.5.md)：0.2.0-alpha.5 — v2 engines.extrancm 基线 1.1.25、overlay-board 示例
-- [release-notes-0.2.0-alpha.4.md](release-notes-0.2.0-alpha.4.md)：0.2.0-alpha.4 — overlay 生命周期、多窗口
-- [release-notes-0.2.0-alpha.3.md](release-notes-0.2.0-alpha.3.md)：0.2.0-alpha.3 — HTML overlay、page↔host 消息、跨宿主一致
-- [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)：OO Electron 自定义 overlay 页面窗口原型（showPage/handle/旧 showText，2026-12-28 WIP）
-- [v2-process-evidence.md](v2-process-evidence.md)：v2 ctx.process.spawn / kill（manifest 二进制、sha256、生命周期，2026-12-27 WIP）
-- [v2-config-page-evidence.md](v2-config-page-evidence.md)：v2 config.page 自定义配置页（capability iframe、init/ready/save，2026-12-27）
-- [v2-assets-evidence.md](v2-assets-evidence.md)：v2 ctx.assets.url（capability loopback 资源 URL，2026-12-27）
-- [v2-pages-layers-evidence.md](v2-pages-layers-evidence.md)：v2 ctx.pages / ctx.layers（2026-12-27）
-- [v2-host-permissions-evidence.md](v2-host-permissions-evidence.md)：v2 权限 host 服务（files/net/local/secrets）+ secret 字段（2026-12-27）
-- [plugin-specific-cleanup-2026-12-27.md](plugin-specific-cleanup-2026-12-27.md)：插件特判旧账清理（RNP hooks / diag；coverCors 改 URL 驱动，2026-12-27）
-- [v2-theme-conflict-evidence.md](v2-theme-conflict-evidence.md)：v1/v2 主题槽位冲突：按启用顺序停旧启新，无记录按 name/slug 兜底（2026-12-27）
-- [v2-manager-e2e-evidence.md](v2-manager-e2e-evidence.md)：Open Orpheus v2 真实 manager-host HTTP E2E + 卸载残留修复（2026-12-27）
-- [v2-events-ncm-evidence.md](v2-events-ncm-evidence.md)：Open Orpheus v2 ctx.events / ctx.ncm 初版（2026-12-27，0.2.0-alpha.1）
-- [v2-config-hotupdate-evidence.md](v2-config-hotupdate-evidence.md)：Open Orpheus v2 config.schema 保存/热更新（2026-12-27，0.2.0-alpha.1）
-- [v2-m2-theme-evidence.md](v2-m2-theme-evidence.md)：Open Orpheus v2 M2 初切证据：ctx.theme + theme-accent（2026-12-27，0.2.0-alpha.1）
-- [v2-m1-evidence.md](v2-m1-evidence.md)：Open Orpheus v2 M1 首切证据：hello-v2 主页面加载（2026-12-27，0.2.0-alpha.1）
-- [v2-compat-scope.md](v2-compat-scope.md)：Open Orpheus v2 兼容适配 · Phase 0 范围与架构（2026-12-27）
-- [open-manager-hint-evidence.md](open-manager-hint-evidence.md)：OO 配置页「打开管理器」在 host 未运行时从 manager-link 找 launcher（2026-12-27）
-- [zero-plugin-injection-evidence.md](zero-plugin-injection-evidence.md)：空 v1 插件目录不应阻断兼容层注入（2026-12-27）
-- [manager-hotkey-fallback.md](manager-hotkey-fallback.md)：OO-only 启动时管理器热键 fallback + host handoff（2026-12-27）
-- [STATUS.md](STATUS.md)：当前阶段、已验证背景与阻塞；
-- [release-notes-0.2.0-alpha.2.md](release-notes-0.2.0-alpha.2.md)：0.2.0-alpha.2 — ctx.assets.url、config.page、主题冲突顺序化、插件特判清理
-- [release-notes-0.2.0-alpha.1.md](release-notes-0.2.0-alpha.1.md)：0.2.0-alpha.1 — Open Orpheus v2 兼容预览
-- [release-notes-0.1.0-alpha.18.md](release-notes-0.1.0-alpha.18.md)：0.1.0-alpha.18 候选（热键回退、空插件注入修复、打开管理器路径回退）
-- [release-notes-0.1.0-alpha.17.md](release-notes-0.1.0-alpha.17.md)：0.1.0-alpha.17 发布说明（betterncm.env 环境探测）
-- [release-notes-0.1.0-alpha.16.md](release-notes-0.1.0-alpha.16.md)：0.1.0-alpha.16 发布说明（Open Orpheus 0.22.4 兼容）
-- [open-orpheus-0.22.4-evidence.md](open-orpheus-0.22.4-evidence.md)：Open Orpheus 0.22.4 兼容（版本守卫允许 0.22.3/0.22.4 + 实机升级验证，2026-12-25）；
-- [app-config-evidence.md](app-config-evidence.md)：`app.readConfig` / `app.writeConfig` 官方语义、<userData>/config.json 存储、AdvancedPlayBar 读写集成验证（2026-12-21）；
-- [bettermv-aligner-evidence.md](bettermv-aligner-evidence.md)：BetterMV 1.2.0 490 MB 对齐包的二进制 CORS fetch 修复与插件模型合并缺陷（2026-12-21）；
-- [release-notes-0.1.0-alpha.11.md](release-notes-0.1.0-alpha.11.md)：0.1.0-alpha.11 发布说明（subApp / 多页面 injects）
-- [release-notes-0.1.0-alpha.15.md](release-notes-0.1.0-alpha.15.md)：0.1.0-alpha.15 发布说明（boot mask 外观设置）
-- [release-notes-0.1.0-alpha.14.md](release-notes-0.1.0-alpha.14.md)：0.1.0-alpha.14 发布说明（OO main boot mask）
-- [release-notes-0.1.0-alpha.13.md](release-notes-0.1.0-alpha.13.md)：0.1.0-alpha.13 发布说明（pet-desktop extra hijack exclusion）
-- [release-notes-0.1.0-alpha.12.md](release-notes-0.1.0-alpha.12.md)：0.1.0-alpha.12 发布说明（extra page startup hijack）
-- [extra-hijack-evidence.md](extra-hijack-evidence.md)：extra page startup hijack（subApp）实测
-- [page-injects-evidence.md](page-injects-evidence.md)：多页面 injects（subApp）支持与实测
-- [boot-mask-evidence.md](boot-mask-evidence.md)：OO main 启动遮罩（pre-document + 插件进度 + 安全释放）实测
-- [release-notes-0.1.0-alpha.10.md](release-notes-0.1.0-alpha.10.md)：0.1.0-alpha.10 发布说明（disabled hijack 过滤、BetterMV 二进制 fetch、app.readConfig/writeConfig）
-- [release-notes-0.1.0-alpha.9.md](release-notes-0.1.0-alpha.9.md)：0.1.0-alpha.9 发布说明（RNP 取色/进度条、reload hijack re-arm、comment-filter hijack 兼容）；
-- [rnp-display-evidence.md](rnp-display-evidence.md)：RNP 3.0.2 now-playing 歌词颜色/进度条缺失的封面 CORS 根因与修复、reload hijack 重新 arm 证据（2026-12-20）；
-- [comment-filter-hijack-evidence.md](comment-filter-hijack-evidence.md)：RNP hijack 下 comment-filter 黑名单接口识别失败（wrapper 的 Function.toString 丢原源码）与修复（2026-12-20）；
-- [disabled-hijack-evidence.md](disabled-hijack-evidence.md)：禁用 hijack 插件后 reload 仍套用规则的复现与修复（2026-12-20）；
-- [release-notes-0.1.0-alpha.8.md](release-notes-0.1.0-alpha.8.md)：0.1.0-alpha.8 发布说明（v1 fs.readFile / writeFile / unzip / app.exec 补齐 + BetterMV 预览修复）；
-- [readfile-evidence.md](readfile-evidence.md)：Alpha 0.1.0-alpha.8 `betterncm.fs.readFile` 修复与 BetterMV 场景预览恢复证据；
-- [write-unzip-exec-evidence.md](write-unzip-exec-evidence.md)：Alpha 0.1.0-alpha.8 `fs.writeFile` / `fs.unzip` / `app.exec` 官方语义补全与实机证据；
-- [scope.md](scope.md)：alpha 范围与验收草案；
-- [install.md](install.md)：alpha zip / dev 安装、用户插件目录与版本守卫；
-- [release-notes-0.1.0-alpha.7.md](release-notes-0.1.0-alpha.7.md)：0.1.0-alpha.7 发布说明（配置页精简 + 打开管理器）；
-- [release-notes-0.1.0-alpha.6.md](release-notes-0.1.0-alpha.6.md)：0.1.0-alpha.6 发布说明（restart + restart capability）；
-- [restart-evidence.md](restart-evidence.md)：restart 动作真机验证（API + UI）；
-- [release-notes-0.1.0-alpha.5.md](release-notes-0.1.0-alpha.5.md)：0.1.0-alpha.5 发布说明（open-config + pluginConfig）；
-- [release-notes-0.1.0-alpha.4.md](release-notes-0.1.0-alpha.4.md)：0.1.0-alpha.4 发布说明（live control channel + reload/pluginToggle）；
-- [control-channel-evidence.md](control-channel-evidence.md)：control channel 实机验证；
-- [release-notes-0.1.0-alpha.3.md](release-notes-0.1.0-alpha.3.md)：0.1.0-alpha.3 发布说明（原生配置页 MVP）；
-- [config-page-alpha7-evidence.md](config-page-alpha7-evidence.md)：0.1.0-alpha.7 配置页精简与打开管理器实机证据；
-- [config-page-evidence.md](config-page-evidence.md)：原生配置页实机验证；
-- [release-notes-0.1.0-alpha.2.md](release-notes-0.1.0-alpha.2.md)：0.1.0-alpha.2 发布说明（MaterialYou cover CORS 修复）；
-- [release-notes-0.1.0-alpha.1.md](release-notes-0.1.0-alpha.1.md)：0.1.0-alpha.1 发布说明与已知问题；
-- [architecture.md](architecture.md)：PoC 基线的架构与假设；
-- [roadmap.md](roadmap.md)：从 scaffold 到 alpha 的步骤；
-- [m0-evidence.md](m0-evidence.md)：M0 版本守卫/安装脚本的本机 smoke 记录；
-- [m1-evidence.md](m1-evidence.md)：M1 六插件子集、RNP now-playing、停用/卸载验收。
+公开文档（随仓库）：
 
-主仓库的研究记录与 PoC 全量证据：
-- <https://github.com/wmrasw/ExtraNCM/tree/master/docs/archive/open-orpheus-bnm-compat-2026-12>
-- <https://github.com/wmrasw/ExtraNCM/blob/master/docs/framework/landscape.md>
+- [install.md](install.md)：0.2.0 安装、更新、卸载与 dev 脚本；
+- [scope.md](scope.md)：0.2.0 支持范围与验收项；
+- [v2-compat-scope.md](v2-compat-scope.md)：v2 兼容适配的 Phase 0 范围与架构（历史决定 + 后续落地注记）；
+- [release-notes-0.2.0.md](release-notes-0.2.0.md)：0.2.0 发布说明；
+- [../README.md](../README.md)：项目总览；
+- [../CONTRIBUTING.md](../CONTRIBUTING.md)：贡献指南；
+- [../AGENTS.md](../AGENTS.md)：仓库操作指引。
+
+内部开发资料（STATUS、roadmap、architecture、验收、各项 evidence 与旧 alpha 发布说明）已移出公开仓库，保存在工作区内部归档，不随仓库发布。历史发布见 [GitHub Releases](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases)。
+
+早期 PoC 与主仓研究记录已随主仓内部资料一起移出公开仓库，保存在工作区 `ExtraNCM-internal-docs` 归档中。

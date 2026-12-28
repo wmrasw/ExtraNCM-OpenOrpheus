@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build an alpha zip that contains only the runtime files and license notices.
+// Build the release zip that contains only the runtime files and license notices.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';

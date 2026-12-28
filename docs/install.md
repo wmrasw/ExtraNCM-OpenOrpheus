@@ -1,6 +1,7 @@
 # 安装与卸载（0.2.0）
 
-> 通过 **ExtraNCM 主管理器** 的 Open Orpheus 模式安装/更新/卸载本兼容层：设置 → 管理模式「Open Orpheus」→「兼容层」页（本地 zip 或 GitHub release 检查更新）。
+> 通过 **ExtraNCM 主管理器** 的 Open Orpheus 模式安装/更新/卸载本兼容层：设置 → 管理模式「Open Orpheus」→「兼容层」页。
+> 主管理器提供「检查更新」（只查询最新 release，不安装）、「安装最新版本 v0.2.0」/「更新到 v0.2.0」与「从本地 ZIP 安装…」。
 > 本仓只发布兼容层 zip，不单独构建 installer；OO 插件市场/插件管理页也复用主管理器。
 > 启用/停用由 **Manage Open Orpheus → Plugin Manager** 完成（或主管理器兼容层页的启停控件）。
 > **Open Orpheus 只在启动时扫描插件目录**：安装或覆盖后必须完整退出并重新启动。
@@ -15,17 +16,19 @@
 ## 主管理器安装 / 更新（推荐）
 
 1. 启动 ExtraNCM 主管理器 → **设置 → 管理模式 → Open Orpheus**；
-2. 打开 **兼容层** 页：点击「检查更新」安装 0.2.0，或用「本地安装」选择 `dist/extrancm-openorheus-0.2.0.zip`；
-3. 安装/更新后按提示完整重启 Open Orpheus，确认兼容层已启用；
-4. 启用状态的插件列表、启停、配置与 OO 插件市场在复用页面中管理。
+2. 打开 **兼容层** 页，先点「检查更新」获取最新 release 信息（只检查，不安装）；
+3. 未安装时点「安装最新版本 v0.2.0」；已装旧版时点「更新到 v0.2.0」；也可点「从本地 ZIP 安装…」选择 `dist/extrancm-openorheus-0.2.0.zip`；
+4. 在确认弹窗中确认后，按提示完整退出并重启 Open Orpheus，确认兼容层已启用；
+5. 启用状态的插件列表、启停、配置与 OO 插件市场在复用页面中管理。
 
-## 手动 zip 安装（无管理器时备选）
+## 手动 zip 安装（备选；绕过主管理器校验）
+
+> 仅当主管理器不可用时使用。手工解压不会经过主管理器的 zip 检查、版本兼容检查与安装确认，也不会写入管理器记录；请自行确认来源并核对 SHA-256。
 
 在仓库根目录生成发布包（发布后则直接下载同名 zip）：
 
 ```powershell
-cd C:\Users\su\Documents\NextNCM-OpenOrpheus
-npm run pack:alpha
+npm run pack
 ```
 
 产物在 `dist/`：
@@ -34,7 +37,7 @@ npm run pack:alpha
 - `extrancm-openorheus-0.2.0.zip.sha256`
 - `extrancm-openorheus-0.2.0.manifest.json`
 
-可以先校 SHA-256：
+可以先校验 SHA-256：
 
 ```powershell
 Get-FileHash .\dist\extrancm-openorheus-0.2.0.zip -Algorithm SHA256

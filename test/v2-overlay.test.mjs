@@ -87,7 +87,7 @@ test('v2 overlay: bootstrap ctx.host.overlay bridges showPage handle methods and
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompatBridge = { request: (op, args) => { calls.push([op, ...args]); if (op !== 'v2Overlay') return Promise.reject(new Error('unexpected op ' + op)); if (args[1] === 'showPage') return Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html' }); return Promise.resolve({ ok: true }); } };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-overlay', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.0-alpha.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-overlay', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); const out = JSON.parse(await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox));
   assert.equal(out.pluginResults[0].state, 'loaded');
   assert.deepEqual(calls.map((c) => c[2]), ['showPage', 'updatePage', 'setBounds', 'setOpacity', 'setClickThrough', 'hide', 'show', 'close']);
@@ -117,7 +117,7 @@ test('v2 overlay: bootstrap handle.onMessage queues early messages and returns a
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompatBridge = { request: (op, args) => Promise.resolve(args[1] === 'showPage' ? { ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-msg' } : { ok: true }) };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-msg', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.0-alpha.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-msg', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
   vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-msg-probe']('w-msg', { early: true });", sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__msgs', sandbox))), [{ early: true }]);
@@ -158,7 +158,7 @@ test('v2 overlay: bootstrap lifecycle state queues early events and fires late l
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompatBridge = { request: (op, args) => Promise.resolve(args[1] === 'showPage' ? { ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-life' } : { ok: true }) };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-life', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.0-alpha.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-life', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
   vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', null, 'ready'); window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', {reason:'page'}, 'closed'); window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', {message:'boom'}, 'error');", sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__s', sandbox))), { ready: [1], closed: ['page'], error: ['boom'] });
@@ -214,7 +214,7 @@ test('v2 overlay: bootstrap multiple handles send their own id and filter callba
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompatBridge = { request: (op, args) => { calls.push([op, ...args]); if (args[1] === 'showPage') return Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-multi-' + (++seq) }); return Promise.resolve({ ok: true }); } };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.0-alpha.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-multi', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.0-alpha.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-multi', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
   assert.equal(vm.runInContext('window.__h1.id', sandbox), 'w-multi-1'); assert.equal(vm.runInContext('window.__h2.id', sandbox), 'w-multi-2');
   vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-1', {only:'one'}, undefined); window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-2', {only:'two'}, undefined); window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-1', null, 'ready');", sandbox);

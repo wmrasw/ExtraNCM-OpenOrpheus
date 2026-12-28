@@ -2,12 +2,15 @@
 
 更新：2026-12-28
 
-> 当前：0.2.0-alpha.3 发布（2026-12-28：自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn；详见 [release notes](release-notes-0.2.0-alpha.3.md)）。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
+> 当前：0.2.0-alpha.4 发布（2026-12-28：overlay 生命周期、多窗口；详见 [release notes](release-notes-0.2.0-alpha.4.md)）。0.2.0-alpha.3 是自定义 HTML overlay、page↔host 消息、跨宿主几何一致、process.spawn。0.2.0-alpha.2 是 v2 资源/配置页/主题顺序化。范围见 [v2-compat-scope.md](v2-compat-scope.md)；证据见 [v2-overlay-window-evidence.md](v2-overlay-window-evidence.md)、[v2-process-evidence.md](v2-process-evidence.md)。
 
 
-## WIP（未发布）
+## Alpha 0.2.0-alpha.4（2026-12-28：overlay 生命周期 + 多窗口）
 
-- [x] 2026-12-28 overlay 生命周期：`handle.onReady/onClosed/onError`、页面 `window.extrancmOverlay.close()`（onClosed reason=page/plugin）、状态粘性补发、helper loader.evalPage 事件与 page-close owner 释放；adapter **95 pass** / main **297 pass**；同轮含多窗口（最多 4 个 page 窗口，id 隔离，owner 最后一个窗口关闭才释放）；见 [overlay-lifecycle-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-lifecycle-2026-12-28.md)。
+- [x] 2026-12-28 overlay 生命周期：`handle.onReady/onClosed/onError`、页面 `window.extrancmOverlay.close()`（onClosed reason=page/plugin）、状态粘性补发、helper loader.evalPage 事件与 page-close owner 释放。
+- [x] 2026-12-28 overlay 多窗口：同 owner 最多 4 个 page 窗口，handle 带 `id`，message/lifecycle 与窗口方法逐窗口隔离；只关单个窗口时保留 owner，最后一个关闭才释放；page 与 legacy `showText` 互斥。
+- adapter **95 pass** / main **297 pass**；OO 0.22.4 两窗口实机 + helper 直连多窗口验证；见 [overlay-lifecycle-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-lifecycle-2026-12-28.md)、[overlay-multiwindow-2026-12-28.md](https://github.com/wmrasw/ExtraNCM/blob/master/docs/quality/overlay-multiwindow-2026-12-28.md)。
+- 资产：`extrancm-openorheus-0.2.0-alpha.4.zip` — 130,768 B / 40 files / sha256 `32ae518d1d9228d4659e9ddda22eb411ce1e922bc39031bd9ffe9bd6bd3788df`。
 
 ## Alpha 0.2.0-alpha.3（2026-12-28：HTML overlay + page↔host 消息 + 跨宿主一致 + process.spawn）
 

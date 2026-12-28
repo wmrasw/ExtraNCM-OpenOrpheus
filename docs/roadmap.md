@@ -1,5 +1,12 @@
 # 路线：从 scaffold 到 alpha
 
+## Alpha 0.2.0-alpha.4（2026-12-28：overlay 生命周期 + 多窗口）
+
+- [x] overlay 生命周期：onReady/onClosed/onError、页面 close、状态粘性、helper 事件与 owner 释放。
+- [x] overlay 多窗口：同 owner 最多 4 个 page 窗口（id 隔离），只关一个窗口保留 owner，最后关闭才释放。
+- [x] adapter 95 pass / main 297 pass；OO 0.22.4 两窗口实机 + helper 直连验证。
+- [x] 资产：extrancm-openorheus-0.2.0-alpha.4.zip（130,768 B / 40 files / sha256 32ae518d…）。
+
 ## Alpha 0.2.0-alpha.3（2026-12-28）
 
 - [x] ctx.process.spawn / kill：manifest 声明二进制；sha256/platform/path 校验；cwd/env/windowsHide；per-slug 生命周期；实机 ping.exe + disable/uninstall 清进程树。

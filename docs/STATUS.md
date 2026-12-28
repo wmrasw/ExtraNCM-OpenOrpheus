@@ -9,7 +9,7 @@
 - [x] 同步 main 1.1.34：channel.call 原调用同步抛错不再重复；window.channel 对象替换后 rehook；新增回归测试。
 - [x] adapter **99 pass** / main **309 pass**；main 官方 smoke 17/17 / P0 10/10。
 - [x] 资产：`extrancm-openorheus-0.2.0-alpha.10.zip` — 137,216 B / 41 files / sha256 `3a1ccac2f54433ae6fd72e01d31a536c19b1884f0cfdbd84d1aebe44ce7942c8`。
-- [ ] 已发布 GitHub pre-release：待填。
+- [x] 已发布 GitHub pre-release：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.0-alpha.10（tag `v0.2.0-alpha.10` → 9f80de8；zip 137,216 B / 41 files，sha256 3a1ccac2…，发布于 2026-12-28T15:13:20Z）。
 
 ## Alpha 0.2.0-alpha.9（2026-12-28：ctx.menu 收口）
 

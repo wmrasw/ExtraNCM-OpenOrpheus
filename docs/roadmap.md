@@ -5,7 +5,7 @@
 - [x] channel.call 原调用抛错单调用；channel 对象替换 rehook；主仓 1.1.34 回归（smoke17/17, P0 10/10）。
 - [x] adapter **99 pass** / main **309 pass**。
 - [x] 资产：extrancm-openorheus-0.2.0-alpha.10.zip（137,216 B / 41 files / sha256 3a1ccac2…）。
-- [ ] 已发布 GitHub pre-release：待填。
+- [x] 已发布 GitHub pre-release：`v0.2.0-alpha.10` → 9f80de8，发布于 2026-12-28T15:13:20Z；见 [release notes](release-notes-0.2.0-alpha.10.md)。
 
 ## Alpha 0.2.0-alpha.9（2026-12-28：ctx.menu 收口）
 

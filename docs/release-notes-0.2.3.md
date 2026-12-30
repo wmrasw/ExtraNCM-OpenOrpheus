@@ -22,14 +22,10 @@
 - `npm test`：**110 pass**；`npm run check`：70 文件 0 失败；`npm run check:links`：12 文件。
 - `npm run pack`：0.2.3 zip 157,206 B / 44 files，sha256 `8829dec12e9fb2752df4afc91dc692a16f2328b95a47d4982113ffb5e85eec48`；manifest 4,610 B；`.zip.sha256` 96 B；包内含 `assets/icon.png`（32,752 B）。
 - 图标来源：`wmrasw/ExtraNCM` `assets/extrancm-256.png`；Open Orpheus 资产协议按插件 `assets/` 提供（`assets://plugins/<id>/icon.png`）。
-- Open Orpheus 0.22.4 真机验证：待补/见发布记录。
+- Open Orpheus 0.22.4 隔离测试实例（独立 APPDATA，不触碰真实 profile）成功加载含图标的 0.2.3 适配器；图标路径（`metadata.icon` → `assets://plugins/<id>/icon.png` → 插件 `assets/icon.png`）经 OO `app.asar` 源码与包内容核对；插件管理页目视确认待更新并完整重启 OO 后完成。
 
 ## 资产
 
 - `extrancm-openorheus-0.2.3.zip` — 157,206 B / 44 files / sha256 `8829dec12e9fb2752df4afc91dc692a16f2328b95a47d4982113ffb5e85eec48`
 - `extrancm-openorheus-0.2.3.zip.sha256`
 - `extrancm-openorheus-0.2.3.manifest.json`
-
-## 发布后
-
-- 待发布后回填。

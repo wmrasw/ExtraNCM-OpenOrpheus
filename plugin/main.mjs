@@ -21,6 +21,7 @@ import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE, readExtraNcmManagerHint, readExtraNcmRuntime } from './extra-ncm-link.mjs';
 import { createManagerHotkeyFallback, readManagerHotkey } from './manager-hotkey.mjs';
 import { normalizeBootMaskSettings, resolveBootMaskImages } from './boot-mask-config.mjs';
+import { resolveV1BridgePath, buildV1ExecEnv } from './v1-bridge.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // app.readConfig/writeConfig → <userData>/config.json (same relative location as official host config.json).
@@ -879,8 +880,7 @@ function readBootstrap(pageUrl) {
 }
 
 function bridgePath(value) {
-  if (typeof value !== 'string' || !value.trim()) throw new Error('invalid fs path');
-  return value;
+  return resolveV1BridgePath(value, app.getPath('userData'));
 }
 
 async function v2PickFile(slug, payload) {
@@ -1032,7 +1032,9 @@ async function handleBridge(_event, payload) {
     const showWindow = args[2] === true;
     return await new Promise(function (resolve) {
       try {
-        const child = childProcessExec(command, { windowsHide: !showWindow, maxBuffer: 1024 * 1024 }, function () {});
+        // v1 子进程带 BETTERNCM_PROFILE=<userData>：伴生程序（如 skyline-lyric 的 overlay.exe）
+        // 据此定位数据目录，需与 betterncm.app.getDataPath() 保持一致。
+        const child = childProcessExec(command, { windowsHide: !showWindow, maxBuffer: 1024 * 1024, env: buildV1ExecEnv(process.env, app.getPath('userData')) }, function () {});
         try { if (child.stdout) child.stdout.resume(); } catch (e) {}
         try { if (child.stderr) child.stderr.resume(); } catch (e) {}
         child.once('error', function () { resolve(false); });
@@ -1055,7 +1057,11 @@ async function handleBridge(_event, payload) {
     const exts = filterArg.split(/[\0,;\s]+/).map((s) => s.replace(/^\./, '')).filter(Boolean);
     const options = { properties: ['openFile'] };
     if (exts.length) options.filters = [{ name: 'Files', extensions: exts }];
-    if (initial && initial !== './' && initial !== '.' && fs.existsSync(initial)) options.defaultPath = initial;
+    if (initial && initial !== './' && initial !== '.') {
+      let initialPath = '';
+      try { initialPath = bridgePath(initial); } catch (e) {}
+      if (initialPath && fs.existsSync(initialPath)) options.defaultPath = initialPath;
+    }
     const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
     const res = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
     return res.canceled ? '' : (res.filePaths && res.filePaths[0] || '');

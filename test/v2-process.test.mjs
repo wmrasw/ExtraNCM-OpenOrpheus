@@ -51,7 +51,7 @@ test('v2 process: spawn validates manifest binary/platform/sha, uses cwd/env/win
   const f = fixture(); const calls = []; const taskkills = [];
   let svc = null;
   try {
-    svc = createV2ProcessService({ dataDir: f.dataDir, platform: 'win32', arch: 'x64', env: { SystemRoot: 'C:\\Windows', PATH: 'C:\\Windows\\System32', SECRET_TOKEN: 'must-not-leak' }, spawnImpl: fakeSpawn(calls), execFileImpl: (cmd, args, opts, cb) => { taskkills.push({ cmd, args, opts }); if (cb) cb(null); } });
+    svc = createV2ProcessService({ dataDir: f.dataDir, platform: 'win32', arch: 'x64', env: { SystemRoot: 'C:\\Windows', SystemDrive: 'C:', ProgramData: 'C:\\ProgramData', PATH: 'C:\\Windows\\System32', SECRET_TOKEN: 'must-not-leak', BETTERNCM_PROFILE: 'C:\\betterncm' }, spawnImpl: fakeSpawn(calls), execFileImpl: (cmd, args, opts, cb) => { taskkills.push({ cmd, args, opts }); if (cb) cb(null); } });
     const good = { ...f.binary };
     const r = await svc.spawn('plug-a', f.pluginRoot, [good], { binary: 'probe', args: ['--hello', 'world'] });
     assert.deepEqual(r, { pid: 5000, binary: 'probe', path: 'bin/probe.exe' });
@@ -63,7 +63,10 @@ test('v2 process: spawn validates manifest binary/platform/sha, uses cwd/env/win
     assert.equal(calls[0].options.windowsHide, true);
     assert.equal(calls[0].options.stdio, 'ignore');
     assert.equal(calls[0].options.env.SECRET_TOKEN, undefined);
+    assert.equal(calls[0].options.env.BETTERNCM_PROFILE, undefined);
     assert.equal(calls[0].options.env.SYSTEMROOT, 'C:\\Windows');
+    assert.equal(calls[0].options.env.SYSTEMDRIVE, 'C:');
+    assert.equal(calls[0].options.env.PROGRAMDATA, 'C:\\ProgramData');
     assert.equal(existsSync(join(f.dataDir, 'plug-a')), true);
     assert.equal(svc.kill('other', 5000), false);
     assert.equal(svc.kill('plug-a', 5000), true);
@@ -79,6 +82,19 @@ test('v2 process: spawn validates manifest binary/platform/sha, uses cwd/env/win
     const badSvc = createV2ProcessService({ dataDir: f.dataDir, platform: 'win32', arch: 'x64', env: {}, spawnImpl: fakeSpawn([], { fail: true }), execFileImpl: () => {} });
     await assert.rejects(() => badSvc.spawn('plug-b', f.pluginRoot, [good], { binary: 'probe' }), /进程启动失败/);
     assert.equal(badSvc.stopAll(), 0);
+  } finally { if (svc) svc.stopAll(); rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('v2 process: Windows env restores SystemRoot/SystemDrive/ProgramData when OO plugin env is stripped', async () => {
+  const f = fixture(); const calls = []; let svc = null;
+  try {
+    svc = createV2ProcessService({ dataDir: f.dataDir, platform: 'win32', arch: 'x64', env: { WINDIR: 'C:\\WINDOWS', PATH: 'C:\\Windows\\System32' }, spawnImpl: fakeSpawn(calls), execFileImpl: (cmd, args, opts, cb) => { if (cb) cb(null); } });
+    await svc.spawn('plug-strip', f.pluginRoot, [f.binary], { binary: 'probe' });
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].options.env.WINDIR, 'C:\\WINDOWS');
+    assert.equal(calls[0].options.env.SystemRoot, 'C:\\WINDOWS');
+    assert.equal(calls[0].options.env.SystemDrive, 'C:');
+    assert.equal(calls[0].options.env.ProgramData, 'C:\\ProgramData');
   } finally { if (svc) svc.stopAll(); rmSync(f.root, { recursive: true, force: true }); }
 });
 

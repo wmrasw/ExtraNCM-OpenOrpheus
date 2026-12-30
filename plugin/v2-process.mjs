@@ -3,11 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawn as spawnChild, execFile as execFileCb } from 'node:child_process';
+import { withWindowsPlatformEnv } from './platform-env.mjs';
 
 const SAFE_SLUG = /^[A-Za-z0-9._-]{1,120}$/;
 const MAX_ARGS = 32;
 const MAX_ARG_LENGTH = 2048;
-const ENV_KEYS = ['SYSTEMROOT', 'WINDIR', 'PATH', 'TEMP', 'TMP', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA'];
+// Include SystemDrive/ProgramData so Windows children can expand %SystemDrive% paths
+// instead of creating literal "%SystemDrive%" cache directories under their cwd.
+const ENV_KEYS = ['SYSTEMROOT', 'WINDIR', 'PATH', 'TEMP', 'TMP', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'SYSTEMDRIVE', 'PROGRAMDATA'];
 
 function envSubset(env) {
   const out = {};
@@ -96,7 +99,7 @@ export function createV2ProcessService(options = {}) {
     if (String(binary.sha256 || '').toLowerCase() !== sha) throw new Error('二进制 sha256 校验失败: ' + resolved.rel);
     const args = normalizeV2ProcessArgs(opts.args);
     const cwd = cwdFor(safe);
-    const env = envSubset(envSource);
+    const env = withWindowsPlatformEnv(envSubset(envSource), platform);
     const child = spawnImpl(resolved.file, args, { cwd: cwd, env: env, shell: false, windowsHide: true, stdio: 'ignore' });
     if (!child || typeof child.on !== 'function') throw new Error('进程启动失败');
     attach(safe, child);

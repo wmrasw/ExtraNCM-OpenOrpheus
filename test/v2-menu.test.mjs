@@ -17,7 +17,7 @@ test('v2 menu: bootstrap ctx.menu.onOpen rewrites popupMenu payload; hide/add/ic
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.channel = { call: function (name, cb, params) { calls.push({ name, cb, params }); }, registerCall: function (name, fn) { reg[name] = fn; } };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.1', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-menu', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.2', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-menu', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox);
   const out = JSON.parse(await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + nativeMenu + '\n' + bootstrap, sandbox));
   assert.equal(out.pluginResults[0].state, 'loaded');
@@ -48,7 +48,7 @@ test('v2 menu: ctx.menu.setIconColor tints all non-separator icons and is cleane
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.channel = { call: function (name, cb, params) { calls.push({ name, cb, params }); } };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.1', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-tint', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.2', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-tint', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox);
   await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + nativeMenu + '\n' + bootstrap, sandbox);
   const payload = { content: JSON.stringify([{ text: '收藏', menu: true, enable: true, separator: false, children: null, image_color: '#ff7e6f68', image_path: 'favorite.svg', menu_id: 'favorite' }]) };

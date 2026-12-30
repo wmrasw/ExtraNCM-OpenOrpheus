@@ -1,6 +1,6 @@
-# 0.2.x 支持范围（当前 0.2.2）
+# 0.2.x 支持范围（当前 0.2.3）
 
-目标：一个**可安装、可禁用、可回退**的 Open Orpheus 兼容层 0.2.x（0.2.0 首个非预发布；0.2.1 为维护补丁；0.2.2 为 v1 bridge/子进程环境修复补丁），而不是全量 BetterNCM 承诺。
+目标：一个**可安装、可禁用、可回退**的 Open Orpheus 兼容层 0.2.x（0.2.0 首个非预发布；0.2.1 为维护补丁；0.2.2 为 v1 bridge/子进程环境修复补丁；0.2.3 为插件卡图标补丁），而不是全量 BetterNCM 承诺。
 
 > 安装、更新与插件市场走 ExtraNCM 主管理器的 Open Orpheus 模式：安装器可选 Open Orpheus 宿主；设置 → 管理模式 →「兼容层」页支持本地 zip / GitHub release 更新；OO 插件页与市场复用主管理器。本仓只发布兼容层 zip。
 
@@ -24,11 +24,12 @@
 - 改动客户端/宿主本体、绕过签名/DRM/会员；
 - 需要宿主进程存活检测的 v1 伴生程序：例如 skyline-lyric 0.1.1 的 `overlay.exe` 会检查 `cloudmusic.exe`/`cloudmusicn.exe`，OO 下 bridge/数据目录/health 已对齐并可启动，但 overlay 收到心跳后会自行退出；适配层不伪造网易云进程，持久桌面歌词需上游适配。
 
-## 0.2.x 验收（0.2.0 基线，0.2.1/0.2.2 沿用）
+## 0.2.x 验收（0.2.0 基线，0.2.1/0.2.2/0.2.3 沿用）
 
 - [ ] 干净 profile 下按文档安装、启用、禁用、卸载后无残留 —— **未完成**：0.2.0 验收是已有 profile 上 0.2.0-alpha.10 → 0.2.0 覆盖升级，全新 OS profile 未做；
 - [x] 不匹配的 Open Orpheus/payload 被拒绝且不会破坏宿主；
 - [x] 支持插件子集加载成功，无新增 runtimeErrors（0.2.0 验收 loaded5，runtimeErrors []；早期 MaterialYou getImageData 问题已由封面 CORS 修复，不是豁免项）；
 - [x] RNP now-playing 流程（Apple 未启用时）通过；
 - [x] 一条回退路径：停用适配器后宿主仍正常；
+- [x] 0.2.3 插件卡图标：新增 `plugin/assets/icon.png` 与 metadata `icon`，打包白名单纳入；Open Orpheus 0.22.4 插件管理页显示 ExtraNCM 图标；无运行时行为变化；
 - [x] 0.2.2 v1 bridge/子进程环境：async/sync fs 相对路径按 `getDataPath()` 数据根解析、`app.exec` 注入 `BETTERNCM_PROFILE` 与 Windows 平台变量、v2 spawn 平台变量兜底；OO 0.22.4 真机 skyline-lyric 0.1.1 加载/启动 overlay/`/health` 200；overlay 常驻受其自身 `cloudmusic.exe` 检查限制（见 Out of scope）。

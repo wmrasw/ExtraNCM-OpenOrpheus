@@ -29,14 +29,23 @@ test('pack allowlist: RUNTIME_FILES exactly matches plugin/ runtime tree', () =>
   assert.ok(runtimeAllow.every((f) => !/\.plugin$|(^|\/)docs\/|(^|\/)test\//.test(f)));
 });
 
+test('plugin icon: metadata.icon points to a packaged PNG under plugin/assets', () => {
+  const meta = JSON.parse(readFileSync(path.join(ROOT, 'plugin/metadata.json'), 'utf8'));
+  assert.equal(meta.icon, 'icon.png');
+  assert.ok(runtimeAllow.includes('assets/' + meta.icon));
+  const png = readFileSync(path.join(ROOT, 'plugin/assets', meta.icon));
+  assert.ok(png.length > 1000);
+  assert.equal(png.subarray(1, 4).toString('ascii'), 'PNG');
+});
+
 test('package scripts: pack is an alias of pack:alpha', () => {
   const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.ok(pkg.scripts.pack);
   assert.equal(pkg.scripts.pack, pkg.scripts['pack:alpha']);
 });
 
-const manifestPath = path.join(ROOT, 'dist', 'extrancm-openorheus-0.2.2.manifest.json');
-const zipPath = path.join(ROOT, 'dist', 'extrancm-openorheus-0.2.2.zip');
+const manifestPath = path.join(ROOT, 'dist', 'extrancm-openorheus-0.2.3.manifest.json');
+const zipPath = path.join(ROOT, 'dist', 'extrancm-openorheus-0.2.3.zip');
 
 test('pack manifest/zip: release assets agree with allowlist (when dist is present)', { skip: !existsSync(manifestPath) || !existsSync(zipPath) }, () => {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));

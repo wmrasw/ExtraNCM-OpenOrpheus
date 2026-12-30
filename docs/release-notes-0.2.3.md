@@ -29,3 +29,8 @@
 - `extrancm-openorheus-0.2.3.zip` — 157,206 B / 44 files / sha256 `8829dec12e9fb2752df4afc91dc692a16f2328b95a47d4982113ffb5e85eec48`
 - `extrancm-openorheus-0.2.3.zip.sha256`
 - `extrancm-openorheus-0.2.3.manifest.json`
+
+## 发布后
+
+- GitHub release `v0.2.3`：isPrerelease=false / isDraft=false / latest=true；tag → `07e1db0`；publishedAt `2026-12-30T11:59:39Z`。
+- 资产：zip 157,206 B / sha256 `8829dec12e9fb2752df4afc91dc692a16f2328b95a47d4982113ffb5e85eec48`；manifest 4,610 B / sha256 `a87b3be76baed387fe08a085e26541b85d988ac7d5c24e3ac3f9d48436841b41`；sha256 文件 96 B / sha256 `446deb7074ffea719261e090b5f6e56d8be2708255ca0646431765f71c714c2b`；下载复核一致；zip 44 文件含 `assets/icon.png`。

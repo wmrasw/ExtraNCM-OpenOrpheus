@@ -2,7 +2,7 @@
 
 公开文档（随仓库）：
 
-- [release-notes-0.2.5.md](release-notes-0.2.5.md)：**0.2.5 候选（未发布）** v2 音频 `ctx.audio.openFFT`/`openStream`（OO Player PCM honeypot + 系统 loopback）、权限 `audio.fft`/`audio.stream`、基线 1.1.45、差异与限制；
+- [release-notes-0.2.5.md](release-notes-0.2.5.md)：0.2.5 v2 音频 `ctx.audio.openFFT`/`openStream`（OO Player PCM honeypot + 系统 loopback）、权限 `audio.fft`/`audio.stream`、基线 1.1.45、差异与限制；
 - [release-notes-0.2.4.md](release-notes-0.2.4.md)：0.2.4 overlay 多 owner 对齐（page 多 owner/共存、v2 基线 1.1.44）；
 - [release-notes-0.2.3.md](release-notes-0.2.3.md)：0.2.3 插件卡图标补丁（ExtraNCM 图标）；
 - [release-notes-0.2.2.md](release-notes-0.2.2.md)：0.2.2 v1 兼容修复（fs 相对路径/数据根、`app.exec` 环境、Windows 平台变量兜底）；

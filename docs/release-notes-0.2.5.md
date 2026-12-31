@@ -1,14 +1,23 @@
-# ExtraNCM OpenOrpheus 0.2.5（候选，未发布）
+# ExtraNCM OpenOrpheus 0.2.5（2026-12-31）
 
-> 状态：**0.2.5 候选（2026-12-31）**——代码、测试、文档与本地候选包已完成；**尚未打 tag、未创建 GitHub Release、未发布**。
-> 发布前提：先发布主仓 ExtraNCM **1.1.45**（含 `audio.stream` 权限与 `ctx.audio.openStream`/共享采集契约）；本仓 0.2.5 的 v2 兼容基线为 **ExtraNCM 1.1.45**。
+**0.2.4 之后的 v2 音频版本（非预发布）。**
 
-## 主要内容
+发布：https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.5
+
+接续 0.2.4；目标不变：Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64、payload 3.1.44.205670；v2 兼容基线 ExtraNCM 1.1.44 → **1.1.45**（前置主仓 ExtraNCM 1.1.45 已于 2026-12-31 发布，含 `audio.stream` 权限与 `ctx.audio.openStream`/共享采集契约）。
+
+## 变更
 
 - **v2 音频 API**：`ctx.audio.openFFT(options)` 与 `ctx.audio.openStream(options)` 在 Open Orpheus 适配器内实现，插件页直接订阅 OO 音频；新增权限 `audio.fft`、`audio.stream`（`v2-host-services` 支持权限与 `v2-validate` 白名单同步；此前音频插件会因权限暂未支持被 blocked）。
 - **新增 `plugin/v2-audio.js`**：页面级单例共享采集（FFT/PCM 跨插件共享）、DSP、订阅与生命周期；`main.mjs` 将其注入页面，`scripts/pack.mjs` 纳入打包白名单。
 - **v2 兼容基线**：`V2_EXTRA_BASELINE` 1.1.44 → **1.1.45**（0.2.5 起按 1.1.45 判定；旧插件 `>=1.1.34` / `>=1.1.44` 仍满足，`>=1.1.46` 被拒绝）。
 - **权限校验**：`bootstrap-v2.js` 的 `ctx.audio.openFFT`/`openStream` 在调用时校验 manifest 权限；未声明对应权限 reject（`插件未声明权限: audio.fft` / `插件未声明权限: audio.stream`）；页面未加载音频运行时 reject `audio 运行时未加载`。`ctx.audio` 与主仓一致始终存在，便于插件 feature-detect。
+
+## 安装 / 更新
+
+通过 ExtraNCM 主管理器：设置 → 管理模式「Open Orpheus」→「兼容层」页；未安装用「安装最新版本 v0.2.5」，旧版用「更新到 v0.2.5」，或本地 zip。手动安装与卸载见 [install.md](install.md)。
+
+需主管理器/主仓 ExtraNCM **1.1.45+**（识别 `audio.stream` 权限并具备同版本音频契约；1.1.44 管理器会拒绝声明 `audio.stream` 的 v2 插件）；安装/更新后需完整退出并重启 Open Orpheus。
 
 ## 采集源与语义
 
@@ -64,8 +73,8 @@
 ## 验证
 
 - **单测**：新增 `test/v2-audio.test.mjs` **11 条**（另有 manifest/权限/打包/基线测试更新）：DSP（440Hz/880Hz 峰值、静音、分带钳制、降采样）；honeypot 共享 FFT+PCM、多订阅与 fps 节流、快照/副本/关闭重开；mono 下混与 `chunkMs` 分块；逻辑 source 冲突与 system loopback；无 channel / enable 失败回退；loopback 错误/音轨 ended 的 onError/onClosed 与重开；`closeSlug` 隔离、回调异常隔离、pagehide/dispose；参数校验、不可用结果、默认 `deps.now`；bootstrap 权限拒绝/共享采集/禁用清理；音频运行时缺失；manifest 权限校验。
-- **全量**：`npm test` **124 pass / 0 fail / 0 skipped**；`npm run check` **72 文件 0 失败**；`npm run check:links` **14 文件**；`npm run pack` 产出候选包（见下）。
-- **Open Orpheus 0.22.4 真机实测通过**（隔离 profile：`OPEN_ORPHEUS_CUSTOM_DATA_DIR=<temp>/data` + CDP 9340，adapter 0.2.5 候选 zip + 探针插件 `oo-audio-probe`，权限 `audio.fft` + `audio.stream`）：
+- **全量**：`npm test` **124 pass / 0 fail / 0 skipped**；`npm run check` **72 文件 0 失败**；`npm run check:links` **14 文件**；`npm run pack` 产出本版资产（见下）。
+- **Open Orpheus 0.22.4 真机实测通过**（隔离 profile：`OPEN_ORPHEUS_CUSTOM_DATA_DIR=<temp>/data` + CDP 9340，adapter 0.2.5 发布 zip + 探针插件 `oo-audio-probe`，权限 `audio.fft` + `audio.stream`）：
   - 加载：`loadedPluginsAfter:['oo-audio-probe']`，`runtimeErrors:[]`，`errors:[]`；`ctx.env.frameworkVersion='0.2.5'`；`fftOpen`/`pcmOpen` available，`source:'netease'`、`sourceUsed:'netease'`、`fallback:false`、`sampleRate:48000`、`channels:2`。
   - OO 播放：FFT 95 帧、max=1；PCM 186 块、max≈0.488、rms≈0.195、每块 1920 帧（3840 floats）；`seq`/`at` 递增；MediaEngine 正常播放 `songId 1956777299`（320kbps，缓存 3,883,188 B）。
   - **只取 OO（真实外部 440Hz 同时播放）**：外部音通过 winmm `PlaySound` 循环播放，OO 暂停；`system` 源 FFT max=1、PCM max≈0.280/rms≈0.198（确认外部音在输出）；同一时段 `netease` 源 FFT 30 帧 max=0、PCM 50 块 max=0/rms=0。OO 恢复播放后 `netease` FFT max=1、PCM max≈0.483/rms≈0.211。
@@ -75,18 +84,18 @@
   - 未覆盖（保留）：真实 OO 上 `window.channel` 不存在/失败的回退路径（单测覆盖）；Av3a 后端；seek/切歌；页面 reload（禁用清理已测）；OO 最小化时的 loopback；多音频设备/独占模式；完整客户端 + 真实插件页的 1.1.45 `openStream` smoke（主仓侧）。
   - 测试后清理：临时 profile 已删除；真实 OO profile 的 adapter 仍为 0.2.3；未改动安装版 ExtraNCM/helper。
 
-## 候选产物（本地 pack，未发布）
+## 资产
 
 - `dist/extrancm-openorheus-0.2.5.zip` — **165,645 B / 45 files / sha256 `d228e18c9f065672f277949d935e5b7f9ac607663bf296b40dfe02e8a84c56a2`**
 - `dist/extrancm-openorheus-0.2.5.zip.sha256` — 96 B（内容为上述 sha256 + 文件名）
 - `dist/extrancm-openorheus-0.2.5.manifest.json` — **4,705 B / sha256 `809bb31a9e91d5aeb8feb9d80cfcd6ce4948682fd1f23d2e0304a996b78de8fb`**
-- 注意：`dist/` 被 gitignore，不提交；未打 tag、未创建 GitHub Release。发布前若重新 `npm run pack`，zip 内时间戳可能变化导致 hash/大小改变，需同步本文件与内部记录。
+- 注意：`dist/` 被 gitignore，不提交；本版资产由上述本地 pack 生成并随 GitHub Release `v0.2.5` 发布。如需重新 pack，zip 内时间戳会变化导致 hash/大小改变，需同步本文件与内部记录。
 
 ## 升级/兼容
 
 - 旧 v2 插件：`engines.extrancm` 兼容基线从 1.1.44 提升到 1.1.45；`>=1.1.44`/`>=1.1.34` 等旧范围仍满足；`>=1.1.46` 被拒绝。
 - 无音频权限的插件行为不变；此前因 `audio.fft` 权限被 blocked 的插件现在会加载，但需自行处理 OO 音频语义/限制（见上）。
-- 0.2.4 发布资产与说明不变；0.2.5 尚未发布——发布顺序建议：先发主仓 1.1.45（含 helper 0.6.0 / `audio.stream`），再发布 OO 0.2.5 并做 Release 资产验收。
+- 0.2.4 发布资产与说明不变；0.2.5 依赖已发布的主仓 ExtraNCM **1.1.45**（2026-12-31，含 helper 0.6.0 / `audio.stream`）。
 
 ## 权限与安全提示
 

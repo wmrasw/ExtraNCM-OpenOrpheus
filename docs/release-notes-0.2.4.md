@@ -33,6 +33,3 @@
 - `extrancm-openorheus-0.2.4.zip.sha256` — 96 B
 - `extrancm-openorheus-0.2.4.manifest.json` — 4,610 B
 
-## 发布后
-
-- 待发布（GitHub release `v0.2.4` 尚未创建）。

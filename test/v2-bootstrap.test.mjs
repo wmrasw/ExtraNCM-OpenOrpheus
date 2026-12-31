@@ -70,3 +70,14 @@ test('v2 bootstrap: unsupported v2 permission reports blocked error and does not
   assert.match(out.pluginResults[0].error, /权限暂未支持/);
   assert.deepEqual(out.loadedPluginsAfter, []);
 });
+
+test('v2 bootstrap: reports boot mask progress together with v1 plugin count', async () => {
+  const { sandbox } = makeSandbox();
+  const rec = normalizeV2Manifest(helloManifest);
+  const calls = [];
+  sandbox.__OO_BOOT_MASK__ = { progress: (done, total) => calls.push([done, total]), getState: () => ({ visible: true }) };
+  sandbox.__EXTRANCM_V2_BOOT__ = { base: 5, total: 6 };
+  const out = await runBootstrap(inputFor(rec), sandbox);
+  assert.deepEqual(out.loadedPluginsAfter, ['hello-v2']);
+  assert.deepEqual(calls, [[5, 6], [6, 6]]);
+});

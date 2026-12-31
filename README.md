@@ -2,16 +2,16 @@
 
 # ExtraNCM-OpenOrpheus
 
-**Open Orpheus 上的 ExtraNCM 兼容层（v1 + v2）— 0.2.5**
+**Open Orpheus 上的 ExtraNCM 兼容层（v1 + v2）— 0.3.0**
 
-独立兼容层仓 · [0.2.5 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.2.5) · 不进入 ExtraNCM 1.x 主线
+独立兼容层仓 · [0.3.0 release](https://github.com/wmrasw/ExtraNCM-OpenOrpheus/releases/tag/v0.3.0) · 不进入 ExtraNCM 1.x 主线
 
 [主仓库](https://github.com/wmrasw/ExtraNCM) · [文档索引](docs/README.md)
 
 </div>
 
 > [!IMPORTANT]
-> 这是主仓库 ExtraNCM 的独立兼容层仓，不是网易云音乐官方客户端版 ExtraNCM 的发行物。**0.2.0 是首个非预发布版本；当前 0.2.5 为 v2 音频版本（`ctx.audio.openFFT`/`openStream`，v2 基线 ExtraNCM 1.1.45；2026-12-31 发布）；0.2.4 为 overlay 多 owner 对齐（v2 基线 1.1.44）**：支持范围限定 Open Orpheus 0.22.3/0.22.4、Windows x64、payload 3.1.44.205670；不承诺 1.x 全量 BetterNCM 兼容。安装、更新与插件市场走 ExtraNCM 主管理器的 Open Orpheus 模式（本仓不单独发 installer）。0.2.5 依赖主仓 ExtraNCM 1.1.45（`audio.stream` 权限；1.1.44 管理器不认识该权限），主仓 1.1.45 已于 2026-12-31 发布。
+> 这是主仓库 ExtraNCM 的独立兼容层仓，不是网易云音乐官方客户端版 ExtraNCM 的发行物。**0.2.0 是首个非预发布版本；当前 0.3.0 为 Open Orpheus 启动计数与配置页版本（启动遮罩计数含 v2、配置页 6/6 与 GitHub 仓库按钮；v2 基线仍为 ExtraNCM 1.1.45；2027-01-01 发布）；0.2.5 为 v2 音频版本（`ctx.audio.openFFT`/`openStream`，v2 基线 ExtraNCM 1.1.45；2026-12-31 发布）；0.2.4 为 overlay 多 owner 对齐（v2 基线 1.1.44）**：支持范围限定 Open Orpheus 0.22.3/0.22.4、Windows x64、payload 3.1.44.205670；不承诺 1.x 全量 BetterNCM 兼容。安装、更新与插件市场走 ExtraNCM 主管理器的 Open Orpheus 模式（本仓不单独发 installer）。0.3.0 依赖主仓 ExtraNCM 1.1.45+（`audio.stream` 权限）；建议主仓 1.2.2+（兼容性预检已识别 0.3.0 基线 1.1.45）。
 
 ## 这是什么
 
@@ -21,21 +21,21 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | **0.2.5**（2026-12-31 v2 音频：`ctx.audio.openFFT` / `openStream`，权限 `audio.fft`/`audio.stream`，OO Player PCM honeypot + 系统 loopback；v2 兼容基线 ExtraNCM 1.1.45；前置主仓 ExtraNCM 1.1.45 已发布）；上一版 **0.2.4**（overlay 多 owner 对齐，基线 1.1.44） |
-| v2 兼容 | v2 loader / ctx.theme / ctx.menu / config.schema / config.page / ctx.assets.url / events+ncm / 权限 host / secrets / pages+layers / overlay（多 owner page + 旧文本共存）/ process（限定支持）/ `ctx.audio.openFFT`+`openStream`（默认 `source:'netease'` 走 OO Player PCM honeypot 只取 OO 自身音频；`source:'system'` 走系统 loopback；`audio.fft`/`audio.stream` 已支持；限制见 [0.2.5 release notes](docs/release-notes-0.2.5.md)） |
+| 阶段 | **0.3.0**（2027-01-01：启动遮罩进度计数含 v2（5 个 v1 + 1 个 v2 → `x/6`）、配置页「已加载插件」聚合 v1+v2（6/6）并列出 v2 插件与错误、配置页右上角 GitHub 仓库按钮；无额外启动等待；v2 基线保持 ExtraNCM 1.1.45）；上一版 **0.2.5**（v2 音频 `openFFT`/`openStream`、`audio.stream`，基线 1.1.45，2026-12-31） |
+| v2 兼容 | v2 loader / ctx.theme / ctx.menu / config.schema / config.page / ctx.assets.url / events+ncm / 权限 host / secrets / pages+layers / overlay（多 owner page + 旧文本共存）/ process（限定支持）/ `ctx.audio.openFFT`+`openStream`（默认 `source:'netease'` 走 OO Player PCM honeypot 只取 OO 自身音频；`source:'system'` 走系统 loopback；`audio.fft`/`audio.stream` 已支持；限制见 [0.2.5 release notes](docs/release-notes-0.2.5.md)）；0.3.0 未改 v2 API/权限/基线 |
 | 目标宿主 | Open Orpheus 0.22.3 / 0.22.4 / Electron 45.7.0 / Windows x64 |
 | 目标页面 payload | 3.1.44.205670 |
-| 可安装产物 | `dist/extrancm-openorheus-0.2.5.zip`（`npm run pack`；有 sha256 + manifest）；dev 脚本仍保留 |
-| 安装/更新 | ExtraNCM 主管理器 → 设置 → 管理模式「Open Orpheus」→「兼容层」页：本地 zip 或 GitHub release 检查更新；OO 插件市场/插件页复用主管理器。本仓不单独发 installer。当前 release 为 0.2.5；声明 `audio.stream` 的插件需主仓 ExtraNCM 1.1.45+（已发布） |
-| 支持承诺 | 0.2.x 限定支持：OO 0.22.3/0.22.4 + Windows x64 + payload 3.1.44.205670；范围与已知边界见 [docs/scope.md](docs/scope.md)，不是 1.x 全量承诺。0.2.5 音频依赖 OO 0.22.x 内部 `window.channel`/`audioplayer.*`（不保证未来 OO 版本）与主仓 ExtraNCM 1.1.45 |
+| 可安装产物 | `dist/extrancm-openorheus-0.3.0.zip`（`npm run pack`；有 sha256 + manifest）；dev 脚本仍保留 |
+| 安装/更新 | ExtraNCM 主管理器 → 设置 → 管理模式「Open Orpheus」→「兼容层」页：本地 zip 或 GitHub release 检查更新；OO 插件市场/插件页复用主管理器。本仓不单独发 installer。当前 release 为 0.3.0；声明 `audio.stream` 的插件需主仓 ExtraNCM 1.1.45+（已发布），建议管理器 1.2.2+（兼容性预检识别 0.3.0） |
+| 支持承诺 | 0.2.x/0.3.x 限定支持：OO 0.22.3/0.22.4 + Windows x64 + payload 3.1.44.205670；范围与已知边界见 [docs/scope.md](docs/scope.md)，不是 1.x 全量承诺。0.3.0 不改变 v2 基线（1.1.45），仅修正 OO 启动计数与配置页；0.2.5 音频依赖 OO 0.22.x 内部 `window.channel`/`audioplayer.*` 与主仓 ExtraNCM 1.1.45 |
 
 ## 安装 / 更新
 
 在 ExtraNCM 主管理器里：设置 → 管理模式「Open Orpheus」→「兼容层」页。
 
 - 点「检查更新」只会查询最新 release，不会开始安装；
-- 未安装时用「安装最新版本 v0.2.5」；已有旧版时用「更新到 v0.2.5」；也可用「从本地 ZIP 安装…」选择 zip；
-- 0.2.5 依赖主仓 ExtraNCM 1.1.45+（2026-12-31 已发布）识别 `audio.stream` 权限；1.1.44 管理器会拒绝声明该权限的 v2 插件；
+- 未安装时用「安装最新版本 v0.3.0」；已有旧版时用「更新到 v0.3.0」；也可用「从本地 ZIP 安装…」选择 zip；
+- 0.3.0 依赖主仓 ExtraNCM 1.1.45+（2026-12-31 已发布）识别 `audio.stream` 权限；建议主管理器 1.2.2+（2027-01-01，兼容性预检已识别 0.3.0 基线 1.1.45）；1.1.44 管理器会拒绝声明 `audio.stream` 权限的 v2 插件；
 - 安装/更新/卸载后需完整退出并重启 Open Orpheus；
 - 手动解压 zip 的备选方式会绕过主管理器校验，只在管理器不可用时使用。
 
@@ -48,10 +48,10 @@ v1 插件可读取只读快照 `betterncm.env`：
 ```js
 {
   framework: 'extrancm',
-  frameworkVersion: '0.2.5', // 本仓适配层版本
+  frameworkVersion: '0.3.0', // 本仓适配层版本
   host: 'open-orpheus',
   hostVersion: '0.22.4',
-  adapterVersion: '0.2.5'
+  adapterVersion: '0.3.0'
 }
 ```
 
@@ -79,7 +79,8 @@ v1 插件可读取只读快照 `betterncm.env`：
 
 ## 版本记录
 
-- **0.2.5（2026-12-31，v2 音频）**：新增 `plugin/v2-audio.js`，在 OO 适配器内实现 `ctx.audio.openFFT` / `ctx.audio.openStream` 与权限 `audio.fft` / `audio.stream`；`source:'netease'`（默认）通过 `window.channel` + OO Player PCM honeypot 只取 OO 自身音频（外部应用被排除），不可用时回退系统 loopback 并如实上报 `sourceUsed:'system'`/`fallback:true`；`source:'system'` 使用 `getDisplayMedia` loopback + `MediaStreamTrackProcessor`；FFT 算法、共享采集、逻辑 source 冲突、close/onError/onClosed 等与主仓契约对齐；v2 兼容基线 1.1.44 → **1.1.45**（主仓 ExtraNCM 1.1.45 已于 2026-12-31 发布，含 `audio.stream`/`openStream`）。详见 [0.2.5 release notes](docs/release-notes-0.2.5.md)。
+- **0.3.0（2027-01-01，OO 启动计数与配置页）**：启动遮罩进度总数改为 v1 + v2（原只按 v1 计算，6 个插件显示 `5/5` → 现在 `x/6`，v2 完成后 `6/6`）；v1 与 v2 均为内嵌源码同步加载，不增加等待（实测 `0/6→5/6` 约 0.62s，等待无意义）；配置页「已加载插件」聚合 v1+v2（`5/5` → `6/6`），插件列表与「待处理问题」纳入 v2 插件/错误；配置页右上角新增 GitHub 仓库图标按钮（`open-repo` → `shell.openExternal`，仅接受 `https://github.com/<owner>/<repo>` 形式的 `metadata.homepage`，否则回退本仓）；未加 i 关于按钮（详情外壳与配置页头部已有名称/版本/作者/简介）；v2 基线/权限/API 不变。详见 [0.3.0 release notes](docs/release-notes-0.3.0.md)。
+- **0.2.5（2026-12-31，v2 音频）**
 - **0.2.4（2026-12-31，overlay 多 owner 对齐）**：Electron overlay 对齐主仓 ExtraNCM 1.1.44 语义——page 多 owner 并存（每 owner ≤4、全局 ≤8）、page 与旧文本 overlay 共存（旧文本仍单实例、按 owner 校验/关闭）、无文本 `hide()/setClickThrough()` no-op、`update()` 无文本可创建并占用、owner 精确关闭与跨 owner 拒绝；v2 兼容基线 1.1.34 → **1.1.44**；`audio.fft` / 网易云进程 loopback 仍未支持。详见 [0.2.4 release notes](docs/release-notes-0.2.4.md)。
 - **0.2.3（2026-12-30，插件卡图标补丁）**：为适配器补充 ExtraNCM 图标（`plugin/assets/icon.png`，metadata `icon` 字段，打包白名单纳入）；Open Orpheus 插件管理页不再显示默认方块图标。无运行时行为变化；详见 [0.2.3 release notes](docs/release-notes-0.2.3.md)。
 - **0.2.2（2026-12-30，v1 兼容修复）**：v1 fs 相对路径按 `app.getDataPath()` 数据根解析；`app.exec` 注入 `BETTERNCM_PROFILE` 并补齐 `SystemRoot`/`SystemDrive`/`ProgramData`；v2 `process.spawn` 环境白名单补 `SystemDrive`/`ProgramData` 与平台变量兜底；详见 [0.2.2 release notes](docs/release-notes-0.2.2.md)。
@@ -102,7 +103,7 @@ v1 插件可读取只读快照 `betterncm.env`：
 ## 仓库结构
 
 ```
-plugin/    兼容层运行时源码（0.2.5 zip 的唯一内容来源）
+plugin/    兼容层运行时源码（0.3.0 zip 的唯一内容来源）
 docs/      公开文档（安装、范围、v2 范围、发布说明）
 scripts/   check / check:links / install-dev / pack
 test/      node --test 单测

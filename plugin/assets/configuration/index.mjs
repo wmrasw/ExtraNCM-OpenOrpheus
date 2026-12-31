@@ -5,13 +5,18 @@
 const ROUTE = 'extrancmOpenOrpheus';
 const POLL_MS = 5000;
 
-const STATIC_HTML = [
+export const STATIC_HTML = [
   '<div class="xno-head">',
   '  <div>',
   '    <h2 class="xno-title">ExtraNCM 兼容层</h2>',
   '    <p class="xno-desc">适配器运行状态与插件概览。</p>',
   '  </div>',
-  '  <span class="xno-version" data-xno-version>—</span>',
+  '  <div class="xno-head-right">',
+  '    <span class="xno-version" data-xno-version>—</span>',
+  '    <button type="button" class="xno-github" data-xno-action="open-repo" title="打开 GitHub 仓库" aria-label="打开 GitHub 仓库">',
+  '      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+  '    </button>',
+  '  </div>',
   '</div>',
   '<div class="xno-actions">',
   '  <button type="button" class="xno-btn xno-btn-primary" data-xno-action="refresh">刷新状态</button>',
@@ -39,6 +44,7 @@ function fmtTime(value) {
 
 function scopeLabel(scope) {
   if (scope === 'runtime') return 'runtime';
+  if (scope === 'v2') return 'v2';
   if (scope === 'preload') return 'preload';
   if (scope === 'source') return '源码求值';
   if (scope === 'onLoad') return 'onLoad';
@@ -67,9 +73,11 @@ function stat(label, value, sub, tone) {
     '<div class="xno-stat-sub">' + esc(sub) + '</div></div>';
 }
 
-function renderStatus(s) {
+export function renderStatus(s) {
   const env = s.environment || {};
   const inj = s.injection || {};
+  const v2 = s.v2 || {};
+  const v2Plugins = Array.isArray(v2.plugins) ? v2.plugins : [];
   const paths = s.paths || {};
   const adapter = s.adapter || {};
   const guardLabel = env.guardOk === true ? '通过' : env.guardOk === false ? '未通过' : '未记录';
@@ -78,9 +86,11 @@ function renderStatus(s) {
   const runtimeErrors = inj.runtimeErrors || [];
   const sourceErrors = inj.sourceErrors || [];
   const errorCount = Number(inj.errorCount) || 0;
-  const totalErrors = errorCount + guardErrors.length;
-  const loadedCount = Number(inj.loadedCount) || 0;
-  const pluginCount = Number(inj.pluginCount) || 0;
+  const v2RuntimeErrors = Array.isArray(v2.runtimeErrors) ? v2.runtimeErrors : [];
+  const v2PluginErrors = v2Plugins.filter(function (p) { return p && p.error; }).map(function (p) { return { scope: 'v2', slug: p.slug || '', message: p.error }; });
+  const totalErrors = errorCount + v2RuntimeErrors.length + v2PluginErrors.length + guardErrors.length;
+  const loadedCount = new Set((Array.isArray(inj.loaded) ? inj.loaded : []).concat(Array.isArray(v2.loaded) ? v2.loaded : [])).size;
+  const pluginCount = (Number(inj.pluginCount) || 0) + (Number(v2.pluginCount) || 0);
   const payload = env.clientVersion || inj.clientVersion || '—';
   const injectedLabel = adapter.active ? (adapter.injected ? '当前页面已注入' : '等待主页面注入') : '适配器未激活';
   const injectedTone = adapter.injected ? 'is-ok' : (adapter.active ? 'is-wait' : 'is-bad');
@@ -89,21 +99,23 @@ function renderStatus(s) {
     stat('环境守卫', guardLabel, (env.hostVersion || '—') + ' · Electron ' + (env.electronVersion || '—'), guardTone),
     stat('客户端 payload', payload, injectedLabel, injectedTone),
     stat('已加载插件', loadedCount + ' / ' + pluginCount, inj.at ? fmtTime(inj.at) : '尚无注入结果', loadedCount > 0 ? 'is-ok' : ''),
-    stat('待处理问题', String(totalErrors), totalErrors === 0 ? '无 runtime / source 错误' : ('runtime ' + runtimeErrors.length + ' · source ' + sourceErrors.length + (guardErrors.length ? ' · guard ' + guardErrors.length : '')), totalErrors === 0 ? 'is-ok' : 'is-bad'),
+    stat('待处理问题', String(totalErrors), totalErrors === 0 ? '无 runtime / source 错误' : ('runtime ' + (runtimeErrors.length + v2RuntimeErrors.length) + ' · source ' + (sourceErrors.length + v2PluginErrors.length) + (guardErrors.length ? ' · guard ' + guardErrors.length : '')), totalErrors === 0 ? 'is-ok' : 'is-bad'),
   ].join('');
 
-  const pluginRows = (inj.plugins || []).map(function (p) {
-    const err = p.errors && p.errors.length ? p.errors[0].message : '';
-    const tone = p.loaded ? 'is-ok' : (err ? 'is-bad' : 'is-wait');
-    const badgeClass = p.loaded ? 'xno-badge-ok' : (err ? 'xno-badge-err' : 'xno-badge-idle');
-    const badgeText = p.loaded ? '已加载' : (err ? '失败' : '未加载');
+  function pluginRow(p) {
+    const err = p.errors && p.errors.length ? p.errors[0].message : (p.error || '');
+    const loaded = p.loaded === true || p.state === 'loaded';
+    const tone = loaded ? 'is-ok' : (err ? 'is-bad' : 'is-wait');
+    const badgeClass = loaded ? 'xno-badge-ok' : (err ? 'xno-badge-err' : 'xno-badge-idle');
+    const badgeText = loaded ? '已加载' : (err ? '失败' : '未加载');
     return '<div class="xno-plugin"><span class="xno-dot ' + tone + '"></span><div class="xno-plugin-main">' +
       '<div class="xno-plugin-line"><span class="xno-plugin-name">' + esc(p.name || p.slug || '未命名插件') + '</span>' +
       (p.version ? '<span class="xno-ver">' + esc(p.version) + '</span>' : '') +
       '<span class="xno-slug">' + esc(p.slug || '') + '</span></div>' +
       (err ? '<div class="xno-plugin-err">' + esc(err) + '</div>' : '') +
       '</div><span class="xno-badge ' + badgeClass + '">' + badgeText + '</span></div>';
-  }).join('');
+  }
+  const pluginRows = (inj.plugins || []).map(pluginRow).concat(v2Plugins.map(pluginRow)).join('');
   const pluginBlock = pluginRows || '<div class="xno-empty">尚无插件注入结果。启用适配器并等主页面注入完成后，这里会出现插件列表。</div>';
 
   const files = s.pluginFiles || [];
@@ -114,13 +126,15 @@ function renderStatus(s) {
   const errors = [];
   for (const message of guardErrors) errors.push({ scope: 'guard', message: message });
   for (const e of (inj.errors || [])) errors.push(e);
+  for (const message of v2RuntimeErrors) errors.push({ scope: 'runtime', message: message });
+  for (const e of v2PluginErrors) errors.push(e);
   let errorsBlock = '';
   if (errors.length) {
     const rows = errors.slice(0, 15).map(function (e) {
       const lead = esc(scopeLabel(e.scope)) + (e.slug ? ' · ' + esc(e.slug) : '') + '：';
       return '<li>' + lead + esc(e.message || e) + '</li>';
     }).join('');
-    const more = errors.length > 15 ? '<div class="xno-note">另有 ' + (errors.length - 15) + ' 条，见 alpha-results.json。</div>' : '';
+    const more = errors.length > 15 ? '<div class="xno-note">另有 ' + (errors.length - 15) + ' 条，见 alpha-results*.json。</div>' : '';
     errorsBlock = '<details class="xno-errors" open><summary>' + errors.length + ' 条错误 / 异常</summary><ul class="xno-error-list">' + rows + '</ul>' + more + '</details>';
   } else if (inj.hasResults) {
     errorsBlock = '<div class="xno-okline">✓ 上次注入没有 runtimeErrors / sourceErrors。</div>';
@@ -187,7 +201,8 @@ export function mount(root, context) {
     try {
       const result = await request('runAction', action);
       if (!result || result.ok !== true) throw new Error(result && result.error ? result.error : '操作失败');
-      setNote(action === 'open-plugins-dir' ? '已打开插件目录' : (action === 'open-log' ? '已打开日志位置' : '已打开 ExtraNCM 管理器'));
+      const notes = { 'open-plugins-dir': '已打开插件目录', 'open-log': '已打开日志位置', 'open-manager': '已打开 ExtraNCM 管理器', 'open-repo': '已打开 GitHub 仓库' };
+      setNote(notes[action] || '已完成');
     } catch (error) {
       setNote('操作失败：' + (error && error.message ? error.message : error));
     } finally {
@@ -203,6 +218,7 @@ export function mount(root, context) {
     else if (action === 'open-plugins') void runAction('open-plugins-dir', target);
     else if (action === 'open-log') void runAction('open-log', target);
     else if (action === 'open-manager') void runAction('open-manager', target);
+    else if (action === 'open-repo') void runAction('open-repo', target);
   }
   view.addEventListener('click', onClick);
 

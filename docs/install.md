@@ -1,9 +1,9 @@
-# 安装与卸载（0.2.5）
+# 安装与卸载（0.3.0）
 
-> **状态（2026-12-31）**：0.2.5 已发布；需主仓 ExtraNCM **1.1.45+**（2026-12-31 已发布，含 `audio.stream` 权限与同版本音频契约）。0.2.5 音频边界见 [release-notes-0.2.5.md](release-notes-0.2.5.md)。
+> **状态（2027-01-01）**：0.3.0 已发布；需主仓 ExtraNCM **1.1.45+**（2026-12-31 已发布，含 `audio.stream` 权限与同版本音频契约），建议管理器 **1.2.2+**（兼容性预检已识别 0.3.0）。0.3.0 变更见 [release-notes-0.3.0.md](release-notes-0.3.0.md)；v2 音频语义仍见 [release-notes-0.2.5.md](release-notes-0.2.5.md)。
 >
 > 通过 **ExtraNCM 主管理器** 的 Open Orpheus 模式安装/更新/卸载本兼容层：设置 → 管理模式「Open Orpheus」→「兼容层」页。
-> 主管理器提供「检查更新」（只查询最新 release，不安装）、「安装最新版本 v0.2.5」/「更新到 v0.2.5」与「从本地 ZIP 安装…」。
+> 主管理器提供「检查更新」（只查询最新 release，不安装）、「安装最新版本 v0.3.0」/「更新到 v0.3.0」与「从本地 ZIP 安装…」。
 > 本仓只发布兼容层 zip，不单独构建 installer；OO 插件市场/插件管理页也复用主管理器。
 > 启用/停用由 **Manage Open Orpheus → Plugin Manager** 完成（或主管理器兼容层页的启停控件）。
 > **Open Orpheus 只在启动时扫描插件目录**：安装或覆盖后必须完整退出并重新启动。
@@ -12,7 +12,7 @@
 
 - Windows x64，已安装 **Open Orpheus 0.22.3 或 0.22.4**；
 - 页面 payload 为 **3.1.44.205670**（版本守卫会拒绝其他版本）；
-- 主管理器需为支持 `audio.stream` 的版本（主仓 ExtraNCM **1.1.45+**）；1.1.44 管理器不认识 `audio.stream`，会拒绝声明该权限的 v2 插件（仅音频插件受此限制）；
+- 主管理器需为支持 `audio.stream` 的版本（主仓 ExtraNCM **1.1.45+**）；建议 **1.2.2+**（兼容性预检识别 0.3.0 基线 1.1.45）；1.1.44 管理器不认识 `audio.stream`，会拒绝声明该权限的 v2 插件（仅音频插件受此限制）；
 - zip 安装不需要 Node.js；从源码构建/开发脚本需要 Node.js 20+；
 - 安装/更新前先关闭 Open Orpheus。
 
@@ -20,7 +20,7 @@
 
 1. 启动 ExtraNCM 主管理器 → **设置 → 管理模式 → Open Orpheus**；
 2. 打开 **兼容层** 页，先点「检查更新」获取最新 release 信息（只检查，不安装）；
-3. 未安装时点「安装最新版本 v0.2.5」；已装旧版时点「更新到 v0.2.5」；也可点「从本地 ZIP 安装…」选择 `dist/extrancm-openorheus-0.2.5.zip`；请确保主管理器为 1.1.45+；
+3. 未安装时点「安装最新版本 v0.3.0」；已装旧版时点「更新到 v0.3.0」；也可点「从本地 ZIP 安装…」选择 `dist/extrancm-openorheus-0.3.0.zip`；请确保主管理器为 1.1.45+（建议 1.2.2+）；
 4. 在确认弹窗中确认后，按提示完整退出并重启 Open Orpheus，确认兼容层已启用；
 5. 启用状态的插件列表、启停、配置与 OO 插件市场在复用页面中管理。
 
@@ -36,21 +36,21 @@ npm run pack
 
 产物在 `dist/`：
 
-- `extrancm-openorheus-0.2.5.zip`
-- `extrancm-openorheus-0.2.5.zip.sha256`
-- `extrancm-openorheus-0.2.5.manifest.json`
+- `extrancm-openorheus-0.3.0.zip`
+- `extrancm-openorheus-0.3.0.zip.sha256`
+- `extrancm-openorheus-0.3.0.manifest.json`
 
 可以先校验 SHA-256：
 
 ```powershell
-Get-FileHash .\dist\extrancm-openorheus-0.2.5.zip -Algorithm SHA256
-Get-Content .\dist\extrancm-openorheus-0.2.5.zip.sha256
+Get-FileHash .\dist\extrancm-openorheus-0.3.0.zip -Algorithm SHA256
+Get-Content .\dist\extrancm-openorheus-0.3.0.zip.sha256
 ```
 
 安装步骤（确保 Open Orpheus 已完全退出）：
 
 ```powershell
-Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.2.5.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
+Expand-Archive -LiteralPath '.\dist\extrancm-openorheus-0.3.0.zip' -DestinationPath "$env:APPDATA\open-orpheus\plugins" -Force
 ```
 
 zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压后为：
@@ -71,7 +71,7 @@ zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压
 
 ## 用户插件目录
 
-`install-dev` 和 0.2.5 zip 共用 **adapter 自己的用户插件目录**（不随插件包复制）：
+`install-dev` 和 0.3.0 zip 共用 **adapter 自己的用户插件目录**（不随插件包复制）：
 
 ```text
 %APPDATA%\open-orpheus\extrancm-openorheus\plugins\
@@ -107,5 +107,5 @@ zip 的顶层目录就是安装目录 `com.wmrasw.extrancm-openorheus/`，解压
 ## 卸载
 
 1. 先在 Plugin Manager 里禁用插件并关闭 Open Orpheus；
-2. 执行 `node scripts/uninstall-dev.mjs`（它会删除 `%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorheus`；0.2.5 zip 安装同一路径，因此也适用），或手动删除该目录；
+2. 执行 `node scripts/uninstall-dev.mjs`（它会删除 `%APPDATA%\open-orpheus\plugins\com.wmrasw.extrancm-openorheus`；0.3.0 zip 安装同一路径，因此也适用），或手动删除该目录；
 3. 脚本不改 Open Orpheus settings 数据库；用户插件目录 `...\extrancm-openorheus\plugins` 也会保留。

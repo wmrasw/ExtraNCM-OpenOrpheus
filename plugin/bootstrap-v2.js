@@ -13,6 +13,17 @@
   var CONFIG_PREFIX = 'config.betterncm.';
   var STORAGE_PREFIX = 'storage.betterncm.';
   var pluginInputs = Array.isArray(input.plugins) ? input.plugins : [];
+  var bootInfo = window.__EXTRANCM_V2_BOOT__ || null;
+  try { delete window.__EXTRANCM_V2_BOOT__; } catch (e) { try { window.__EXTRANCM_V2_BOOT__ = undefined; } catch (e2) {} }
+  function bootMaskProgress(done) {
+    try {
+      if (!bootInfo || typeof bootInfo !== 'object') return;
+      var base = Number(bootInfo.base) || 0, total = Number(bootInfo.total) || 0;
+      if (total <= 0) return;
+      var mask = window.__OO_BOOT_MASK__;
+      if (mask && typeof mask.progress === 'function') mask.progress(Math.min(total, base + done), total);
+    } catch (e) {}
+  }
   var audioService = null;
   // One audio capture manager per page: FFT/PCM subscriptions from all plugins share it.
   function getAudioService() {
@@ -721,7 +732,8 @@ function installThemeApi(ctx, addCleanup) {
   }
 
   try {
-    for (var pi = 0; pi < pluginInputs.length; pi++) await loadOne(pluginInputs[pi]);
+    bootMaskProgress(0);
+    for (var pi = 0; pi < pluginInputs.length; pi++) { await loadOne(pluginInputs[pi]); bootMaskProgress(pi + 1); }
     for (var li = 0; li < pluginInputs.length; li++) {
       var lrec = state.records[pluginInputs[li].slug]; if (!lrec) continue;
       for (var ai = 0; ai < lrec.hooks.allLoaded.length; ai++) { try { lrec.hooks.allLoaded[ai].call(lrec.ctx, lrec.ctx); } catch (e) { out.runtimeErrors.push('onAllPluginsLoaded: ' + errText(e)); } }

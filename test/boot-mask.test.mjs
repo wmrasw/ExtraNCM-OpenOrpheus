@@ -8,6 +8,7 @@ import { BOOT_MASK_DEFAULTS, normalizeBootMaskSettings, isLocalBootMaskImagePath
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const main = readFileSync(join(root, 'plugin', 'main.mjs'), 'utf8');
 const bootstrap = readFileSync(join(root, 'plugin', 'bootstrap-multi.js'), 'utf8');
+const v2Bootstrap = readFileSync(join(root, 'plugin', 'bootstrap-v2.js'), 'utf8');
 const bootMask = readFileSync(join(root, 'plugin', 'boot-mask.js'), 'utf8');
 const pack = readFileSync(join(root, 'scripts', 'pack.mjs'), 'utf8');
 
@@ -19,6 +20,11 @@ test('OO main boot mask is pre-document, progress-driven, and safely released', 
   assert.ok(main.includes('await wc.executeJavaScript(bootMaskSource, true)'));
   assert.ok((main.match(/hideBootMask\(wc\)/g) || []).length >= 2);
   assert.ok(bootstrap.includes('bootMaskProgress(0)'));
+  assert.ok(bootstrap.includes('input.bootTotal'));
+  assert.ok(main.includes('__EXTRANCM_V2_BOOT__'));
+  assert.ok(main.includes('bootTotal'));
+  assert.ok(v2Bootstrap.includes('__EXTRANCM_V2_BOOT__'));
+  assert.ok(v2Bootstrap.includes('bootMaskProgress(pi + 1)'));
   assert.ok((bootstrap.match(/bootMaskProgress\(pi \+ 1\)/g) || []).length >= 3);
   assert.ok(pack.includes("'boot-mask.js'"));
   assert.ok(main.includes('__OO_BOOT_MASK_SETTINGS__'));

@@ -1,7 +1,7 @@
 # Open Orpheus v2 兼容适配 · Phase 0 范围与架构
 
 > **历史文档（Phase 0，2026-12-27）**：以下范围、阻塞项与 M1 边界是 v2 首切前的原始判断，**不是当前 0.2.x 的现行状态**。M1–M3 后续已落地（hello-v2 / ctx.theme / config.schema / config.page / events+ncm / pages+layers / ctx.menu / overlay / process / 权限 host 等）；现行支持范围以 [scope.md](scope.md) 为准，逐项证据在内部归档（`v2-*-evidence.md`）。本文保留设计理由，并就地标注已解决项。
-> 现行发布 `0.2.5`（2026-12-31，v2 音频 `openFFT`/`openStream`）；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
+> 现行发布 `0.3.0`（2027-01-01，启动遮罩计数含 v2、配置页 6/6 与 GitHub 仓库按钮；v2 基线保持 1.1.45；0.2.5 v2 音频 `openFFT`/`openStream`）；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
 > 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.45、v2 API 2.0。
 
 ## 结论
@@ -92,6 +92,7 @@
 - [x] capability-ticket host 服务：`ctx.fs`（`plugin-data/<slug>` + 路径约束）、`ctx.http.fetch`（HTTPS 公网）、`ctx.local.fetch`、`ctx.secrets`；见内部归档 `v2-host-permissions-evidence.md`。
 - [x] `process.spawn` + `ctx.process.spawn` / `kill`：manifest binaries、sha256/platform/path、cwd/env/windowsHide、per-slug 生命周期；实机 ping.exe 验证；见内部归档 `v2-process-evidence.md`。
 - [x] 自定义 HTML overlay 页面窗口：`ctx.host.overlay.showPage` + handle（update/setBounds/setOpacity/setClickThrough/show/hide/close）、旧 showText 模板；main helper WebView2 parity 已实现；0.2.4 对齐主仓 1.1.44：page 多 owner（每 owner ≤4、全局 ≤8）、page 与旧文本共存（旧文本单实例）、owner 校验/精确关闭、无文本 `hide()/setClickThrough()` no-op、`update()` 无文本可创建并占用；见内部归档 `v2-overlay-window-evidence.md`。
+- [x] 0.3.0：启动遮罩计数把 v2 计入总数（v1+v2 → 6，`x/6`→`6/6`，无等待）；配置页「已加载插件」聚合 v1+v2（6/6）、列出 v2 插件/错误；右上角 GitHub 仓库按钮；v2 API/权限/基线（1.1.45）不变；adapter **130 pass**；
 - [x] 0.2.5：页面侧音频 `ctx.audio.openFFT` / `ctx.audio.openStream`（`plugin/v2-audio.js`）与权限 `audio.fft` / `audio.stream`——`source:'netease'` 默认通过 OO `window.channel` + Player PCM honeypot 只取 OO 自身音频（外部应用被排除；`enable` 失败/无 channel 时回退 system loopback 并如实标 `sourceUsed:'system'`/`fallback:true`），`source:'system'` 走 `getDisplayMedia` loopback + `MediaStreamTrackProcessor`；多订阅共享采集、逻辑 source 冲突、close/onError/onClosed/快照与主仓契约对齐；无 helper；依赖 OO 0.22.x 内部能力；差异/限制见 [release-notes-0.2.5.md](release-notes-0.2.5.md)。
 - [ ] 其余权限：`market.sources` / `client.launch` / `client.hijack` / `exec`（`audio.fft`/`audio.stream` 已在 0.2.5 支持；0.2.4 时仍未支持 `audio.fft` / 网易云进程 loopback）。
 - [x] 初版 `ctx.events` / `ctx.ncm`：用 OO 既有 v1 ncm snapshot helpers 500ms 轮询；见内部归档 `v2-events-ncm-evidence.md`。

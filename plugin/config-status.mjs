@@ -27,6 +27,16 @@ function pluginErrors(p) {
   return out;
 }
 
+export const REPO_URL_FALLBACK = 'https://github.com/wmrasw/ExtraNCM-OpenOrpheus';
+
+// Only accept a plain https://github.com/<owner>/<repo> homepage for the config page's
+// repo button; anything else (missing, custom host, extra path/query) falls back to the
+// adapter's own repository so the button always opens a known-safe page.
+export function resolveRepoUrl(metadata) {
+  const raw = metadata && typeof metadata.homepage === 'string' ? metadata.homepage.trim() : '';
+  return /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/.test(raw) ? raw : REPO_URL_FALLBACK;
+}
+
 export function buildConfigStatus(input = {}) {
   const metadata = input.metadata && typeof input.metadata === 'object' ? input.metadata : {};
   const guard = input.guard && typeof input.guard === 'object' ? input.guard : null;

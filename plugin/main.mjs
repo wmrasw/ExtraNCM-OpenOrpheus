@@ -16,7 +16,7 @@ import { createV2FsService, createV2SecretStore, OO_V2_SUPPORTED_PERMISSIONS, un
 import { resolvePluginAsset } from './v2-assets.mjs';
 import { createV2ProcessService } from './v2-process.mjs';
 import { createV2OverlayService } from './v2-overlay.mjs';
-import { buildConfigStatus } from './config-status.mjs';
+import { buildConfigStatus, resolveRepoUrl } from './config-status.mjs';
 import { startControlServer } from './control-server.mjs';
 import { openExtraNcmManager, MANAGER_HINT_FILE, readExtraNcmManagerHint, readExtraNcmRuntime } from './extra-ncm-link.mjs';
 import { createManagerHotkeyFallback, readManagerHotkey } from './manager-hotkey.mjs';
@@ -38,6 +38,8 @@ let v2BinarySnapshot = new Map();
 let v2ProcessService = null;
 let v2OverlayService = null;
 let v2PickerBusy = false;
+let bootV1PluginCount = 0;
+let bootV2PluginCount = 0;
 function v2DataRoot() { return path.join(adapterDataRoot({ env: process.env, userData: path.dirname(app.getPath('userData')) }), 'extrancm-openorheus'); }
 function getV2FsService() { if (!v2FsService) v2FsService = createV2FsService(path.join(v2DataRoot(), 'plugin-data')); return v2FsService; }
 function getV2Secrets() { if (!v2Secrets) v2Secrets = createV2SecretStore(path.join(v2DataRoot(), 'secrets.json')); return v2Secrets; }
@@ -388,6 +390,13 @@ function registerConfigBridge() {
           const err = await shell.openPath(path.dirname(LOG_FILE));
           if (err) return { ok: false, error: String(err) };
         }
+        return { ok: true };
+      }
+      if (action === 'open-repo') {
+        let meta = {}; try { meta = JSON.parse(fs.readFileSync(path.join(HERE, 'metadata.json'), 'utf8')); } catch {}
+        const url = resolveRepoUrl(meta);
+        await shell.openExternal(url);
+        log('open-repo', { url });
         return { ok: true };
       }
       if (action === 'open-manager') {
@@ -783,6 +792,7 @@ function readV2Config(rec) {
 }
 
 function readV2Bootstrap() {
+  bootV2PluginCount = 0;
   v2PermissionSnapshot = new Map();
   v2CapabilitySnapshot = new Map();
   v2CapabilityRoots = new Map();
@@ -790,6 +800,7 @@ function readV2Bootstrap() {
   const loaded = readV2PluginInputs();
   if (!loaded.list.length) { try { fs.rmSync(RESULTS_V2_FILE, { force: true }); } catch (e) {} return ''; }
   const ordered = sortPluginInputs(loaded.list).order;
+  bootV2PluginCount = ordered.length;
   const meta = readJsonFileSafe(path.join(HERE, 'metadata.json')) || {};
   const clientVersion = readClientVersion();
   const plugins = ordered.map((p) => {
@@ -853,6 +864,8 @@ function readBootstrap(pageUrl) {
     if (!matched.length) { log('page injects: no plugin entry for extra page', { pageUrl: page.href, pageTarget: page.target, errors: pageErrors }); return null; }
     sortedPlugins = matched;
   }
+  bootV1PluginCount = isExtraPage ? 0 : sortedPlugins.length;
+  const bootV2Count = isExtraPage ? 0 : Math.max(0, Number(bootV2PluginCount) || 0);
   const first = sortedPlugins[0] || null;
   let configHostCss = '';
   try { configHostCss = fs.readFileSync(path.join(HERE, 'config-host.css'), 'utf8'); } catch (e) { log('config-host.css read error', String(e)); }
@@ -866,6 +879,8 @@ function readBootstrap(pageUrl) {
     pluginPath: first ? first.pluginPath : '',
     pluginDirectory: loaded.directory,
     plugins: sortedPlugins,
+    bootBase: bootV1PluginCount,
+    bootTotal: bootV1PluginCount + bootV2Count,
     loadErrors: isExtraPage ? loaded.errors.concat(pageErrors) : loaded.errors,
     loadOrderInfo: { scanned: orderInfo.scanned, sorted: orderInfo.sorted, cyclic: orderInfo.cyclic, missing: orderInfo.missing, warnings: orderInfo.warnings },
     configHostCss: configHostCss,
@@ -1289,10 +1304,11 @@ async function tick() {
     if (hijackBlocking) return;
   }
   if (injected) return;
+  let v2Script = '';
+  bootV2PluginCount = 0;
+  try { v2Script = readV2Bootstrap(); } catch (e) { log('read v2 bootstrap failed', String(e && e.stack || e)); }
   let script;
   try { script = readBootstrap(); } catch (e) { if (tickCount <= 12 || tickCount % 20 === 0) log('read plugin inputs/bootstrap failed', String(e && e.stack || e)); return; }
-  let v2Script = '';
-  try { v2Script = readV2Bootstrap(); } catch (e) { log('read v2 bootstrap failed', String(e && e.stack || e)); }
   injected = true;
   if (timer) { clearInterval(timer); timer = null; }
   const run = ++injectionRun;
@@ -1317,6 +1333,8 @@ async function tick() {
     }
     if (v2Script) {
       try {
+        const bootInfo = { base: bootV1PluginCount, total: bootV1PluginCount + bootV2PluginCount };
+        if (bootInfo.total > 0) { try { await wc.executeJavaScript('window.__EXTRANCM_V2_BOOT__ = ' + JSON.stringify(bootInfo) + '; true', true); } catch (e) {} }
         const v2Returned = await wc.executeJavaScript(v2Script, true);
         let v2Results = v2Returned;
         if (typeof v2Returned === 'string') { try { v2Results = JSON.parse(v2Returned); } catch {} }

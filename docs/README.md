@@ -2,6 +2,7 @@
 
 公开文档（随仓库）：
 
+- [release-notes-0.3.0.md](release-notes-0.3.0.md)：0.3.0 启动遮罩计数含 v2、配置页 6/6 聚合与 GitHub 仓库按钮（v2 基线 1.1.45 不变）；
 - [release-notes-0.2.5.md](release-notes-0.2.5.md)：0.2.5 v2 音频 `ctx.audio.openFFT`/`openStream`（OO Player PCM honeypot + 系统 loopback）、权限 `audio.fft`/`audio.stream`、基线 1.1.45、差异与限制；
 - [release-notes-0.2.4.md](release-notes-0.2.4.md)：0.2.4 overlay 多 owner 对齐（page 多 owner/共存、v2 基线 1.1.44）；
 - [release-notes-0.2.3.md](release-notes-0.2.3.md)：0.2.3 插件卡图标补丁（ExtraNCM 图标）；

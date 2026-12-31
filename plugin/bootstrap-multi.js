@@ -594,7 +594,8 @@
     var pluginInputs = Array.isArray(input.plugins) ? input.plugins : (input.slug ? [input] : []);
     out.pluginCount = pluginInputs.length;
     var bootMask = window.__OO_BOOT_MASK__ || null;
-    function bootMaskProgress(done) { try { if (bootMask) bootMask.progress(done, pluginInputs.length); } catch (e) {} }
+    var bootTotal = Math.max(pluginInputs.length, Number(input && input.bootTotal) || 0);
+    function bootMaskProgress(done) { try { if (bootMask) bootMask.progress(done, bootTotal); } catch (e) {} }
     bootMaskProgress(0);
     out.preloadErrors = input.loadErrors || [];
     out.loadOrderInfo = input.loadOrderInfo || null;

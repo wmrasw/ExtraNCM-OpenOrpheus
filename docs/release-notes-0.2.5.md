@@ -102,3 +102,8 @@
 - `audio.fft`：只传输频谱（0..1 bins）；`audio.stream`：传输 Float32 PCM（原始或处理后音频，可能包含受版权/隐私保护的内容）；两者分开授权，`audio.stream` 需额外确认插件可信。
 - `source:'system'` 捕获全系统输出，包含其它应用声音；`source:'netease'` 只取 OO Player 自身但仍可能播放受保护内容；不绕过 DRM/会员/受保护流（可能输出静音或不可捕获）。
 - 适配器不新增 native helper/后台进程；音频采集仅发生在 OO 页面内，随插件卸载/禁用/页面关闭清理。
+
+## 发布后
+
+- GitHub release `v0.2.5`：isPrerelease=false / isDraft=false / latest=true；tag → `6af2402`（lightweight）；publishedAt `2026-12-31T12:35:25Z`。
+- 资产：zip 165,645 B / 45 files / sha256 `d228e18c9f065672f277949d935e5b7f9ac607663bf296b40dfe02e8a84c56a2`；manifest 4,705 B / sha256 `809bb31a9e91d5aeb8feb9d80cfcd6ce4948682fd1f23d2e0304a996b78de8fb`；sha256 文件 96 B / sha256 `45791a4ef30650746a8e2dfc0a5d4872049819b3c7f9c1ec1509c8364b0defcb`；从 GitHub 下载复核一致；zip 45 文件、metadata 0.2.5、v2 baseline 1.1.45、`plugin/v2-audio.js` 与 `ctx.audio.openFFT`/`openStream` 注入标记均在包内。

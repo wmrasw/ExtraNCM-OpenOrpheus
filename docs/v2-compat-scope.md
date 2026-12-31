@@ -2,7 +2,7 @@
 
 > **历史文档（Phase 0，2026-12-27）**：以下范围、阻塞项与 M1 边界是 v2 首切前的原始判断，**不是当前 0.2.x 的现行状态**。M1–M3 后续已落地（hello-v2 / ctx.theme / config.schema / config.page / events+ncm / pages+layers / ctx.menu / overlay / process / 权限 host 等）；现行支持范围以 [scope.md](scope.md) 为准，逐项证据在内部归档（`v2-*-evidence.md`）。本文保留设计理由，并就地标注已解决项。
 > 现行发布 `0.2.0`；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
-> 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.34、v2 API 2.0。
+> 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.44、v2 API 2.0。
 
 ## 结论
 
@@ -59,7 +59,7 @@
 
 ### 3.3 重要策略（Phase 0 决定）
 
-- **`engines.extrancm`**：OO v2 loader 的兼容基线为 **ExtraNCM 1.1.34**（`1.x` 语义；0.2.0 随主仓 ctx.menu 与 1.1.32–1.1.34 收口对齐上调：overlay 生命周期、ctx.menu、onClick appMode、theme 顺序、throw 重入/channel rehook），`engines.api` 对照 `2.0`，`engines.ncm` 对照 OO 实际 payload `3.1.44.205670`。`ctx.env.frameworkVersion` 仍报 adapter 版本，不把两件事混在一起；`hello-v2` / `theme-accent` 的 `>=1.0.0` 会通过。
+- **`engines.extrancm`**：OO v2 loader 的兼容基线为 **ExtraNCM 1.1.44**（0.2.4 随主仓 1.1.44 overlay 多 owner/page 与旧文本共存对齐上调；此前 0.2.0 为 1.1.34，`1.x` 语义；0.2.0 随主仓 ctx.menu 与 1.1.32–1.1.34 收口对齐上调：overlay 生命周期、ctx.menu、onClick appMode、theme 顺序、throw 重入/channel rehook），`engines.api` 对照 `2.0`，`engines.ncm` 对照 OO 实际 payload `3.1.44.205670`。`ctx.env.frameworkVersion` 仍报 adapter 版本，不把两件事混在一起；`hello-v2` / `theme-accent` 的 `>=1.0.0` 会通过。
 - **权限**：Phase 0/M1 当时没有 ticket 绑定的 host 服务，所以只接受 `permissions: []`。2026-12-27 起：在既有 IPC 通道新增 v2-only ops，调用必须带 per-load random capability → slug → manifest 权限的 host 端检查；已支持 `files` / `net.fetch` / `local.net` / `secrets` / `process.spawn` / `helper.overlay`；不是沙箱（旧 bridge 仍对页面可见）。
 - **v2 guard**：必须给 v2 插件传入被遮蔽的 `betterncm` / `betterncm_native` / `betterncmFetch`；直接 `window.betterncm` 仍可绕过，文档明确这是契约不是 sandbox。
 - **hijack**：M1 的 v2 manifest 若有 `hijacks`：不应用，记录 `unsupported`；不要让它走 v1 的 startup reload 路径。**现状（2026-12-29）仍不支持 v2 hijacks**：声明 `hijacks` 必须带 `client.hijack` 权限，而该权限尚未开放，插件会因不支持的权限被 blocked，不会进入 v1 路径。
@@ -91,8 +91,8 @@
 
 - [x] capability-ticket host 服务：`ctx.fs`（`plugin-data/<slug>` + 路径约束）、`ctx.http.fetch`（HTTPS 公网）、`ctx.local.fetch`、`ctx.secrets`；见内部归档 `v2-host-permissions-evidence.md`。
 - [x] `process.spawn` + `ctx.process.spawn` / `kill`：manifest binaries、sha256/platform/path、cwd/env/windowsHide、per-slug 生命周期；实机 ping.exe 验证；见内部归档 `v2-process-evidence.md`。
-- [x] 自定义 HTML overlay 页面窗口：`ctx.host.overlay.showPage` + handle（update/setBounds/setOpacity/setClickThrough/show/hide/close）、旧 showText 模板；main helper WebView2 parity 已实现；见内部归档 `v2-overlay-window-evidence.md`。
-- [ ] 其余权限：`audio.fft` / `market.sources` / `client.launch` / `client.hijack` / `exec`。
+- [x] 自定义 HTML overlay 页面窗口：`ctx.host.overlay.showPage` + handle（update/setBounds/setOpacity/setClickThrough/show/hide/close）、旧 showText 模板；main helper WebView2 parity 已实现；0.2.4 对齐主仓 1.1.44：page 多 owner（每 owner ≤4、全局 ≤8）、page 与旧文本共存（旧文本单实例）、owner 校验/精确关闭、无文本 `hide()/setClickThrough()` no-op、`update()` 无文本可创建并占用；见内部归档 `v2-overlay-window-evidence.md`。
+- [ ] 其余权限：`audio.fft` / `market.sources` / `client.launch` / `client.hijack` / `exec`（0.2.4 仍未支持 `audio.fft` / 网易云进程 loopback）。
 - [x] 初版 `ctx.events` / `ctx.ncm`：用 OO 既有 v1 ncm snapshot helpers 500ms 轮询；见内部归档 `v2-events-ncm-evidence.md`。
 - [x] `ctx.pages` / `ctx.layers`：移植主仓实现；OO DOM id 与 store `page:vinylPage` 兼容，主页面 current/region/watchRegion/content mount/player-content 隔离实机；见内部归档 `v2-pages-layers-evidence.md`。
 - [x] `ctx.menu`：payload-only `winhelper.popupMenu` 改写（onOpen/hide/update/add/iconColor/setIconColor/onClick pc-new 监听），v2 任意插件可用；VM 与主仓 3.1.44 实机验证记录已随内部资料归档。

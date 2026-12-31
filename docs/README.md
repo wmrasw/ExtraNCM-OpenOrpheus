@@ -2,6 +2,7 @@
 
 公开文档（随仓库）：
 
+- [release-notes-0.2.4.md](release-notes-0.2.4.md)：0.2.4 overlay 多 owner 对齐（page 多 owner/共存、v2 基线 1.1.44）；
 - [release-notes-0.2.3.md](release-notes-0.2.3.md)：0.2.3 插件卡图标补丁（ExtraNCM 图标）；
 - [release-notes-0.2.2.md](release-notes-0.2.2.md)：0.2.2 v1 兼容修复（fs 相对路径/数据根、`app.exec` 环境、Windows 平台变量兜底）；
 - [release-notes-0.2.1.md](release-notes-0.2.1.md)：0.2.1 维护补丁（iconColor:null 修复、非 alpha metadata、文档整理）；

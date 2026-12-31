@@ -61,8 +61,11 @@ test('v2 overlay: Electron service opens a sandboxed transparent frameless windo
   svc.setBounds('probe', { x: 200, y: 300, width: 320 });
   assert.deepEqual(w.getBounds(), { x: 200, y: 300, width: 320, height: 120 });
   svc.setOpacity('probe', 0.4); assert.equal(w.opacity, 0.4);
-  svc.setClickThrough('probe', false); assert.equal(w.ignoreMouse.v, false);
-  await assert.rejects(() => svc.showPage('other', 'http://x/overlay.html', 'overlay.html', {}), /已在打开状态|占用/);
+  svc.setClickThrough('probe', false, info.id); assert.equal(w.ignoreMouse.v, false);
+  const other = await svc.showPage('other', 'http://x/overlay.html', 'overlay.html', {});
+  assert.equal(other.open, true); assert.equal(other.windowCount, 2); assert.equal(other.ownerWindowCount, 1);
+  assert.throws(() => svc.setOpacity('probe', 0.2, other.id), /不存在或不属于当前插件/);
+  svc.close('other'); assert.equal(svc.state().open, true);
   svc.close('probe'); assert.equal(w.destroyed, true); assert.equal(svc.state().open, false);
 });
 
@@ -74,7 +77,7 @@ test('v2 overlay: legacy showText uses the text template and update/send stays o
   const w = FakeWindow.instances[0];
   assert.ok(w.loadedURL.startsWith('data:text/html'));
   assert.deepEqual(w.webContents.sent.at(-1), ['extrancm-overlay:data', { text: 'hello', fontSize: 30 }]);
-  svc.updateText('probe', 'next', { fontSize: 26 });
+  await svc.updateText('probe', 'next', { fontSize: 26 });
   assert.deepEqual(w.webContents.sent.at(-1), ['extrancm-overlay:data', { text: 'next', fontSize: 26 }]);
   assert.equal(w.opacity, 0.8);
 });
@@ -87,7 +90,7 @@ test('v2 overlay: bootstrap ctx.host.overlay bridges showPage handle methods and
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompatBridge = { request: (op, args) => { calls.push([op, ...args]); if (op !== 'v2Overlay') return Promise.reject(new Error('unexpected op ' + op)); if (args[1] === 'showPage') return Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html' }); return Promise.resolve({ ok: true }); } };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-overlay', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-overlay', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); const out = JSON.parse(await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox));
   assert.equal(out.pluginResults[0].state, 'loaded');
   assert.deepEqual(calls.map((c) => c[2]), ['showPage', 'updatePage', 'setBounds', 'setOpacity', 'setClickThrough', 'hide', 'show', 'close']);
@@ -117,7 +120,7 @@ test('v2 overlay: bootstrap handle.onMessage queues early messages and returns a
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompatBridge = { request: (op, args) => Promise.resolve(args[1] === 'showPage' ? { ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-msg' } : { ok: true }) };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-msg', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-msg', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
   vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-msg-probe']('w-msg', { early: true });", sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__msgs', sandbox))), [{ early: true }]);
@@ -158,7 +161,7 @@ test('v2 overlay: bootstrap lifecycle state queues early events and fires late l
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompatBridge = { request: (op, args) => Promise.resolve(args[1] === 'showPage' ? { ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-life' } : { ok: true }) };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-life', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-life', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
   vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', null, 'ready'); window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', {reason:'page'}, 'closed'); window.__extrancmV2OverlayDispatch['overlay-life-probe']('w-life', {message:'boom'}, 'error');", sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('window.__s', sandbox))), { ready: [1], closed: ['page'], error: ['boom'] });
@@ -177,8 +180,6 @@ test('v2 overlay: multiple page windows get ids, isolated messages/lifecycle and
   assert.equal(FakeWindow.instances[1].webContents.sent.filter((x) => x[0] === 'extrancm-overlay:data').length, 0);
   svc.setOpacity('probe', 0.5, b.id); assert.equal(FakeWindow.instances[0].opacity, 1); assert.equal(FakeWindow.instances[1].opacity, 0.5);
   assert.throws(() => svc.updatePage('probe', { n: 9 }), /多个 overlay|handle/);
-  await assert.rejects(() => svc.showPage('other', 'http://127.0.0.1:1/x.html', 'x.html', {}), /占用/);
-  await assert.rejects(() => svc.showText('probe', 'x'), /页面 overlay/);
   FakeWindow.instances[0].webContents.emit('ipc-message', {}, 'extrancm-overlay:message', JSON.stringify({ from: 'a' }));
   assert.deepEqual(msgs, [['probe', a.id, { from: 'a' }]]);
   FakeWindow.instances[0].webContents.emit('ipc-message', {}, 'extrancm-overlay:ready');
@@ -186,24 +187,35 @@ test('v2 overlay: multiple page windows get ids, isolated messages/lifecycle and
   svc.close('probe', a.id);
   assert.equal(FakeWindow.instances[0].destroyed, true); assert.equal(FakeWindow.instances[1].destroyed, false);
   assert.equal(svc.state().windowCount, 1);
-  assert.equal(life.at(-1)[3].reason, 'plugin'); assert.equal(life.at(-1)[3].remaining, 1);
-  await assert.rejects(() => svc.showPage('other', 'http://127.0.0.1:1/x.html', 'x.html', {}), /占用/);
+  assert.equal(life.at(-1)[3].reason, 'plugin'); assert.equal(life.at(-1)[3].remaining, 1); assert.equal(life.at(-1)[3].ownerRemaining, 1);
   svc.close('probe', b.id);
-  assert.equal(life.at(-1)[3].remaining, 0);
-  await svc.showPage('other', 'http://127.0.0.1:1/x.html', 'x.html', {});
-  svc.close('other');
+  assert.equal(life.at(-1)[3].remaining, 0); assert.equal(life.at(-1)[3].ownerRemaining, 0);
+  assert.equal(svc.state().open, false);
 });
 
-test('v2 overlay: page windows are capped at 4 per owner and do not mix with legacy text', async () => {
+test('v2 overlay: page windows are capped at 4 per owner and 8 globally, and coexist with legacy text', async () => {
   FakeWindow.instances = [];
   const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs' });
-  await svc.showText('probe', 'legacy');
-  await assert.rejects(() => svc.showPage('probe', 'http://127.0.0.1:1/x.html', 'x.html', {}), /文本 overlay/);
-  svc.close('probe');
+  const text = await svc.showText('probe', 'legacy');
+  assert.equal(text.kind, 'text');
+  // page 与 legacy 文本共存（不再互斥）
   for (let i = 0; i < 4; i++) await svc.showPage('probe', 'http://127.0.0.1:1/x.html', 'x.html', {});
   await assert.rejects(() => svc.showPage('probe', 'http://127.0.0.1:1/x.html', 'x.html', {}), /最多.*4/);
-  svc.close('probe');
-  await svc.showText('probe', 'legacy again');
+  for (let i = 0; i < 4; i++) await svc.showPage('other', 'http://127.0.0.1:1/x.html', 'x.html', {});
+  await assert.rejects(() => svc.showPage('third', 'http://127.0.0.1:1/x.html', 'x.html', {}), /总数已达上限.*8/);
+  // 其它 owner 可共用 page，但 legacy 文本仍单实例：其它 owner 的文本方法被拒
+  await assert.rejects(() => svc.showText('other', 'nope'), /正被插件 probe 占用/);
+  await assert.rejects(() => svc.updateText('other', 'nope'), /正被插件 probe 占用/);
+  assert.throws(() => svc.hide('other'), /正被插件 probe 占用/);
+  assert.throws(() => svc.setClickThrough('other', true), /正被插件 probe 占用/);
+  // owner 自己的 close 只关闭自己的文本 + 4 个 page，不触碰 other 的 4 个 page
+  const closed = svc.close('probe');
+  assert.equal(closed.closedCount, 5); assert.equal(closed.closedText, true); assert.equal(closed.remaining, 4); assert.equal(closed.ownerRemaining, 0);
+  assert.equal(svc.state().windowCount, 4);
+  // other 仍可取得文本槽
+  await svc.showText('other', 'legacy now other');
+  svc.close('other');
+  assert.equal(svc.state().open, false);
 });
 
 test('v2 overlay: bootstrap multiple handles send their own id and filter callbacks per window', async () => {
@@ -214,7 +226,7 @@ test('v2 overlay: bootstrap multiple handles send their own id and filter callba
   sandbox.window = sandbox; sandbox.top = sandbox;
   sandbox.__bnmCompatBridge = { request: (op, args) => { calls.push([op, ...args]); if (args[1] === 'showPage') return Promise.resolve({ ok: true, open: true, visible: true, kind: 'page', page: 'overlay.html', id: 'w-multi-' + (++seq) }); return Promise.resolve({ ok: true }); } };
   const rec = normalizeV2Manifest(manifest);
-  const input = { adapterVersion: '0.2.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-multi', code, manifest, config: {}, blockedError: null }] };
+  const input = { adapterVersion: '0.2.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-multi', code, manifest, config: {}, blockedError: null }] };
   vm.createContext(sandbox); await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox);
   assert.equal(vm.runInContext('window.__h1.id', sandbox), 'w-multi-1'); assert.equal(vm.runInContext('window.__h2.id', sandbox), 'w-multi-2');
   vm.runInContext("window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-1', {only:'one'}, undefined); window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-2', {only:'two'}, undefined); window.__extrancmV2OverlayDispatch['overlay-multi-probe']('w-multi-1', null, 'ready');", sandbox);
@@ -257,7 +269,7 @@ test('v2 overlay: bootstrap rememberPosition opts in via ctx.storage; default us
     const sandbox = { console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, EventTarget, document: { querySelectorAll: () => [] }, location: { pathname: '/pub/app.html' }, localStorage: { getItem: (k) => store.has(String(k)) ? store.get(String(k)) : null, setItem: (k, v) => store.set(String(k), String(v)), removeItem: (k) => store.delete(String(k)) } };
     sandbox.window = sandbox; sandbox.top = sandbox; sandbox.__bnmCompatBridge = bridge(calls);
     const rec = normalizeV2Manifest(manifest);
-    const input = { adapterVersion: '0.2.3', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-memory', code, manifest, config: {}, blockedError: null }] };
+    const input = { adapterVersion: '0.2.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-memory', code, manifest, config: {}, blockedError: null }] };
     vm.createContext(sandbox);
     JSON.parse(await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox));
     return calls;
@@ -272,4 +284,102 @@ test('v2 overlay: bootstrap rememberPosition opts in via ctx.storage; default us
   calls = await boot("plugin.onLoad(async function(ctx){ var h=await ctx.host.overlay.showPage({page:'overlay.html',x:10,y:20,width:300,height:100}); window.__mem=h.state; });");
   assert.equal(calls[0][1].x, 10, 'without opt-in requested x is used');
   assert.equal(calls[0][1].y, 20, 'without opt-in requested y is used');
+});
+
+test('v2 overlay: 多 owner page 并存、跨 owner 控制被拒、owner 精确关闭与 stopSlug', async () => {
+  FakeWindow.instances = [];
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs' });
+  const a1 = await svc.showPage('alpha', 'http://x/a1.html', 'a1.html', { data: { n: 1 } });
+  const a2 = await svc.showPage('alpha', 'http://x/a2.html', 'a2.html', {});
+  const b1 = await svc.showPage('beta', 'http://x/b1.html', 'b1.html', {});
+  assert.equal(a1.windowCount, 1); assert.equal(a1.ownerWindowCount, 1);
+  assert.equal(a2.windowCount, 2); assert.equal(a2.ownerWindowCount, 2);
+  assert.equal(b1.windowCount, 3); assert.equal(b1.ownerWindowCount, 1);
+  assert.equal(FakeWindow.instances.length, 3);
+  // 跨 owner 控制/关闭被拒
+  assert.throws(() => svc.updatePage('beta', { hacked: true }, a1.id), /不存在或不属于当前插件/);
+  assert.throws(() => svc.setOpacity('beta', 0.2, a1.id), /不存在或不属于当前插件/);
+  assert.throws(() => svc.hide('beta', a1.id), /不存在或不属于当前插件/);
+  assert.throws(() => svc.close('beta', a1.id), /不存在或不属于当前插件/);
+  // 各 owner 控制自己的窗口
+  svc.setOpacity('alpha', 0.6, a2.id); assert.equal(FakeWindow.instances[1].opacity, 0.6); assert.equal(FakeWindow.instances[2].opacity, 1);
+  svc.hide('beta', b1.id); assert.equal(FakeWindow.instances[2].visible, false);
+  await svc.show('beta', b1.id); assert.equal(FakeWindow.instances[2].visible, true);
+  // alpha no-id close 只关自己的两个 page，不触碰 beta
+  const closed = svc.close('alpha');
+  assert.deepEqual(JSON.parse(JSON.stringify(closed)), { ok: true, closed: true, closedCount: 2, remaining: 1, ownerRemaining: 0, closedText: false });
+  assert.equal(FakeWindow.instances[0].destroyed, true); assert.equal(FakeWindow.instances[1].destroyed, true); assert.equal(FakeWindow.instances[2].destroyed, false);
+  assert.equal(svc.state().windowCount, 1); assert.equal(svc.state().open, true);
+  await svc.updatePage('beta', { still: 'alive' }, b1.id);
+  assert.equal(FakeWindow.instances[2].webContents.sent.at(-1)[1].still, 'alive');
+  // stopSlug 只关闭指定 owner 的窗口
+  await svc.showPage('gamma', 'http://x/g.html', 'g.html', {});
+  assert.equal(svc.stopSlug('beta', 'host'), true);
+  assert.equal(FakeWindow.instances[2].destroyed, true); assert.equal(svc.state().windowCount, 1);
+  svc.close('gamma');
+  assert.equal(svc.state().open, false);
+});
+
+test('v2 overlay: 无文本 hide/setClickThrough 不创建不占槽；update/show 可创建并占用；旧文本单实例与 owner 隔离', async () => {
+  FakeWindow.instances = [];
+  const svc = createV2OverlayService({ BrowserWindow: FakeWindow, screen: fakeScreen, preloadPath: 'overlay-preload.cjs' });
+  // 无文本时 no-op，不创建窗口、不占文本槽
+  assert.deepEqual(JSON.parse(JSON.stringify(svc.hide('alpha'))), { ok: true, hidden: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(svc.setClickThrough('alpha', true))), { ok: true, clickThrough: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(svc.close('alpha'))), { ok: true, closed: true, closedCount: 0, remaining: 0, ownerRemaining: 0, closedText: false });
+  assert.equal(svc.state().open, false); assert.equal(FakeWindow.instances.length, 0);
+  // page 多 owner 可并存；仅 page 的插件 hide/setClickThrough 仍为 no-op，不影响 page 也不占文本槽
+  await svc.showPage('alpha', 'http://x/a.html', 'a.html', {});
+  await svc.showPage('beta', 'http://x/b.html', 'b.html', {});
+  assert.deepEqual(JSON.parse(JSON.stringify(svc.hide('beta'))), { ok: true, hidden: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(svc.setClickThrough('beta', true))), { ok: true, clickThrough: true });
+  assert.equal(FakeWindow.instances.length, 2);
+  assert.equal(FakeWindow.instances[1].visible, true);
+  // beta update() 无文本时可创建并占用文本槽，与自己的 page 共存
+  const bt = await svc.updateText('beta', 'beta text', { fontSize: 20 });
+  assert.equal(bt.kind, 'text'); assert.equal(bt.ownerWindowCount, 1); assert.equal(bt.windowCount, 2);
+  assert.equal(FakeWindow.instances.length, 3);
+  const ct = svc.setClickThrough('beta', true);
+  assert.equal(ct.clickThrough, true); assert.equal(FakeWindow.instances[2].ignoreMouse.v, true);
+  // 其它 owner 的无 id 文本方法被拒（含仅 page 的 alpha）；自己 page 仍可用
+  await assert.rejects(() => svc.showText('alpha', 'alpha nope'), /正被插件 beta 占用/);
+  await assert.rejects(() => svc.updateText('alpha', 'alpha nope'), /正被插件 beta 占用/);
+  assert.throws(() => svc.hide('alpha'), /正被插件 beta 占用/);
+  assert.throws(() => svc.setClickThrough('alpha', true), /正被插件 beta 占用/);
+  assert.equal(FakeWindow.instances[0].visible, true);
+  // beta hide/show 无 id 只作用于自己的文本
+  const hb = svc.hide('beta');
+  assert.equal(hb.hidden, true); assert.equal(hb.kind, 'text'); assert.equal(FakeWindow.instances[2].visible, false);
+  assert.equal(FakeWindow.instances[1].visible, true);
+  const sb = await svc.show('beta');
+  assert.equal(sb.kind, 'text'); assert.equal(FakeWindow.instances[2].visible, true);
+  // beta close 只关自己的文本 + page；alpha page 保留并释放文本槽
+  const cb = svc.close('beta');
+  assert.deepEqual(JSON.parse(JSON.stringify(cb)), { ok: true, closed: true, closedCount: 2, remaining: 1, ownerRemaining: 0, closedText: true });
+  assert.equal(FakeWindow.instances[0].destroyed, false); assert.equal(FakeWindow.instances[1].destroyed, true); assert.equal(FakeWindow.instances[2].destroyed, true);
+  const at = await svc.showText('alpha', 'alpha text', { fontSize: 18 });
+  assert.equal(at.kind, 'text');
+  // 关闭 alpha 后，无文本 show() 也可创建并占用文本槽
+  svc.close('alpha');
+  const s = await svc.show('gamma');
+  assert.equal(s.kind, 'text'); assert.equal(FakeWindow.instances.at(-1).visible, true);
+  svc.close('gamma');
+  assert.equal(svc.state().open, false);
+});
+
+test('v2 overlay: bootstrap legacy overlay actions bridge showText/update/hide/close', async () => {
+  const calls = []; const store = new Map();
+  const manifest = { manifest_version: 2, api_version: '2.0', slug: 'overlay-legacy-probe', name: 'Overlay Legacy Probe', version: '1.0.0', permissions: ['helper.overlay'], injects: { Main: [{ file: 'main.js' }] } };
+  const code = "plugin.onLoad(async function(ctx){ await ctx.host.overlay.showText('hello',{x:1,y:2,fontSize:20}); await ctx.host.overlay.update('next',{fontSize:24}); await ctx.host.overlay.hide(); await ctx.host.overlay.close(); });";
+  const sandbox = { console, setTimeout, clearTimeout, setInterval, clearInterval, Promise, EventTarget, document: { querySelectorAll: () => [] }, location: { pathname: '/pub/app.html' }, localStorage: { getItem: (k) => store.has(String(k)) ? store.get(String(k)) : null, setItem: (k, v) => store.set(String(k), String(v)), removeItem: (k) => store.delete(String(k)) } };
+  sandbox.window = sandbox; sandbox.top = sandbox;
+  sandbox.__bnmCompatBridge = { request: (op, args) => { calls.push([op, ...args]); if (op === 'v2Overlay') return Promise.resolve({ ok: true }); return Promise.reject(new Error('unexpected op ' + op)); } };
+  const rec = normalizeV2Manifest(manifest);
+  const input = { adapterVersion: '0.2.4', hostVersion: '0.22.4', clientVersion: '3.1.44.205670', epoch: 1, errors: [], plugins: [{ ...rec, capability: 'cap-legacy', code, manifest, config: {}, blockedError: null }] };
+  vm.createContext(sandbox); const out = JSON.parse(await vm.runInContext('window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + bootstrap, sandbox));
+  assert.equal(out.pluginResults[0].state, 'loaded');
+  const overlayCalls = calls.filter((c) => c[0] === 'v2Overlay');
+  assert.deepEqual(overlayCalls.map((c) => c[2]), ['showText', 'updateText', 'hide', 'close']);
+  assert.equal(overlayCalls[0][3].text, 'hello'); assert.equal(overlayCalls[0][3].x, 1);
+  assert.equal(overlayCalls[1][3].text, 'next'); assert.equal(overlayCalls[1][3].fontSize, 24);
 });

@@ -52,23 +52,34 @@ export function createV2OverlayService(options = {}) {
   const onLifecycle = typeof options.onLifecycle === 'function' ? options.onLifecycle : null;
   if (!BrowserWindow || !screen) throw new Error('overlay service requires BrowserWindow and screen');
   const MAX_PAGE_WINDOWS = 4;
+  const MAX_PAGE_WINDOWS_GLOBAL = 8;
   let windows = new Map();
   let seq = 0;
 
   function liveWindows() { return Array.from(windows.values()).filter((w) => w.win && !w.win.isDestroyed()); }
   function ownedWindows(slug) { const safe = String(slug || ''); return liveWindows().filter((w) => w.slug === safe); }
   function pageCount(slug) { return ownedWindows(slug).filter((w) => w.kind === 'page').length; }
+  function globalPageCount() { return liveWindows().filter((w) => w.kind === 'page').length; }
+  function textWindow() { return liveWindows().find((w) => w.kind === 'text') || null; }
+  function overlayBusyError(owner) { return new Error('helper.overlay 正被插件 ' + String(owner || '') + ' 占用；请等待其关闭或卸载'); }
+  // legacy 文本 overlay 仍为全局单实例（page 多 owner 与之共存）：只有已有其它 owner 的文本窗口时才拒绝。
+  function ensureTextOwner(slug) {
+    const safe = String(slug || '');
+    const cur = textWindow();
+    if (cur && cur.slug !== safe) throw overlayBusyError(cur.slug);
+    return cur;
+  }
   function snapshotOf(cur, extra) {
     if (!cur || !cur.win || cur.win.isDestroyed()) return Object.assign({ ok: true, open: false, visible: false }, extra || {});
     let b = cur.bounds;
     try { b = cur.win.getBounds(); } catch (e) {}
-    return Object.assign({ ok: true, open: true, id: cur.id, windowId: cur.id, page: cur.kind === 'page' ? cur.page : '', kind: cur.kind, visible: cur.win.isVisible(), x: b.x, y: b.y, width: b.width, height: b.height, opacity: cur.opacity, clickThrough: cur.clickThrough, hwnd: hwndOf(cur.win), windowCount: ownedWindows(cur.slug).length }, extra || {});
+    return Object.assign({ ok: true, open: true, id: cur.id, windowId: cur.id, page: cur.kind === 'page' ? cur.page : '', kind: cur.kind, visible: cur.win.isVisible(), x: b.x, y: b.y, width: b.width, height: b.height, opacity: cur.opacity, clickThrough: cur.clickThrough, hwnd: hwndOf(cur.win), windowCount: globalPageCount(), ownerWindowCount: pageCount(cur.slug) }, extra || {});
   }
   function snapshot(extra) {
     const list = liveWindows();
     if (!list.length) return Object.assign({ ok: true, open: false, visible: false }, extra || {});
     if (list.length === 1) return snapshotOf(list[0], extra);
-    return Object.assign({ ok: true, open: true, windowCount: list.length }, extra || {});
+    return Object.assign({ ok: true, open: true, windowCount: globalPageCount(), ownerWindowCount: 0 }, extra || {});
   }
   function hwndOf(win) {
     try {
@@ -77,17 +88,13 @@ export function createV2OverlayService(options = {}) {
       return buf.length >= 8 ? Number(buf.readBigUInt64LE(0)) : buf.readUInt32LE(0);
     } catch (e) { return null; }
   }
-  function ensureOwnerAvailable(slug) {
-    const safe = String(slug || '');
-    for (const w of liveWindows()) if (w.slug !== safe) throw new Error('helper.overlay 正被插件 ' + w.slug + ' 占用；请等待其关闭');
-  }
   function resolveWindow(slug, id, kind) {
     const safe = String(slug || '');
     const list = ownedWindows(safe).filter((w) => !kind || w.kind === kind);
     if (id != null && String(id) !== '') {
       const cur = windows.get(String(id));
       if (!cur || !cur.win || cur.win.isDestroyed()) throw new Error('overlay 窗口不存在或已关闭: ' + String(id));
-      if (cur.slug !== safe) throw new Error('helper.overlay 正被插件 ' + cur.slug + ' 占用');
+      if (cur.slug !== safe) throw new Error('overlay 窗口不存在或不属于当前插件');
       if (kind && cur.kind !== kind) throw new Error('overlay 类型不匹配');
       return cur;
     }
@@ -107,7 +114,7 @@ export function createV2OverlayService(options = {}) {
     win.on('closed', () => {
       if (windows.get(cur.id) === cur) windows.delete(cur.id);
       const remaining = ownedWindows(cur.slug).length;
-      emitLifecycle(cur, 'closed', { reason: cur.closeReason || 'host', remaining: remaining });
+      emitLifecycle(cur, 'closed', { reason: cur.closeReason || 'host', remaining: remaining, ownerRemaining: remaining });
     });
     try { win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); } catch (e) {}
     try { win.webContents.on('will-navigate', (event, url) => { if (cur.kind === 'page' && url !== cur.pageUrl) event.preventDefault(); }); } catch (e) {}
@@ -166,9 +173,9 @@ export function createV2OverlayService(options = {}) {
 
   async function showPage(slug, url, page, options) {
     const safe = String(slug || '');
-    ensureOwnerAvailable(safe);
-    if (ownedWindows(safe).some((w) => w.kind === 'text')) throw new Error('文本 overlay 已打开；请先 close()');
+    // page 多 owner：每 owner 4 个、全局 8 个；可与 legacy 文本 overlay 共存。
     if (pageCount(safe) >= MAX_PAGE_WINDOWS) throw new Error('每个插件最多同时打开 ' + MAX_PAGE_WINDOWS + ' 个 page overlay 窗口');
+    if (globalPageCount() >= MAX_PAGE_WINDOWS_GLOBAL) throw new Error('page overlay 窗口总数已达上限（' + MAX_PAGE_WINDOWS_GLOBAL + '）');
     const opts = options && typeof options === 'object' ? options : {};
     const data = Object.prototype.hasOwnProperty.call(opts, 'data') ? opts.data : null;
     const info = await create(safe, url, 'page', String(page || ''), opts, data);
@@ -178,10 +185,9 @@ export function createV2OverlayService(options = {}) {
   async function showText(slug, text, options) {
     const opts = options && typeof options === 'object' ? options : {};
     const safe = String(slug || '');
-    ensureOwnerAvailable(safe);
-    const lw = ownedWindows(safe).find((w) => w.kind === 'text');
+    ensureTextOwner(safe);
+    const lw = textWindow();
     if (lw) return updateText(safe, text, opts);
-    if (ownedWindows(safe).length) throw new Error('页面 overlay 已打开；请先 close()');
     const payload = { text: String(text == null ? '' : text).slice(0, MAX_TEXT), fontSize: num(opts.fontSize, 22) };
     const info = await create(safe, overlayTextPageUrl(), 'text', '', opts, payload);
     const cur = windows.get(info.id);
@@ -189,8 +195,19 @@ export function createV2OverlayService(options = {}) {
     return info;
   }
 
-  function updateText(slug, text, options) {
-    const cur = resolveWindow(slug, null, 'text'); const opts = options && typeof options === 'object' ? options : {};
+  // 无人持有文本槽时 update() 可创建并占用（沿用主仓 EnsureOverlay 语义）；已有文本时只更新自己的文本窗口。
+  async function updateText(slug, text, options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const safe = String(slug || '');
+    ensureTextOwner(safe);
+    let cur = textWindow();
+    if (!cur) {
+      const payload = { text: String(text == null ? '' : text).slice(0, MAX_TEXT), fontSize: num(opts.fontSize, 22) };
+      const info = await create(safe, overlayTextPageUrl(), 'text', '', opts, payload);
+      cur = windows.get(info.id);
+      if (cur) { cur.text = payload.text; cur.fontSize = payload.fontSize; }
+      return info;
+    }
     if (text != null) cur.text = String(text).slice(0, MAX_TEXT);
     if (opts.fontSize != null) cur.fontSize = num(opts.fontSize, 22);
     applyLayoutOptions(cur, opts);
@@ -221,15 +238,55 @@ export function createV2OverlayService(options = {}) {
     const cur = resolveWindow(slug, id); const op = parseOpacity(value, cur.opacity); cur.opacity = op; cur.win.setOpacity(op); return snapshotOf(cur);
   }
   function setClickThrough(slug, enabled, id) {
-    const cur = resolveWindow(slug, id); cur.clickThrough = enabled === true; cur.win.setIgnoreMouseEvents(cur.clickThrough, cur.clickThrough ? { forward: true } : undefined); return snapshotOf(cur);
+    const safe = String(slug || '');
+    const value = enabled === true;
+    if (id != null && String(id) !== '') {
+      const cur = resolveWindow(safe, id); cur.clickThrough = value; cur.win.setIgnoreMouseEvents(cur.clickThrough, cur.clickThrough ? { forward: true } : undefined); return snapshotOf(cur);
+    }
+    // 无 id：只作用于 legacy 文本覆盖层；无文本时 no-op（不创建、不占文本槽），其它 owner 持有文本时拒绝。
+    const ownerText = ensureTextOwner(safe);
+    if (!ownerText) return { ok: true, clickThrough: value };
+    ownerText.clickThrough = value; ownerText.win.setIgnoreMouseEvents(ownerText.clickThrough, ownerText.clickThrough ? { forward: true } : undefined);
+    return snapshotOf(ownerText, { clickThrough: value });
   }
-  function targets(slug, id) { if (id != null && String(id) !== '') return [resolveWindow(slug, id)]; const list = ownedWindows(slug); if (!list.length) throw new Error('没有已打开的 overlay'); return list; }
-  function hide(slug, id) { const list = targets(slug, id); for (const cur of list) cur.win.hide(); return list.length === 1 ? snapshotOf(list[0], { hidden: true }) : Object.assign(snapshot(), { hidden: true }); }
-  function show(slug, id) { const list = targets(slug, id); for (const cur of list) { try { cur.win.showInactive(); } catch (e) { cur.win.show(); } } return list.length === 1 ? snapshotOf(list[0]) : snapshot(); }
+  function hide(slug, id) {
+    const safe = String(slug || '');
+    if (id != null && String(id) !== '') {
+      const cur = resolveWindow(safe, id); cur.win.hide(); return snapshotOf(cur, { hidden: true });
+    }
+    // 无 id：只隐藏 legacy 文本 overlay；无文本时 no-op（不创建、不占槽），不影响 page 窗口。
+    const ownerText = ensureTextOwner(safe);
+    if (!ownerText) return { ok: true, hidden: true };
+    ownerText.win.hide();
+    return snapshotOf(ownerText, { hidden: true });
+  }
+  async function show(slug, id) {
+    const safe = String(slug || '');
+    if (id != null && String(id) !== '') {
+      const cur = resolveWindow(safe, id); try { cur.win.showInactive(); } catch (e) { cur.win.show(); } return snapshotOf(cur);
+    }
+    const ownerText = ensureTextOwner(safe);
+    if (ownerText) { try { ownerText.win.showInactive(); } catch (e) { ownerText.win.show(); } return snapshotOf(ownerText); }
+    // 无文本时 show() 可创建并占用文本槽（与主仓 EnsureOverlay 语义一致）。
+    return updateText(safe, '', {});
+  }
   function close(slug, id, reason) {
-    const list = targets(slug, id);
-    for (const cur of list) { cur.closeReason = reason || 'plugin'; try { cur.win.destroy(); } catch (e) {} }
-    return { ok: true, closed: true, closedCount: list.length };
+    const safe = String(slug || '');
+    if (id != null && String(id) !== '') {
+      const cur = resolveWindow(safe, id);
+      const pagesBefore = globalPageCount(), ownerPagesBefore = pageCount(safe), isPage = cur.kind === 'page';
+      cur.closeReason = reason || 'plugin'; try { cur.win.destroy(); } catch (e) {}
+      return { ok: true, closed: true, closedCount: 1, remaining: Math.max(0, pagesBefore - (isPage ? 1 : 0)), ownerRemaining: Math.max(0, ownerPagesBefore - (isPage ? 1 : 0)), closedText: cur.kind === 'text' };
+    }
+    // 无 id：只关闭本 owner 的 legacy 文本 + 全部 page 窗口，不触碰其它 owner；无资源时幂等成功。
+    const list = ownedWindows(safe);
+    const pagesBefore = globalPageCount(), ownerPagesBefore = pageCount(safe);
+    let closedText = false, closedPages = 0;
+    for (const cur of list) {
+      if (cur.kind === 'text') closedText = true; else closedPages += 1;
+      cur.closeReason = reason || 'plugin'; try { cur.win.destroy(); } catch (e) {}
+    }
+    return { ok: true, closed: true, closedCount: list.length, remaining: Math.max(0, pagesBefore - closedPages), ownerRemaining: Math.max(0, ownerPagesBefore - closedPages), closedText: closedText };
   }
   function stopSlug(slug, reason) { const s = String(slug || ''); const list = ownedWindows(s); if (!list.length) return false; for (const cur of list) { cur.closeReason = reason || 'host'; try { cur.win.destroy(); } catch (e) {} } return true; }
   function stopAll(reason) { const list = liveWindows(); if (!list.length) return false; for (const cur of list) { cur.closeReason = reason || 'host'; try { cur.win.destroy(); } catch (e) {} } return true; }

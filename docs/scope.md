@@ -32,6 +32,6 @@
 - [x] 支持插件子集加载成功，无新增 runtimeErrors（0.2.0 验收 loaded5，runtimeErrors []；早期 MaterialYou getImageData 问题已由封面 CORS 修复，不是豁免项）；
 - [x] RNP now-playing 流程（Apple 未启用时）通过；
 - [x] 一条回退路径：停用适配器后宿主仍正常；
-- [x] 0.2.4 overlay 多 owner 对齐：page 多 owner 并存（每 owner ≤4、全局 ≤8）；page 与 legacy 文本共存（文本仍单实例/按 owner 校验）；无文本 `hide()/setClickThrough()` no-op；`update()` 无文本可创建并占用；owner 精确 close / 跨 owner 拒绝；v2 基线提升 1.1.44；adapter **113 pass**；`audio.fft` 仍未支持；
+- [x] 0.2.4 overlay 多 owner 对齐：page 多 owner 并存（每 owner ≤4、全局 ≤8）；page 与 legacy 文本共存（文本仍单实例/按 owner 校验）；无文本 `hide()/setClickThrough()` no-op；`update()` 无文本可创建并占用；owner 精确 close / 跨 owner 拒绝；v2 基线提升 1.1.44；adapter **113 pass**；OO 0.22.4 隔离 profile 真机通过（3 个 page overlay + 1 个 legacy 文本共存、跨 owner 窗口不受关闭影响）；`audio.fft` 仍未支持；
 - [x] 0.2.3 插件卡图标：新增 `plugin/assets/icon.png` 与 metadata `icon`，打包白名单纳入；Open Orpheus 0.22.4 插件管理页显示 ExtraNCM 图标；无运行时行为变化；
 - [x] 0.2.2 v1 bridge/子进程环境：async/sync fs 相对路径按 `getDataPath()` 数据根解析、`app.exec` 注入 `BETTERNCM_PROFILE` 与 Windows 平台变量、v2 spawn 平台变量兜底；OO 0.22.4 真机 skyline-lyric 0.1.1 加载/启动 overlay/`/health` 200；overlay 常驻受其自身 `cloudmusic.exe` 检查限制（见 Out of scope）。

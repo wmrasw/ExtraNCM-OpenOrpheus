@@ -24,7 +24,8 @@
 - `npm test`：**113 pass**（0 fail / 0 skipped）；`npm run check`：70 文件 0 失败；`npm run check:links`：13 文件。
 - `npm run pack`：0.2.4 zip 158,007 B / 44 files，sha256 `8ebdbce8e9d8edcdf0d02713e4797e6a53402bcb2ef50e9ff61612bf4cf36361`；manifest 4,610 B / sha256 `2d64950fdff38ce12411890fc2db81adf5e82d7c2f8383e20b7ea073d5b426d9`；`.zip.sha256` 96 B / sha256 `b153611ddb9c6ff2311a96de02ddeb00294ea44a8422ea0a8416045120c3ccb8`。
 - 单元/VM 覆盖：多 owner page、跨 owner 控制拒绝、owner 精确关闭、page/文本共存、无文本 no-op、`update()` 创建文本、owner 文本独占转移、4/8 限额与 `stopSlug`；bootstrap handle/legacy 桥接；v2 基线 1.1.44 门禁。
-- **尚未做** Open Orpheus 0.22.4 真机复测（本轮以 fake-window 单测/VM 为主；建议安装 0.2.4 并重启 OO 后实机确认多 owner 窗口与旧文本共存）。
+- **Open Orpheus 0.22.4 真机实测通过**（隔离 profile：`OPEN_ORPHEUS_CUSTOM_DATA_DIR` + CDP 9333；adapter 0.2.4 候选 zip）：`overlay-board`（2 个 page）与第二 owner 探针（1 个 page + 1 个 legacy 文本，manifest `engines.extrancm >=1.1.44`）同时加载，`loadedPluginsAfter` 2 个、`runtimeErrors: []`；CDP 同时看到 3 个 page overlay + 1 个 legacy 文本窗口；snapshot `windowCount=3`、第二 owner `ownerWindowCount=1`；无文本 `hide()` 为 no-op；第二 owner 关闭自己的 page 后，另一 owner 的 2 个 page 与 legacy 文本仍存活；overlay-board 关闭两页后 legacy 文本仍存活；legacy 文本与探针页面内容渲染正常。
+- **未完成**：全新 OS profile 的安装 / 启用 / 禁用 / 卸载全流程验收；`audio.fft` / 网易云进程 loopback 不在本版范围。
 
 ## 资产
 

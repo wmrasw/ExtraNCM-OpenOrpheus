@@ -90,7 +90,7 @@ v1 插件可读取只读快照 `betterncm.env`：
 - Hijack 依赖 startup reload + `webpackJsonp.push` accessor + 当前 payload，版本变化可能失效；
 - 本仓不单独构建 installer / 市场 / 自动更新器；这些由主 ExtraNCM 管理器提供：安装器可选 Open Orpheus 宿主，设置 → 管理模式「Open Orpheus」→「兼容层」页支持本地 zip 与 GitHub release 检查更新，插件/市场页复用。Open Orpheus 只在启动时扫描插件，安装/更新后需完整重启；无 dry-run/回滚；完整 v1 hijacks 规则未实现；
 - `wrap-export` 未做；RNP core 规则无匹配；`onProcessLyrics` 未触发；1057px 宽下 RNP 版面裁切；
-- 0.2.0 验收是已有 profile 的覆盖升级；0.2.1 沿用同基线；0.2.3 仅新增插件卡图标；0.2.4 对齐 overlay 多 owner/共存语义并提升 v2 基线到 1.1.44（单元/VM 覆盖，沿用 0.2.2 v1 bridge/子进程环境修复与 OO 0.22.4 skyline-lyric 启动/连接/健康实机验证），未重做完整 OS profile 验收；全新 OS profile 的安装/卸载全流程未做（见 [docs/scope.md](docs/scope.md) 验收项）；
+- 0.2.0 验收是已有 profile 的覆盖升级；0.2.1 沿用同基线；0.2.3 仅新增插件卡图标；0.2.4 对齐 overlay 多 owner/共存语义并提升 v2 基线到 1.1.44（单元/VM 覆盖 + OO 0.22.4 隔离 profile 真机：overlay-board 双 page 与第二 owner page、legacy 文本共存，owner 精确关闭；沿用 0.2.2 v1 bridge/子进程环境修复与 OO 0.22.4 skyline-lyric 启动/连接/健康实机验证），未重做完整 OS profile 验收；全新 OS profile 的安装/卸载全流程未做（见 [docs/scope.md](docs/scope.md) 验收项）；
 - v1 插件若强依赖网易云进程（如 **skyline-lyric 0.1.1** 的 `overlay.exe` 会检查 `cloudmusic.exe`/`cloudmusicn.exe`），在 OO 下 bridge/数据目录/health 已对齐、可启动并连接，但 overlay 收到心跳后会因找不到网易云进程而自行退出；适配层不伪造网易云进程，持久桌面歌词需上游插件适配；
 - 已知旧错：TinyNCM `skin.ls.css` 404；MaterialYou / RNP 跨域 `getImageData` 已通过封面 CORS 适配修复（2026-12-19；2026-12-20 扩到 RNP `.n-single .cdimg img`，修复歌词颜色与进度条）；
 - 启用时先 reload 已加载主页面、再等 preload bridge 就绪后注入；停用时清 listener/timer 并 reload 主页面（已实测）；已注入后的 reload 会重新走 hijack 启动 reload；

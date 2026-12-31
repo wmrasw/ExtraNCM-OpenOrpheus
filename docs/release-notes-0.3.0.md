@@ -45,6 +45,10 @@
 - 主仓 ExtraNCM 1.1.45+ 可运行；建议 1.2.2+（兼容性预检已识别 0.3.0；1.2.2 补全 OO v2 详情文件/大小字段）。
 - 启动遮罩与配置页仅 OO 适配器侧；官方网易云模式不受影响。
 
+
 ## 发布后
 
-- 待发布后回填。
+- GitHub release `v0.3.0`：isPrerelease=false / isDraft=false / latest=true；tag `v0.3.0` → `21031eb`（lightweight）；publishedAt `2026-12-31T16:11:38Z`（本地 2027-01-01 00:11:38 +08:00）。
+- 资产：zip **167,243 B / 45 files / sha256 `61236c1edbff7b7c0dd2d39d2d15e2822e2fe3fa577f7b3fbf7860a0d87613da`**；manifest **4,705 B / sha256 `f8035ac4201b0bb8c6d3a95ebfee68bb572b6294dd0cad2b4af0e9fa2d7ed0dd`**；sha256 文件 96 B / sha256 `52efd8eefa7d5a752b3840aa15d5f366edc27fc1aa1d2bf8c7a74208090151cc`；从 GitHub 下载复核一致。
+- zip 45 文件、metadata 0.3.0、`plugin/v2-audio.js` 等 0.2.5 内容保留；含配置页 v1+v2 聚合、GitHub `open-repo` 按钮、`resolveRepoUrl`、启动遮罩 `bootTotal`/`__EXTRANCM_V2_BOOT__` 计数且无 `bootMaskYield` 等待标记；`npm test` 130 pass / `check` 73 文件 / `check:links` 15 文件；CI `52996990166`（Node 22/24）success。
+- 主仓 ExtraNCM **1.2.2** 同轮发布：`open-orpheus-compat.mjs` 识别 0.3.0 → 基线 1.1.45；并补全 OO v2 插件详情「文件 / 文件大小」。

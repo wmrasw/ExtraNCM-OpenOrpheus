@@ -1,15 +1,15 @@
 # Open Orpheus v2 兼容适配 · Phase 0 范围与架构
 
 > **历史文档（Phase 0，2026-12-27）**：以下范围、阻塞项与 M1 边界是 v2 首切前的原始判断，**不是当前 0.2.x 的现行状态**。M1–M3 后续已落地（hello-v2 / ctx.theme / config.schema / config.page / events+ncm / pages+layers / ctx.menu / overlay / process / 权限 host 等）；现行支持范围以 [scope.md](scope.md) 为准，逐项证据在内部归档（`v2-*-evidence.md`）。本文保留设计理由，并就地标注已解决项。
-> 现行发布 `0.2.0`；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
-> 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.44、v2 API 2.0。
+> 现行发布 `0.2.4`；`0.2.5` 为候选（未发布，v2 音频 `openFFT`/`openStream`）；v2 随 0.2.0-alpha.1 首次预览、0.2.0-alpha.2 补齐 assets/config.page 等。
+> 基线：Open Orpheus 0.22.4 / Electron 45.7.0 / payload 3.1.44.205670 / Windows x64；对照主仓 ExtraNCM 1.1.45、v2 API 2.0。
 
 ## 结论
 
 - **不把主仓 `build/runtime.js` 直接注入 OO。** 采用 OO 原生的精简 v2 loader，继续走现有的 preload 桥（`__bnmCompatBridge`）；v1 路径保持原样。
 - **只在现有兼容层插件内加能力。** Open Orpheus 始终只安装 `com.wmrasw.extrancm-openorheus` 一个插件（一份 `metadata.json`、一个 main/preload realm）；v2 是同一插件的新 loader，不是第二个 OO 插件。
 - **v1 / v2 并行，不合流。** v1 扫描、`bootstrap-multi.js`、hijack、`window.__bnmCompat`、结果文件结构都不改；v2 使用独立的 manifest 记录、bootstrap 和 loaded 表。
-- **先做 `hello-v2` 最小闭环，再做 `theme-accent`。** 两者都不需要权限。权限 host 服务现已接 `files` / `net.fetch` / `local.net` / `secrets` / `process.spawn` / `helper.overlay`（其余权限仍拒绝；证据见内部归档 `v2-host-permissions-evidence.md`、`v2-process-evidence.md`）。
+- **先做 `hello-v2` 最小闭环，再做 `theme-accent`。** 两者都不需要权限。权限 host 服务现已接 `files` / `net.fetch` / `local.net` / `secrets` / `process.spawn` / `helper.overlay`；0.2.5 候选起页面侧支持 `audio.fft` / `audio.stream`（其余权限仍拒绝；证据见内部归档 `v2-host-permissions-evidence.md`、`v2-process-evidence.md`）。
 - **Windows-only。** 不做跨平台 fallback；可以直接用 Electron / Node API 与 Windows 路径习惯，不引入跨平台抽象。
 
 ## 1. 为什么不能直接复用主仓 v2 runtime
@@ -54,13 +54,13 @@
 - **身份/环境**：`ctx.slug`、`apiVersion: 2`、`ctx.ctx`、`ctx.manifest`、`ctx.target`、`ctx.env`（保持 OO 现有 `betterncm.env` 形状：`host:'open-orpheus'`、`frameworkVersion`=adapterVersion、`adapterVersion`）
 - **生命周期**：`plugin.onLoad(ctx)`（只等待/跟踪 onLoad，3s 上限）；`onAllPluginsLoaded(ctx)`、`onConfigChange(ctx, next)`、`onUnload`/`onDisable`、`onUninstall`、`ctx.dispose(fn)`。
 - **最小状态**：`ctx.storage.{get,set,remove}`（baseline，不需要 permission）、`ctx.config` 快照及 `getConfig/setConfig/saveConfig`。
-- **安全**：`ctx.hasPermission(name)`；Phase 0/M1 当时只允许 `permissions: []`。2026-12-27 起已接 `files` / `net.fetch` / `local.net` / `secrets` / `process.spawn` / `helper.overlay`，其余权限仍 blocked（证据见内部归档 `v2-host-permissions-evidence.md`、`v2-process-evidence.md`）。
+- **安全**：`ctx.hasPermission(name)`；Phase 0/M1 当时只允许 `permissions: []`。2026-12-27 起已接 `files` / `net.fetch` / `local.net` / `secrets` / `process.spawn` / `helper.overlay`；0.2.5 候选起 `audio.fft` / `audio.stream` 放行（页面侧实现），其余权限仍 blocked（证据见内部归档 `v2-host-permissions-evidence.md`、`v2-process-evidence.md`）。
 - **不提供的成员保持 absent**：插件必须 feature-detect；不要造空壳 stub 让它误以为能用。Phase 0/M1 时 `ctx.events` / `ctx.ncm` / `ctx.pages` / `ctx.layers` / `ctx.theme` 等尚不提供，后续 M1–M3 已补（见 §4）；仍未提供的成员继续缺席。
 
 ### 3.3 重要策略（Phase 0 决定）
 
-- **`engines.extrancm`**：OO v2 loader 的兼容基线为 **ExtraNCM 1.1.44**（0.2.4 随主仓 1.1.44 overlay 多 owner/page 与旧文本共存对齐上调；此前 0.2.0 为 1.1.34，`1.x` 语义；0.2.0 随主仓 ctx.menu 与 1.1.32–1.1.34 收口对齐上调：overlay 生命周期、ctx.menu、onClick appMode、theme 顺序、throw 重入/channel rehook），`engines.api` 对照 `2.0`，`engines.ncm` 对照 OO 实际 payload `3.1.44.205670`。`ctx.env.frameworkVersion` 仍报 adapter 版本，不把两件事混在一起；`hello-v2` / `theme-accent` 的 `>=1.0.0` 会通过。
-- **权限**：Phase 0/M1 当时没有 ticket 绑定的 host 服务，所以只接受 `permissions: []`。2026-12-27 起：在既有 IPC 通道新增 v2-only ops，调用必须带 per-load random capability → slug → manifest 权限的 host 端检查；已支持 `files` / `net.fetch` / `local.net` / `secrets` / `process.spawn` / `helper.overlay`；不是沙箱（旧 bridge 仍对页面可见）。
+- **`engines.extrancm`**：OO v2 loader 的兼容基线为 **ExtraNCM 1.1.45**（0.2.5 候选随主仓 1.1.45 的 `audio.stream` 权限与 `openStream`/共享采集契约上调；0.2.4 为 1.1.44 并随主仓 1.1.44 overlay 多 owner/page 与旧文本共存对齐；此前 0.2.0 为 1.1.34，`1.x` 语义；0.2.0 随主仓 ctx.menu 与 1.1.32–1.1.34 收口对齐上调：overlay 生命周期、ctx.menu、onClick appMode、theme 顺序、throw 重入/channel rehook），`engines.api` 对照 `2.0`，`engines.ncm` 对照 OO 实际 payload `3.1.44.205670`。`ctx.env.frameworkVersion` 仍报 adapter 版本，不把两件事混在一起；`hello-v2` / `theme-accent` 的 `>=1.0.0` 会通过。
+- **权限**：Phase 0/M1 当时没有 ticket 绑定的 host 服务，所以只接受 `permissions: []`。2026-12-27 起：在既有 IPC 通道新增 v2-only ops，调用必须带 per-load random capability → slug → manifest 权限的 host 端检查；已支持 `files` / `net.fetch` / `local.net` / `secrets` / `process.spawn` / `helper.overlay`；0.2.5 候选起支持页面侧 `audio.fft` / `audio.stream`（`bootstrap-v2.js` 调用时校验 manifest 权限；不经过 host helper）；不是沙箱（旧 bridge 仍对页面可见）。
 - **v2 guard**：必须给 v2 插件传入被遮蔽的 `betterncm` / `betterncm_native` / `betterncmFetch`；直接 `window.betterncm` 仍可绕过，文档明确这是契约不是 sandbox。
 - **hijack**：M1 的 v2 manifest 若有 `hijacks`：不应用，记录 `unsupported`；不要让它走 v1 的 startup reload 路径。**现状（2026-12-29）仍不支持 v2 hijacks**：声明 `hijacks` 必须带 `client.hijack` 权限，而该权限尚未开放，插件会因不支持的权限被 blocked，不会进入 v1 路径。
 - **配置**：M1 只读 config 初始值（`plugin.<slug>` 或 schema 默认）；`onConfigChange` 订阅存在；M2 已接 `config.schema` 编辑/热更新（见 §4）。
@@ -92,13 +92,14 @@
 - [x] capability-ticket host 服务：`ctx.fs`（`plugin-data/<slug>` + 路径约束）、`ctx.http.fetch`（HTTPS 公网）、`ctx.local.fetch`、`ctx.secrets`；见内部归档 `v2-host-permissions-evidence.md`。
 - [x] `process.spawn` + `ctx.process.spawn` / `kill`：manifest binaries、sha256/platform/path、cwd/env/windowsHide、per-slug 生命周期；实机 ping.exe 验证；见内部归档 `v2-process-evidence.md`。
 - [x] 自定义 HTML overlay 页面窗口：`ctx.host.overlay.showPage` + handle（update/setBounds/setOpacity/setClickThrough/show/hide/close）、旧 showText 模板；main helper WebView2 parity 已实现；0.2.4 对齐主仓 1.1.44：page 多 owner（每 owner ≤4、全局 ≤8）、page 与旧文本共存（旧文本单实例）、owner 校验/精确关闭、无文本 `hide()/setClickThrough()` no-op、`update()` 无文本可创建并占用；见内部归档 `v2-overlay-window-evidence.md`。
-- [ ] 其余权限：`audio.fft` / `market.sources` / `client.launch` / `client.hijack` / `exec`（0.2.4 仍未支持 `audio.fft` / 网易云进程 loopback）。
+- [x] 0.2.5 候选：页面侧音频 `ctx.audio.openFFT` / `ctx.audio.openStream`（`plugin/v2-audio.js`）与权限 `audio.fft` / `audio.stream`——`source:'netease'` 默认通过 OO `window.channel` + Player PCM honeypot 只取 OO 自身音频（外部应用被排除；`enable` 失败/无 channel 时回退 system loopback 并如实标 `sourceUsed:'system'`/`fallback:true`），`source:'system'` 走 `getDisplayMedia` loopback + `MediaStreamTrackProcessor`；多订阅共享采集、逻辑 source 冲突、close/onError/onClosed/快照与主仓契约对齐；无 helper；依赖 OO 0.22.x 内部能力；差异/限制见 [release-notes-0.2.5.md](release-notes-0.2.5.md)。
+- [ ] 其余权限：`market.sources` / `client.launch` / `client.hijack` / `exec`（`audio.fft`/`audio.stream` 已在 0.2.5 候选支持；0.2.4 时仍未支持 `audio.fft` / 网易云进程 loopback）。
 - [x] 初版 `ctx.events` / `ctx.ncm`：用 OO 既有 v1 ncm snapshot helpers 500ms 轮询；见内部归档 `v2-events-ncm-evidence.md`。
 - [x] `ctx.pages` / `ctx.layers`：移植主仓实现；OO DOM id 与 store `page:vinylPage` 兼容，主页面 current/region/watchRegion/content mount/player-content 隔离实机；见内部归档 `v2-pages-layers-evidence.md`。
 - [x] `ctx.menu`：payload-only `winhelper.popupMenu` 改写（onOpen/hide/update/add/iconColor/setIconColor/onClick pc-new 监听），v2 任意插件可用；VM 与主仓 3.1.44 实机验证记录已随内部资料归档。
 - [x] `ctx.assets.url`：capability loopback URL（`/v1/assets/<cap>/<path>`）；见内部归档 `v2-assets-evidence.md`。
 - [x] `config.page`：OO 管理器自定义配置页（capability iframe，init/ready/save）；见内部归档 `v2-config-page-evidence.md`。
-- `ctx.audio.openFFT` / `ctx.market` / `ctx.library` / `client.hijack` 等。
+- `ctx.market` / `ctx.library` / `client.hijack` 等（`ctx.audio.openFFT`/`openStream` 已在 0.2.5 候选落地）。
 
 ## 5. 验证矩阵
 

@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { unzipToDirectory } from './zip-utils.mjs';
 import { safeImportName } from './v2-pick.mjs';
 
-export const OO_V2_SUPPORTED_PERMISSIONS = ['files', 'net.fetch', 'local.net', 'secrets', 'process.spawn', 'helper.overlay'];
+export const OO_V2_SUPPORTED_PERMISSIONS = ['files', 'net.fetch', 'local.net', 'secrets', 'process.spawn', 'helper.overlay', 'audio.fft', 'audio.stream'];
 export function unsupportedV2Permissions(permissions) {
   return (Array.isArray(permissions) ? permissions : []).filter((x) => OO_V2_SUPPORTED_PERMISSIONS.indexOf(x) < 0);
 }

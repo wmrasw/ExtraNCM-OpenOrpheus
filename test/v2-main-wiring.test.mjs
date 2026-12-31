@@ -18,7 +18,9 @@ test('v2 main wiring: v1 scanner skips v2, v2 has its own scanner/bootstrap afte
 });
 
 test('v2 main wiring: pack allowlist carries all v2 runtime modules (single OO plugin)', () => {
-  for (const f of ['bootstrap-v2.js', 'v2-manifest.mjs', 'v2-validate.mjs', 'v2-semver.mjs', 'v2-slots.mjs', 'v2-launch-args.mjs', 'v2-incompatible.mjs', 'v2-compat-guard.js']) assert.ok(pack.includes("'" + f + "'"), f);
+  for (const f of ['bootstrap-v2.js', 'v2-manifest.mjs', 'v2-validate.mjs', 'v2-semver.mjs', 'v2-slots.mjs', 'v2-launch-args.mjs', 'v2-incompatible.mjs', 'v2-compat-guard.js', 'v2-audio.js']) assert.ok(pack.includes("'" + f + "'"), f);
+  assert.match(main, /v2-audio\.js/);
+  assert.match(main, /audioSource/);
   assert.match(main, /import \{ readV2PluginInput, configDefaultsFromSchema, engineErrorForV2 \} from '\.\/v2-manifest\.mjs'/);
 });
 

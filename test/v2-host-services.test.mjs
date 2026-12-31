@@ -7,10 +7,10 @@ import { createV2FsService, createV2SecretStore, unsupportedV2Permissions } from
 
 function tempDir() { return mkdtempSync(join(tmpdir(), 'extrancm-v2-host-')); }
 
-test('v2 host services: supported permission filter allows files/net/local/secrets/process.spawn/helper.overlay and blocks others', () => {
-  assert.deepEqual(unsupportedV2Permissions(['files', 'net.fetch', 'local.net', 'secrets', 'process.spawn', 'helper.overlay']), []);
-  assert.deepEqual(unsupportedV2Permissions(['helper.overlay', 'audio.fft']), ['audio.fft']);
-  assert.deepEqual(unsupportedV2Permissions(['files', 'audio.fft', 'process.spawn']), ['audio.fft']);
+test('v2 host services: supported permission filter allows files/net/local/secrets/process.spawn/helper.overlay/audio.fft/audio.stream and blocks others', () => {
+  assert.deepEqual(unsupportedV2Permissions(['files', 'net.fetch', 'local.net', 'secrets', 'process.spawn', 'helper.overlay', 'audio.fft', 'audio.stream']), []);
+  assert.deepEqual(unsupportedV2Permissions(['helper.overlay', 'market.sources']), ['market.sources']);
+  assert.deepEqual(unsupportedV2Permissions(['files', 'audio.fft', 'audio.stream', 'client.launch', 'process.spawn']), ['client.launch']);
   assert.deepEqual(unsupportedV2Permissions(null), []);
 });
 

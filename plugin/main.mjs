@@ -819,9 +819,11 @@ function readV2Bootstrap() {
   try { pagesSource = fs.readFileSync(path.join(HERE, 'v2-pages.js'), 'utf8'); } catch (e) { log('v2 pages source missing', String(e && e.message || e)); }
   let nativeMenuSource = '';
   try { nativeMenuSource = fs.readFileSync(path.join(HERE, 'native-menu-v2.js'), 'utf8'); } catch (e) { log('v2 menu source missing', String(e && e.message || e)); }
+  let audioSource = '';
+  try { audioSource = fs.readFileSync(path.join(HERE, 'v2-audio.js'), 'utf8'); } catch (e) { log('v2 audio source missing', String(e && e.message || e)); }
   const bootstrap = fs.readFileSync(path.join(HERE, 'bootstrap-v2.js'), 'utf8');
   log('v2 plugin inputs', { directory: loaded.directory, count: plugins.length, plugins: plugins.map((p) => ({ slug: p.slug, version: p.version, blocked: p.blockedError || null })), errors: loaded.errors });
-  return 'window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + guardSource + '\n' + layersSource + '\n' + pagesSource + '\n' + nativeMenuSource + '\n' + bootstrap;
+  return 'window.__EXTRANCM_V2_INPUT__ = ' + JSON.stringify(input) + ';\n' + guardSource + '\n' + layersSource + '\n' + pagesSource + '\n' + nativeMenuSource + '\n' + audioSource + '\n' + bootstrap;
 }
 
 function readBootstrap(pageUrl) {

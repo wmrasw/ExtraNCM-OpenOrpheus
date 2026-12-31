@@ -13,6 +13,15 @@
   var CONFIG_PREFIX = 'config.betterncm.';
   var STORAGE_PREFIX = 'storage.betterncm.';
   var pluginInputs = Array.isArray(input.plugins) ? input.plugins : [];
+  var audioService = null;
+  // One audio capture manager per page: FFT/PCM subscriptions from all plugins share it.
+  function getAudioService() {
+    if (audioService) return audioService;
+    var runtime = window.__extrancmV2Audio;
+    if (!runtime || typeof runtime.createAudioService !== 'function') return null;
+    try { audioService = runtime.createAudioService({ window: window }); } catch (e) { audioService = null; }
+    return audioService;
+  }
 
   function loadJson(key, fallback) { try { var t = localStorage.getItem(key); if (!t) return fallback; var v = JSON.parse(t); return v == null ? fallback : v; } catch (e) { return fallback; } }
   function saveJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } }
@@ -225,6 +234,19 @@
       },
       kill: function (pid) { return v2BridgeCall('v2ProcessKill', [p.capability || '', Number(pid) || 0]).then(function (r) { return { killed: !!(r && r.killed) }; }); }
     };
+    function v2AudioCall(kind, options) {
+      var perm = kind === 'openFFT' ? 'audio.fft' : 'audio.stream';
+      var perms = ctx.manifest && Array.isArray(ctx.manifest.permissions) ? ctx.manifest.permissions : [];
+      if (perms.indexOf(perm) < 0) return Promise.reject(new Error('插件未声明权限: ' + perm));
+      var svc = getAudioService();
+      if (!svc || typeof svc[kind] !== 'function') return Promise.reject(new Error('audio 运行时未加载'));
+      return kind === 'openFFT' ? svc.openFFT(p.slug, options || {}) : svc.openStream(p.slug, options || {});
+    }
+    ctx.audio = {
+      openFFT: function (options) { return v2AudioCall('openFFT', options); },
+      openStream: function (options) { return v2AudioCall('openStream', options); }
+    };
+    hooks.unload.push(function () { try { var svc = getAudioService(); if (svc && typeof svc.closeSlug === 'function') svc.closeSlug(p.slug); } catch (e) {} });
     function v2OverlayCall(action, payload) { return v2BridgeCall('v2Overlay', [p.capability || '', action, payload || {}]); }
     var overlayWindowStates = {};
     function overlayWindowState(id) {

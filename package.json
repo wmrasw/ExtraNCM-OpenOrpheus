@@ -1,6 +1,6 @@
 {
   "name": "extrancm-openorpheus",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "description": "Open Orpheus compatibility layer (v1 + v2) for ExtraNCM",
   "license": "Apache-2.0",

@@ -44,8 +44,8 @@ test('package scripts: pack is an alias of pack:alpha', () => {
   assert.equal(pkg.scripts.pack, pkg.scripts['pack:alpha']);
 });
 
-const manifestPath = path.join(ROOT, 'dist', 'extrancm-openorheus-0.2.4.manifest.json');
-const zipPath = path.join(ROOT, 'dist', 'extrancm-openorheus-0.2.4.zip');
+const manifestPath = path.join(ROOT, 'dist', 'extrancm-openorheus-0.2.5.manifest.json');
+const zipPath = path.join(ROOT, 'dist', 'extrancm-openorheus-0.2.5.zip');
 
 test('pack manifest/zip: release assets agree with allowlist (when dist is present)', { skip: !existsSync(manifestPath) || !existsSync(zipPath) }, () => {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));

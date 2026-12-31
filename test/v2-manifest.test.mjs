@@ -58,28 +58,29 @@ test('v2 manifest: rejects invalid version/slug/entry/permissions/slots/config',
   assert.ok(validateV2Manifest(helloManifest, (f) => f === 'other.js').some((e) => /入口文件不存在/.test(e)));
 });
 
-test('v2 manifest: engines use ExtraNCM 1.1.44 compatibility baseline and API 2.0', () => {
+test('v2 manifest: engines use ExtraNCM 1.1.45 compatibility baseline and API 2.0', () => {
   assert.equal(engineErrorForV2(normalizeV2Manifest(helloManifest), '3.1.44.205670'), null);
   assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.25' } }), '3.1.44.205670'), null);
   assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.33' } }), '3.1.44.205670'), null);
   assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.34' } }), '3.1.44.205670'), null);
   assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.43' } }), '3.1.44.205670'), null);
   assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.44' } }), '3.1.44.205670'), null);
-  assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.45' } }), '3.1.44.205670'), /ExtraNCM/);
+  assert.equal(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.45' } }), '3.1.44.205670'), null);
+  assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=1.1.46' } }), '3.1.44.205670'), /ExtraNCM/);
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { extrancm: '>=2.0.0' } }), '3.1.44.205670'), /ExtraNCM/);
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { ncm: '>=9.0.0' } }), '3.1.44.205670'), /网易云/);
   assert.match(engineErrorForV2(normalizeV2Manifest({ ...helloManifest, engines: { api: '>=3.0.0' } }), '3.1.44.205670'), /API/);
 });
 
-test('v2 manifest: V2_EXTRA_BASELINE is exactly 1.1.44 and ^1.1.44 / ~1.1.44 / <1.2.0 are accepted', () => {
-  assert.equal(V2_EXTRA_BASELINE, '1.1.44');
-  for (const range of ['1.1.44', '=1.1.44', '^1.1.44', '~1.1.44', '<1.2.0', '>=1.1.44', '>=1.1.43']) {
+test('v2 manifest: V2_EXTRA_BASELINE is exactly 1.1.45 and ^1.1.45 / ~1.1.45 / <1.2.0 are accepted', () => {
+  assert.equal(V2_EXTRA_BASELINE, '1.1.45');
+  for (const range of ['1.1.45', '=1.1.45', '^1.1.45', '~1.1.45', '<1.2.0', '>=1.1.45', '>=1.1.44', '>=1.1.43']) {
     const rec = normalizeV2Manifest({ ...helloManifest, engines: { ...helloManifest.engines, extrancm: range } });
-    assert.equal(engineErrorForV2(rec, '3.1.44.205670'), null, range + ' should accept baseline 1.1.44');
+    assert.equal(engineErrorForV2(rec, '3.1.44.205670'), null, range + ' should accept baseline 1.1.45');
   }
-  for (const range of ['1.1.43', '>1.1.44', '^1.1.45', '~1.1.45', '>=1.1.45', '^1.2.0']) {
+  for (const range of ['1.1.44', '>1.1.45', '^1.1.46', '~1.1.46', '>=1.1.46', '^1.2.0']) {
     const rec = normalizeV2Manifest({ ...helloManifest, engines: { ...helloManifest.engines, extrancm: range } });
-    assert.match(engineErrorForV2(rec, '3.1.44.205670'), /ExtraNCM/, range + ' should reject baseline 1.1.44');
+    assert.match(engineErrorForV2(rec, '3.1.44.205670'), /ExtraNCM/, range + ' should reject baseline 1.1.45');
   }
 });
 
@@ -91,7 +92,7 @@ const menuCustomManifest = {
   engines: { ncm: '>=3.1.41', extrancm: '>=1.1.33', api: '>=2.0' }
 };
 
-test('v2 manifest: menu-custom example manifest passes validation, zip read, and the 1.1.44 gate', () => {
+test('v2 manifest: menu-custom example manifest passes validation, zip read, and the 1.1.45 gate', () => {
   assert.deepEqual(validateV2Manifest(menuCustomManifest, (f) => f === 'main.js'), []);
   const rec = normalizeV2Manifest(menuCustomManifest);
   assert.equal(rec.slug, 'menu-custom');
